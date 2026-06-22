@@ -1,0 +1,53 @@
+{
+  // ---------------------------------------------------------------------------
+  // Why this file exists:
+  // The workspace-root .gitignore ignores the four sub-repos (/auto-dev-template,
+  // /auto-python-dev, /auto-unity-dev, /auto-polyglot-dev) so the ROOT git repo
+  // never tracks them (they are independent repos). VSCode search respects
+  // .gitignore by default (search.useIgnoreFiles), so that ignore made search
+  // skip the entire contents of every sub-repo.
+  //
+  // Fix: stop letting .gitignore drive search, then re-exclude the heavy /
+  // generated folders by hand so results stay clean. (Each sub-repo's own
+  // .gitignore is the source for the patterns below.)
+  // ---------------------------------------------------------------------------
+  "search.useIgnoreFiles": false,
+
+  "search.exclude": {
+    // VCS / IDE
+    "**/.git": true,
+    "**/.vs": true,
+    "**/.idea": true,
+
+    // Pipeline gate artifacts (regenerated each verify cycle)
+    "**/.pipeline/logs": true,
+
+    // Python (auto-python-dev, auto-polyglot-dev, Unity tools/*.py)
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/*.pyc": true,
+
+    // Generic dependency / build output
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/target": true,
+
+    // .NET (auto-polyglot-dev projects/api) + Unity obj
+    "**/bin": true,
+    "**/obj": true,
+    "**/TestResults": true,
+    "**/test-results": true,
+
+    // Unity generated folders (auto-unity-dev/unity/*)
+    "**/[Ll]ibrary": true,
+    "**/[Tt]emp": true,
+    "**/[Bb]uild": true,
+    "**/[Bb]uilds": true,
+    "**/[Ll]ogs": true,
+    "**/[Uu]ser[Ss]ettings": true,
+    "**/[Mm]emoryCaptures": true,
+    "**/[Rr]ecordings": true,
+    "**/artifacts": true,
+    "**/coverage": true
+  }
+}
