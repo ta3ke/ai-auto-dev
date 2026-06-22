@@ -1,0 +1,208 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this directory is
+
+`C:\bck\AI\DEV` is **not a git repository** — it is a workspace that holds **four independent,
+sibling git repos**, plus an empty `shrimp_data/` (shrimp-task-manager MCP scratch) and a root
+`.claude/` (local permission settings only). Almost all real work happens *inside* one of the four
+repos, not at this level.
+
+- **`auto-dev-template/`** — **the canonical template source** (the superset / *mold*). The
+  stack-agnostic skeleton of the shared pipeline (5-phase / 6-stage state machine, 4 subagents,
+  `overall_pass` verdict). It is **not run directly**; the other three repos **derive** from it by
+  *vendoring* its frozen set. It also owns the freeze contract:
+  `docs/ai-dev/structure.md` + `docs/ai-dev/structure.manifest.json` +
+  `tools/sync-from-template.ps1` + `tools/check-structure.ps1`.
+- **`auto-python-dev/`** — a **worked-example derivative**: Python 3 + pytest. A real app under
+  `app/` (`window_counter`), with `config/pipeline.config.json` wiring `validate=python
+  app/tools/validate.py` and `unit=pytest`. It is the template's **end-to-end acceptance test** — its
+  pipeline runs green and its drift-check against the template is fully green.
+- **`auto-unity-dev/`** — the **Unity derivative**: Claude Code + Codex + Unity MCP/CLI. Unity
+  project under `unity/`.
+- **`auto-polyglot-dev/`** — the **polyglot multi-project derivative** (template *Pattern 2*): one
+  repo / one loop drives several languages via **composite runners** over a custom `config.projects[]`
+  (each project's JUnit XML merged into the one `unit_results.xml` by `tools/merge-junit.py`). The
+  engine + schema stay byte-identical (drift-check fully green; no manifest exception). Initial stacks:
+  C# / ASP.NET Core (`projects/api`) + Android / Gradle (`projects/android`), both `enabled:false`
+  until their SDKs are present; a portable `projects/_selftest` keeps the default run green.
+
+> **Template / derivative designation (owner's intent, 2026-06-16):** `auto-dev-template` is the
+> source of truth for the shared pipeline; `auto-python-dev`, `auto-unity-dev`, and `auto-polyglot-dev`
+> are derivatives.
+> Changes to the *shared skeleton* originate in the template and propagate outward by **vendoring**
+> (`sync-from-template.ps1`), guarded by the **drift-check** (`check-structure.ps1`). (History: the
+> template was minted from `auto-python-dev` (then named `auto-generic-dev`), which had itself been abstracted from the Unity
+> boilerplate — that is the origin, not the current designation.)
+
+## The structure freeze (the *mold*)
+
+The template declares a **tiered manifest** (`auto-dev-template/docs/ai-dev/structure.manifest.json`)
+classifying every shared path by **sync policy**:
+
+- **copy-verbatim** — byte-identical in every derivative (schemas, `_TEMPLATE/*` scaffolds,
+  `tasks/template.yaml`, config-driven generic runners). Overwritten on sync; any diff = drift FAIL.
+- **check-only** — prose/code that varies at declared slots; never auto-copied, structure-compared.
+- **seed-only** — copied once, then derivative-owned (`PROJECT.md`, config, `.gitignore`).
+- **template-only** / **tier2** — lives only in the template / engine-specific (not compared).
+
+All variation is confined to **6 slots S1–S6**: execution layer · impl agent · test suites · logs
+dir · `implement`↔`unity` stage name · S6 backend toggles (`impl_backend`/`unity_backend`). Genuine
+engine/language divergences are **acknowledged exceptions** (F9, F10, SCHEMA-SLOTS, …) — documented,
+not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
+
+**Vendor / check a derivative** (from the template repo):
+```powershell
+.\tools\sync-from-template.ps1 -Derivative ..\auto-unity-dev -DryRun   # preview the frozen-set push
+.\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
+```
+
+**Freeze status (2026-06-18):** `auto-python-dev` = **fully green** (copy-verbatim identical).
+`auto-unity-dev` = **green-modulo-exceptions** (drift-check FAIL=0; EXC=17 — 5 permanent
+exception categories spanning 17 paths: F9, SCHEMA-SLOTS, ENGINE-SERIALIZATION,
+TEMPLATE-SCAFFOLD-ENGINE, F10; irreducible floor = 9).
+`auto-polyglot-dev` = **fully green** (drift-check OK=43/FAIL=0; Pattern 2 keeps the engine
+byte-identical — variation is config + additive derivative-owned `tools/aggregate-*.ps1` + `merge-junit.py`).
+(`OK=43` since 2026-06-18: +1 copy-verbatim `tools/test-summarize-loop.py` — the W3-policy-B verdict-engine
+behavioral self-test, run by each `preflight.ps1` against the local `summarize-loop.py`.)
+**2026-06-18 — workflow-logic audit + W3 behavioral guard.** A first audit
+of the *workflow orchestration logic* (the surface the freeze-contract audits explicitly excluded) found &
+fixed two latent `/auto-dev` conductor state-machine bugs: **W1** — a multi-task `doc_type` feature
+mis-routed at the verify Pass/Fail blocks back to `implement` (couldn't reach `done`); the template was
+*less* correct than the Unity derivative, **invisibly**, because `auto-dev.md` is `check-only`. **W2** — the
+checkpoint commit's `git add -A` vs. "never stage a policy-violation diff" contradiction (now an explicit
+`git reset -q` unstage). The **W3** residual (check-only core logic diverges invisibly) was re-reviewed and
+resolved with a **behavioral** guard instead of reclassification — **B** (`tools/test-summarize-loop.py`
+verdict self-test, above) + **D** (conductor conformance-trace process, `structure.md §4`) — on the spine
+that *structural freezing assumes the template is correct and cannot catch a defect in the source*. **No
+open owner-decision items remain.**
+**Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
+shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
+`_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
++ `preflight.ps1` rewired to read config; schema generalized). **Residual F9 — per-stage-summary runner
+design (shared/native):** the generic
+`run-validation`/`run-tests` write per-stage `ai_loop_summary_<suite>.json` and the combined
+`ai_loop_summary.json` is produced **only** by the full `summarize-loop.py` call (never by a single
+runner), with `clean-logs.ps1` owning deletion of both — re-vendored to all three derivatives. This kills
+the template's old single-file-overwrite hazard (a one-suite snapshot masquerading as the full verdict);
+`summarize-loop.py` itself needed no change (`--out` already existed). Trade-off: the runners' former
+defensive delete of the combined file is gone, so the no-stale-pass guarantee rests on `clean-logs.ps1`
+running FIRST. **Still permanent (declined):** byte-identical generic wrappers (Unity ships engine-specific
+NUnit/`--project` runner FILES), `summarize-loop.py` CLI unification, S2 `run-impl-agent`, and the
+SCHEMA-SLOTS config-drive promotion. Manifest F9 + SCHEMA-SLOTS stay `permanent`; `structure.md` §3.1
+records the rationale. **Optional (owner decision 2026-06-17) — env-gated, not a
+tracked open item:** the one-time **runtime smoke-test on a `UNITY_PATH` machine** (verifies the engine
+realization, not convergence) is explicitly OPTIONAL. The freeze is functionally complete without it; run
+it only if/when a `UNITY_PATH` machine is available. Note the engine realization therefore stays *not
+E2E-verified* (an accepted, documented gap — `auto-unity-dev/README.md`), distinct from the verdict engine
+which IS exercisable without Unity.
+
+## Routing rule (read this first)
+
+When you work on files inside a subproject, **that subproject's `CLAUDE.md`, `AGENTS.md`, and
+`docs/ai-dev/conventions.md` are authoritative — read them before doing anything.** They own the gates,
+file-scope rules, verdict mechanics, security policy, and rework templates in full. This root file
+only maps the workspace and the shared model; it does not restate those rules.
+
+Edits to a **shared-skeleton** file (Tier 0/1 in the manifest) should be made in `auto-dev-template`
+first, then vendored to the derivatives — not edited directly in a derivative (that re-introduces
+drift). Engine-specific files (Tier 2) are edited in the derivative.
+
+Note: all four repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
+**repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
+
+## The shared pipeline (all repos)
+
+Every repo runs the identical agentic loop; only the execution layer differs.
+
+- **5 phases / 6 internal stages**: `plan → spec → tasks → resource → implement(unity) → verify`.
+- **Conductor**: the built-in `/loop`, driven by `/loop /auto-dev <feature_id>`. Stage-transition
+  logic lives in `.claude/commands/auto-dev.md`; scaffold a feature with `/new-feature`.
+- **Claude Code is the architect / verifier / loop controller — not the coder.** It runs as 4
+  subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent (Codex /
+  any wired CLI) writes the feature code, tests, and generator scripts.
+- **The pass verdict is deterministic**: it is `overall_pass` in the loop-summary JSON produced by
+  `tools/summarize-loop.py` — **never an exit code**. A missing/`ran=false` artifact is not a pass.
+- **Asset/derived artifacts are *generated*, never hand-edited**: produce them by running a
+  checked-in generator (Unity Editor Script / generic generator), with the generator + a report
+  note as the evidence the reviewer requires.
+- **Upstream changes flow in order** `PLAN → SPEC → TASKS`; direction changes go through a human
+  gate. Policy violations (forbidden-file edits, verdict forging, scope escape) are **non-retryable**.
+- **Local auto-commit per stage is ON** (owner consent) in the derivatives; `git push`/deploy stays
+  manual and is denied in `.claude/settings.json`.
+
+Full rules for any of the above are in the relevant repo's `docs/ai-dev/conventions.md` (constitution)
+and `docs/ai-dev/process.md` (canonical 5-phase/6-stage spec).
+
+## How the derivatives differ (the slot fills)
+
+The template ships the **default** column; each derivative fills the slots:
+
+| | template default | `auto-python-dev` | `auto-unity-dev` | `auto-polyglot-dev` |
+|---|---|---|---|---|
+| Execution layer (S1) | configured `runners` | Python (validate.py) | Unity engine (batchmode / MCP) | composite — `aggregate-*.ps1` fan out over `projects[]` |
+| Impl agent (S2) | `run-impl-agent.ps1` / `IMPL_AGENT_CMD` | (same) | Codex (`run-codex.ps1`, `config.impl_agent.cmd`) | (same) |
+| Test suites (S3) | `unit` / `integration` (JUnit) | `unit` = pytest (JUnit) | EditMode / PlayMode (NUnit) | aggregate (per-project JUnit merged) |
+| Logs dir (S4) | `.pipeline/logs/` | `.pipeline/logs/` | `unity/Logs/` | `.pipeline/logs/` |
+| `implement` stage (S5) | `implement` | `implement` | `unity` | `implement` |
+| Backend toggles (S6) | — | — | `impl_backend`, `unity_backend` | — |
+
+`auto-unity-dev` adds `impl_backend` (`codex` default, or `claude` = the `implementer` subagent
+writes runtime code directly); asset generation is always Codex and verification is always the
+`reviewer`, regardless of backend.
+
+`auto-polyglot-dev` fills S1 with **composite runners**: the three runner commands call
+`tools/aggregate-validate.ps1` + `tools/aggregate-tests.ps1`, which fan out over `config.projects[]`
+(each `{validate, unit, integration}` with an `enabled` gate + `results_glob`) and collapse back into
+the three canonical artifacts — one `ai_validation_report.json` (a check per project) and one merged
+`unit_results.xml` — so `summarize-loop.py` and every schema stay unchanged. **Adding a language = a
+`config.projects[]` block**, never an engine edit. Trade-off: one combined verdict (all enabled
+projects' suites run every loop). See `auto-polyglot-dev/docs/ai-dev/project/PROJECT.md`.
+
+## Common commands
+
+Run these **from the subproject root** (this workspace root has no `tools/`). Host tooling is
+PowerShell 7 + Python 3. The runners write per-suite/per-stage intermediate artifacts; the
+**final `summarize-loop.py` call is the authoritative combined verdict** — run `clean` first, the
+runners next, and `summarize` last.
+
+**`auto-dev-template/`** (no app to run — the freeze tooling):
+```powershell
+.\tools\check-structure.ps1   -Derivative ..\auto-python-dev   # parity gate (exit 1 on drift)
+.\tools\sync-from-template.ps1 -Derivative ..\auto-python-dev -DryRun
+```
+
+**`auto-python-dev/`** (Python 3; `pytest` via `pip install --user pytest`):
+```powershell
+.\tools\preflight.ps1                                  # until it prints READY
+.\tools\clean-logs.ps1                                 # FIRST: reset stale artifacts
+.\tools\run-validation.ps1                             # python app/tools/validate.py
+.\tools\run-tests.ps1 -Suite unit                      # pytest --junitxml
+python tools/summarize-loop.py --logs .pipeline/logs   # AUTHORITATIVE; read overall_pass here
+```
+
+**`auto-unity-dev/`** (`$env:UNITY_PATH` → the Unity executable):
+```powershell
+.\tools\preflight.ps1
+.\tools\clean-unity-logs.ps1 -ProjectPath unity                          # FIRST
+.\tools\run-unity-validation.ps1 -ProjectPath unity
+.\tools\run-unity-tests.ps1 -ProjectPath unity -TestPlatform EditMode
+.\tools\run-unity-tests.ps1 -ProjectPath unity -TestPlatform PlayMode
+python tools/summarize-loop.py --project unity                           # AUTHORITATIVE
+```
+
+**`auto-polyglot-dev/`** (Pattern 2 polyglot; default run needs no SDK — only `_selftest` is enabled):
+```powershell
+.\tools\preflight.ps1                                  # until it prints READY
+.\tools\clean-logs.ps1                                 # FIRST: reset stale artifacts
+.\tools\run-validation.ps1                             # aggregate-validate over config.projects[]
+.\tools\run-tests.ps1 -Suite unit                      # aggregate-tests -> merge-junit -> unit_results.xml
+python tools/summarize-loop.py --logs .pipeline/logs   # AUTHORITATIVE; read overall_pass here
+```
+> Enable a real stack (C# / Android) by installing its SDK and setting `enabled:true` on its
+> `config.projects[]` entry — see `auto-polyglot-dev/projects/*/README.md`.
+
+`PYTHON_PATH` may point the runner scripts at a Python executable; the standalone
+`summarize-loop.py` call needs `python` on PATH (or invoke it via `$env:PYTHON_PATH`). The pure
+Python verdict engine can be exercised directly without any agents (see each repo's README).

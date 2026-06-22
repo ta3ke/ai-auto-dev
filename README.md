@@ -1,0 +1,87 @@
+# AI DEV — workspace
+
+`C:\bck\AI\DEV` is a **workspace**, not a git repository. It holds **four independent, sibling git
+repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
+controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
+`shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
+*inside* one of the four repos, not at this level.
+
+## Template / derivative designation (owner's intent, 2026-06-16)
+
+> **`auto-dev-template/` is the source of truth; `auto-python-dev/`, `auto-unity-dev/`, and
+> `auto-polyglot-dev/` are derivatives that vendor from it.**
+
+- **`auto-dev-template/` — the canonical template (the *mold*).** The stack-agnostic skeleton of the
+  shared pipeline (5-phase / 6-stage state machine, 4 subagents, `overall_pass` verdict). It is
+  **not run directly**; the derivatives **vendor** its frozen set and fill a small, enumerated set
+  of slots. It owns the freeze contract (`docs/ai-dev/structure.md` +
+  `docs/ai-dev/structure.manifest.json` + `tools/sync-from-template.ps1` + `tools/check-structure.ps1`).
+- **`auto-python-dev/` — Python 3 + pytest worked-example derivative.** A real app under `app/`
+  (`window_counter`) wired via `config/pipeline.config.json`; the template's end-to-end acceptance
+  test (its pipeline runs green and its drift-check against the template is fully green). *(Renamed
+  from `auto-generic-dev` — the "generic" was a fossil from when this repo predated the template.)*
+- **`auto-unity-dev/` — the Unity derivative.** Claude Code + Codex + Unity MCP/CLI; the Unity
+  project lives under `unity/`.
+- **`auto-polyglot-dev/` — the polyglot multi-project derivative (template *Pattern 2*).** One repo /
+  one loop drives several languages via **composite runners** over a custom `config.projects[]`; each
+  project's JUnit XML is merged into the one `unit_results.xml` (`tools/merge-junit.py`), so the engine
+  + schema stay byte-identical (drift-check fully green). Initial stacks: C# / ASP.NET Core
+  (`projects/api`) + Android / Gradle (`projects/android`), both `enabled:false` until their SDKs are
+  present; a portable `projects/_selftest` keeps the default run green.
+
+Shared-skeleton changes originate in the **template** and propagate outward by **vendoring**
+(`sync-from-template.ps1`), guarded by the **drift-check** (`check-structure.ps1`). Engine/stack-specific
+(Tier 2) files are edited in the derivative.
+
+> ℹ️ **Origin vs. designation.** Historically the template was minted from `auto-python-dev` (then
+> named `auto-generic-dev`), which had itself been abstracted from the Unity boilerplate. That is the
+> origin, **not** the current relationship — today the template is the source and the other three
+> derive from it.
+
+## The four projects
+
+### `auto-dev-template/` — the source-of-truth template
+The stack-agnostic pipeline skeleton. Nothing is tied to a language/framework/runtime: it all lives
+in **`config/pipeline.config.json`** plus a configurable runner/impl-agent layer. Not run directly;
+derivatives vendor its frozen set. Owns the structure freeze (tiers, the 6 variation slots S1–S6,
+the sync-policy taxonomy, the drift-check).
+
+### `auto-python-dev/` — Python 3 + pytest worked example
+The template instantiated for a concrete stack. The app under development sits under the configured
+`project_root` (default `app/`). Implementation agent is any code-gen CLI wired via `IMPL_AGENT_CMD`;
+suites are `unit` / `integration` (JUnit XML); logs in `.pipeline/logs/`. Runs the full pipeline
+green end to end — the living acceptance test for the template + vendoring machinery.
+
+### `auto-unity-dev/` — Unity realization
+An automated, iterative **Unity game-dev** boilerplate (Claude Code + Codex + Unity MCP/CLI). The
+Unity project lives under `unity/`. Implementer is Codex (`config.impl_agent.cmd`) — or, via `impl_backend`, the
+`implementer` subagent directly; suites are EditMode / PlayMode (NUnit XML); logs in `unity/Logs/`.
+
+### `auto-polyglot-dev/` — polyglot multi-project (Pattern 2)
+Several languages in **one repo / one loop**. The three runner commands are **composite**:
+`tools/aggregate-validate.ps1` + `tools/aggregate-tests.ps1` fan out over `config.projects[]` (each
+`{validate, unit, integration}` with an `enabled` gate + `results_glob`) and collapse back into the
+three canonical artifacts — one `ai_validation_report.json` (a check per project) and one merged
+`unit_results.xml` — so `summarize-loop.py` and every schema stay unmodified. **Adding a language = a
+`config.projects[]` block**, never an engine edit. Trade-off: one combined verdict (all enabled
+projects' suites run every loop). Initial stacks C# (`projects/api`) + Android (`projects/android`)
+ship `enabled:false`; the portable `_selftest` keeps the default run green.
+
+## The shared pipeline (all four)
+
+- **5 phases / 6 internal stages**: `plan → spec → tasks → resource → implement(unity) → verify`.
+- **Conductor**: the built-in `/loop`, driven by `/loop /auto-dev <feature_id>`; scaffold with
+  `/new-feature`.
+- **Claude Code is the architect / verifier / loop controller — not the coder.** It runs as 4
+  subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent writes the
+  feature code, tests, and generator scripts.
+- **The pass verdict is deterministic**: `overall_pass` in the loop-summary JSON produced by
+  `tools/summarize-loop.py` — never an exit code.
+- **Assets / derived artifacts are generated** (via a checked-in generator), never hand-edited;
+  **upstream changes flow `PLAN → SPEC → TASKS`**; policy violations are non-retryable.
+
+## Where to look
+
+- Workspace orientation & routing: [`CLAUDE.md`](CLAUDE.md).
+- When working **inside a repo**, that repo's own `README.md`, `CLAUDE.md`, `AGENTS.md`, and
+  `docs/ai-dev/conventions.md` (its constitution) are authoritative — read them first.
