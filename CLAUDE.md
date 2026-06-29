@@ -65,10 +65,11 @@ TEMPLATE-SCAFFOLD-ENGINE, F10; irreducible floor = 9. **2026-06-29 — S2 unifie
 retired `tools/run-codex.ps1` and adopted the generic `tools/run-impl-agent.ps1` + `mcp_impl_driver.py`
 + `test-mcp-impl-driver.py` copy-verbatim (Codex driven via `codex mcp-server`), so `run-impl-agent.ps1`
 left F9 — EXC 17→16, the impl-agent CLI→MCP migration's final phase).
-`auto-polyglot-dev` = **fully green** (drift-check OK=43/FAIL=0; Pattern 2 keeps the engine
+`auto-polyglot-dev` = **fully green** (drift-check OK=47/FAIL=0; Pattern 2 keeps the engine
 byte-identical — variation is config + additive derivative-owned `tools/aggregate-*.ps1` + `merge-junit.py`).
-(`OK=43` since 2026-06-18: +1 copy-verbatim `tools/test-summarize-loop.py` — the W3-policy-B verdict-engine
-behavioral self-test, run by each `preflight.ps1` against the local `summarize-loop.py`.)
+(`OK=47` reflects copy-verbatim additions since 2026-06-18 — the W3-policy-B verdict self-test
+`tools/test-summarize-loop.py`, the encoding guard `tools/check-ps1-encoding.ps1`, and the MCP driver
+`tools/mcp_impl_driver.py`/`test-mcp-impl-driver.py`; each run or checked by every `preflight.ps1`.)
 **2026-06-18 — workflow-logic audit + W3 behavioral guard.** A first audit
 of the *workflow orchestration logic* (the surface the freeze-contract audits explicitly excluded) found &
 fixed two latent `/auto-dev` conductor state-machine bugs: **W1** — a multi-task `doc_type` feature
