@@ -99,12 +99,20 @@ plan → spec → tasks → resource → implement → verify
 
 ### 3.2 역할 분리
 
-- Claude Code는 **아키텍트 / 검증자 / 루프 컨트롤러**이며 **직접 기능 코드를 쓰지 않는다**
-  (역할 분리). 4개 서브에이전트로 동작한다: `planner` · `architect` · `implementer` · `reviewer`.
-- 실제 기능 코드·테스트는 **외부 구현 에이전트(impl-agent)**가 작성한다 — 임의의 코드생성
-  CLI를 `IMPL_AGENT_CMD`로 연결하며(예: Codex), `tools/run-impl-agent.ps1`로 호출된다.
-  `implementer` 서브에이전트는 이 impl-agent에 **위임·스코프 제한**만 한다. (예외: Unity 파생의
-  비기본 옵션 `impl_backend=claude`에선 `implementer`가 런타임 코드를 직접 작성한다.)
+- Claude Code는 **아키텍트 / 검증자 / 루프 컨트롤러**이며 **기본적으로 직접 기능 코드를 쓰지
+  않는다**(역할 분리 — 단 `impl_backend=claude`에선 `implementer`가 구현 코드를 직접 작성). 4개
+  서브에이전트로 동작한다: `planner` · `architect` · `implementer` · `reviewer`.
+- 실제 기능 코드·테스트는 기본적으로 **외부 구현 에이전트(impl-agent)**가 작성한다
+  (`impl_backend=codex`, 기본값) — Codex 등 코드생성 에이전트를 **MCP 서버**로 구동한다
+  (`config.impl_agent.cmd`=예: `codex mcp-server`; `tools/run-impl-agent.ps1` →
+  `tools/mcp_impl_driver.py`가 stdio JSON-RPC로 `cwd`=리포에서 워킹트리를 직접 편집). 에이전트가
+  미배선이면(`impl_agent.cmd`가 비어 dry-run) 구현 단계는 **BLOCK**된다 — CC로의 silent fallback
+  없음. 비기본 옵션 **`impl_backend=claude`**에선 `implementer` 서브에이전트가 구현 단계 코드를
+  직접 작성한다(명시적 opt-in). **리소스 생성은 `impl_backend`와 무관하게 항상 외부 에이전트**가,
+  **검증은 항상 독립 `reviewer`**가 담당한다. 판정은 §3.3대로 *산출물 기반*(reviewer가 워킹트리
+  diff + `overall_pass`를 읽음)이라 transport와 무관하다. (구버전 CLI stdin/stdout transport +
+  `IMPL_AGENT_CMD`는 제거됨; 결정론을 위해 MCP 서버는 모델 매개 tool-use가 아니라 스크립트
+  드라이버로 구동.)
 - **자산·파생 산출물은 손으로 편집하지 않는다.** 체크인된 생성기를 실행해 생성하며,
   *생성기 실행 + 리포트 노트*가 reviewer가 요구하는 증거다.
 
