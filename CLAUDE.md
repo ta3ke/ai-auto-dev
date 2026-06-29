@@ -59,9 +59,12 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Freeze status (2026-06-18):** `auto-python-dev` = **fully green** (copy-verbatim identical).
-`auto-unity-dev` = **green-modulo-exceptions** (drift-check FAIL=0; EXC=17 — 5 permanent
-exception categories spanning 17 paths: F9, SCHEMA-SLOTS, ENGINE-SERIALIZATION,
-TEMPLATE-SCAFFOLD-ENGINE, F10; irreducible floor = 9).
+`auto-unity-dev` = **green-modulo-exceptions** (drift-check FAIL=0; EXC=16 — 5 permanent
+exception categories spanning 16 paths: F9, SCHEMA-SLOTS, ENGINE-SERIALIZATION,
+TEMPLATE-SCAFFOLD-ENGINE, F10; irreducible floor = 9. **2026-06-29 — S2 unified onto MCP:** Unity
+retired `tools/run-codex.ps1` and adopted the generic `tools/run-impl-agent.ps1` + `mcp_impl_driver.py`
++ `test-mcp-impl-driver.py` copy-verbatim (Codex driven via `codex mcp-server`), so `run-impl-agent.ps1`
+left F9 — EXC 17→16, the impl-agent CLI→MCP migration's final phase).
 `auto-polyglot-dev` = **fully green** (drift-check OK=43/FAIL=0; Pattern 2 keeps the engine
 byte-identical — variation is config + additive derivative-owned `tools/aggregate-*.ps1` + `merge-junit.py`).
 (`OK=43` since 2026-06-18: +1 copy-verbatim `tools/test-summarize-loop.py` — the W3-policy-B verdict-engine
@@ -89,8 +92,9 @@ the template's old single-file-overwrite hazard (a one-suite snapshot masqueradi
 `summarize-loop.py` itself needed no change (`--out` already existed). Trade-off: the runners' former
 defensive delete of the combined file is gone, so the no-stale-pass guarantee rests on `clean-logs.ps1`
 running FIRST. **Still permanent (declined):** byte-identical generic wrappers (Unity ships engine-specific
-NUnit/`--project` runner FILES), `summarize-loop.py` CLI unification, S2 `run-impl-agent`, and the
-SCHEMA-SLOTS config-drive promotion. Manifest F9 + SCHEMA-SLOTS stay `permanent`; `structure.md` §3.1
+NUnit/`--project` runner FILES), `summarize-loop.py` CLI unification, and the
+SCHEMA-SLOTS config-drive promotion. (The S2 `run-impl-agent` unification was previously declined but
+**reversed & DONE 2026-06-29** — Unity now uses the generic MCP driver; see the freeze-status note above.) Manifest F9 + SCHEMA-SLOTS stay `permanent`; `structure.md` §3.1
 records the rationale. **Optional (owner decision 2026-06-17) — env-gated, not a
 tracked open item:** the one-time **runtime smoke-test on a `UNITY_PATH` machine** (verifies the engine
 realization, not convergence) is explicitly OPTIONAL. The freeze is functionally complete without it; run
@@ -121,7 +125,8 @@ Every repo runs the identical agentic loop; only the execution layer differs.
   logic lives in `.claude/commands/auto-dev.md`; scaffold a feature with `/new-feature`.
 - **Claude Code is the architect / verifier / loop controller — not the coder.** It runs as 4
   subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent (Codex /
-  any wired CLI) writes the feature code, tests, and generator scripts.
+  any MCP-wired coding agent, driven via `tools/run-impl-agent.ps1` → `mcp_impl_driver.py`) writes the
+  feature code, tests, and generator scripts.
 - **The pass verdict is deterministic**: it is `overall_pass` in the loop-summary JSON produced by
   `tools/summarize-loop.py` — **never an exit code**. A missing/`ran=false` artifact is not a pass.
 - **Asset/derived artifacts are *generated*, never hand-edited**: produce them by running a
@@ -142,7 +147,7 @@ The template ships the **default** column; each derivative fills the slots:
 | | template default | `auto-python-dev` | `auto-unity-dev` | `auto-polyglot-dev` |
 |---|---|---|---|---|
 | Execution layer (S1) | configured `runners` | Python (validate.py) | Unity engine (batchmode / MCP) | composite — `aggregate-*.ps1` fan out over `projects[]` |
-| Impl agent (S2) | `run-impl-agent.ps1` / `IMPL_AGENT_CMD` | (same) | Codex (`run-codex.ps1`, `config.impl_agent.cmd`) | (same) |
+| Impl agent (S2) | `run-impl-agent.ps1` → `mcp_impl_driver.py` (`config.impl_agent.cmd`, MCP) | (same) | Codex via the same generic `run-impl-agent.ps1` (`config.impl_agent.cmd` = `codex mcp-server`) | (same) |
 | Test suites (S3) | `unit` / `integration` (JUnit) | `unit` = pytest (JUnit) | EditMode / PlayMode (NUnit) | aggregate (per-project JUnit merged) |
 | Logs dir (S4) | `.pipeline/logs/` | `.pipeline/logs/` | `unity/Logs/` | `.pipeline/logs/` |
 | `implement` stage (S5) | `implement` | `implement` | `unity` | `implement` |
