@@ -138,7 +138,18 @@ Every repo runs the identical agentic loop; only the execution layer differs.
 - **Upstream changes flow in order** `PLAN → SPEC → TASKS`; direction changes go through a human
   gate. Policy violations (forbidden-file edits, verdict forging, scope escape) are **non-retryable**.
 - **Local auto-commit per stage is ON** (owner consent) in the derivatives; `git push`/deploy stays
-  manual and is denied in `.claude/settings.json`.
+  manual. The `.claude/settings.json` `deny` list is intentionally **lean / security-focused** — it
+  denies secrets (`.env`, `*.key`/`*.keystore`/`*.p12`/`*.pem`), `git push` (both `Bash(...)` **and**
+  `PowerShell(...)` forms), `.github/workflows/**`, and engine-integrity files (Unity
+  `ProjectSettings/**` · `Packages/manifest.json` · `*.meta`). Dependency/build manifests are **not**
+  denied: that human-gate lives in the pipeline (`config.forbidden_files` + the `reviewer`), so keeping
+  it out of `settings.json` avoids impeding agentic edits. Caveat: the `git push` deny is a prefix
+  pattern and cannot catch `git -C <path> push` / `git --git-dir=… push` (a PreToolUse hook is the
+  robust fix); no repo currently has a git remote, so push is moot in practice.
+- **`defaultMode: bypassPermissions`** is set uniformly in every repo's **gitignored**
+  `.claude/settings.local.json` (per-environment, never version-controlled) so unattended `/auto-dev`
+  loops don't stall on prompts. The `deny` rules above **still apply** in this mode — they block
+  without a prompt; `bypassPermissions` only skips prompts for everything else.
 
 Full rules for any of the above are in the relevant repo's `docs/ai-dev/conventions.md` (constitution)
 and `docs/ai-dev/process.md` (canonical 5-phase/6-stage spec).
