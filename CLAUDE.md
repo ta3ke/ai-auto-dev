@@ -4,10 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this directory is
 
-`C:\bck\AI\DEV` is **not a git repository** — it is a workspace that holds **four independent,
-sibling git repos**, plus an empty `shrimp_data/` (shrimp-task-manager MCP scratch) and a root
-`.claude/` (local permission settings only). Almost all real work happens *inside* one of the four
-repos, not at this level.
+`C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote) — it tracks
+only the shared workspace docs (`CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, plus `.gitignore`
+and `.vscode/settings.json`) and holds **four independent, sibling git repos** as nested
+repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP scratch) and a root `.claude/`
+(local permission settings only). Almost all real work happens *inside* one of the four repos, not at
+this level.
 
 - **`auto-dev-template/`** — **the canonical template source** (the superset / *mold*). The
   stack-agnostic skeleton of the shared pipeline (5-phase / 6-stage state machine, 4 subagents,

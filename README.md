@@ -1,6 +1,6 @@
 # AI DEV — workspace
 
-`C:\bck\AI\DEV` is a **workspace**, not a git repository. It holds **four independent, sibling git
+`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs — `CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`). It holds **four independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
 `shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
@@ -48,7 +48,7 @@ the sync-policy taxonomy, the drift-check).
 
 ### `auto-python-dev/` — Python 3 + pytest worked example
 The template instantiated for a concrete stack. The app under development sits under the configured
-`project_root` (default `app/`). Implementation agent is any code-gen CLI wired via `IMPL_AGENT_CMD`;
+`project_root` (default `app/`). Implementation agent is any MCP-wired code-gen agent set via `config.impl_agent.cmd`;
 suites are `unit` / `integration` (JUnit XML); logs in `.pipeline/logs/`. Runs the full pipeline
 green end to end — the living acceptance test for the template + vendoring machinery.
 
