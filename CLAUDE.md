@@ -164,7 +164,10 @@ drift). Engine-specific files (Tier 2) are edited in the derivative.
 
 **Real-project adoption** (new project / existing repo graft / re-sync, incl. the canonical
 enrich-sync prompt v2.1 and the adopter-side `UPSTREAM.md` ledger) is owned by each repo's
-`docs/ai-dev/ADOPTION.md` — read it before transplanting the pipeline anywhere.
+`docs/ai-dev/ADOPTION.md` — read it before transplanting the pipeline anywhere. **Adoption sources
+are always the derivatives** — `auto-dev-template` is the base/mold only, never applied to a
+product directly (owner doctrine, 2026-07-02); a stack with no derivative gets one minted first, or
+`auto-python-dev` is adopted with rewired runners.
 
 Note: all four repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
