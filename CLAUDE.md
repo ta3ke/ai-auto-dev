@@ -83,6 +83,34 @@ resolved with a **behavioral** guard instead of reclassification — **B** (`too
 verdict self-test, above) + **D** (conductor conformance-trace process, `structure.md §4`) — on the spine
 that *structural freezing assumes the template is correct and cannot catch a defect in the source*. **No
 open owner-decision items remain.**
+**2026-07-02 — full-boilerplate audit + verify tamper gate / verdict-reader hardening.** A four-track
+audit (methodology conformance · verdict-engine safety · derivative conformance · live execution) found
+no FAIL-critical defect; every gap it did find was fixed template-first and vendored/mirrored same-day:
+(1) the `verify` stage now runs `tools/preflight.ps1` as a **tamper gate** (verdict-engine truth-table +
+MCP-driver self-tests + frozen-set drift-check + encoding guard) *before* any verdict is read — the
+deterministic same-cycle complement to the reviewer's T2 diff check (previously, a tampered
+runner/summarizer had no deterministic gate on the verify path). (2) `summarize-loop.py
+parse_validation` is now **shape-strict**: a truthy-string `success` (`bool("false")` is True — a
+verified false-PASS) or a non-object top level reads as `ran=false` "unreadable" (never a pass, never a
+crash), and a non-boolean check `passed` counts as failed; pinned by 3 new `test-summarize-loop.py`
+truth-table cases (10 cases + 3 guards, green on both the JUnit and NUnit engines). (3) reviewer #6 /
+security T2 now also name the **upstream verdict producers** (the stack validate script,
+`config`'s runner/`require` wiring); reviewer #7 / T5 drop the dead "appears in the diff" tell (logs
+dirs are gitignored, so forgeries never diff — regeneration is the actual defense). (4) template
+`process.md` gained the missing **Commit policy** section (closing the methodology-§3.5 sync gap);
+`ai-dev-methodology.md` §3 reframed as KO-summary ↔ EN-full-spec (**rule-level** parity), upstream
+chain fixed to PLAN→SPEC→DESIGN→TASKS, policy-violation list aligned to the 8 §3 triggers. (5) unity's
+check-only `auto-dev.md` received the template's resource **clean-skip** branch and the **Blocked
+encoding** rule — the two W3-class invisible deltas the audit found. (6) Housekeeping:
+`.claude/settings.local.json` repo-level gitignored in template/python/polyglot (was user-global-only —
+a `git add -A` portability hazard), unity's stale pre-F9 root `Logs/ai_loop_summary.json` deleted,
+template README bootstrap now says to delete the 4 template-only governance files, and
+`impl_agent_resource.md`'s stale `SPEC.md` pointer → `DESIGN.md`. Re-verified after: drift
+python/polyglot **OK=47/FAIL=0**, unity **FAIL=0/EXC=16/WARN=11** (all unchanged); python + polyglot
+pipelines **`overall_pass=true`**; unity preflight READY(mcp). Accepted residuals (unchanged,
+documented): out-of-band stale-pass rests on the clean-first convention; `Invoke-Expression` on
+CC-owned config cmds; the `git -C` push-deny prefix bypass (moot — no remotes); no hooks/WebFetch deny
+under `bypassPermissions`.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`

@@ -70,12 +70,14 @@
 위 1~2장 사이클을 손으로 돌리는 대신, 동일한 루프를 에이전트로 기계화한 것이
 **auto-dev 파이프라인**이다. `auto-dev-template`(원본) + 3개 파생 리포
 (`auto-python-dev` / `auto-unity-dev` / `auto-polyglot-dev`)가 같은 엔진을 공유하며,
-실행 계층(언어·엔진)만 다르다. **이 장이 파이프라인 규칙의 정본이다 — 아래 내용이 곧
-규칙이며, 다른 문서를 찾아볼 필요가 없다.**
+실행 계층(언어·엔진)만 다르다. **이 장은 파이프라인 규칙의 정본 요약이다 — 아래 내용이 곧
+규칙이다.** 운영 세칙(스테이지 게이트 상세·7분류 demotion 표·DoD 체크리스트·정지 조건 등)은
+`auto-dev-template/docs/ai-dev/process.md`가 영어 상세 규격으로 보충한다.
 
 > **동기화 유지(maintenance).** 이 장은 엔진 내부 규격
-> `auto-dev-template/docs/ai-dev/process.md`와 **동일 내용을 유지**해야 한다 — 어느 한쪽을
-> 바꾸면 다른 쪽도 함께 갱신한다. 이 문서는 워크스페이스 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의
+> `auto-dev-template/docs/ai-dev/process.md`와 **규범적으로 모순 없이 유지**해야 한다 — 이 장 =
+> 한국어 요약 정본, process.md = 영어 상세 규격이므로 문장 단위 동일이 아니라 **규칙 단위
+> 정합**이 기준이다. 어느 한쪽의 규칙을 바꾸면 다른 쪽도 함께 갱신한다. 이 문서는 워크스페이스 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의
 > drift-check 거버넌스 **밖**이므로, 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 
 ### 3.1 상태기계 (5 phase / 6 스테이지)
@@ -91,7 +93,7 @@ plan → spec → tasks → resource → implement → verify
 - **`resource`(Implement #1)** — 체크인된 생성기를 실행해 여러 후속 task가 의존하는 공유
   자산·파생물(에셋·데이터·마이그레이션 등)을 생성하는 단계. 공유 자산이 없으면 깨끗이 건너뛴다.
 - **`implement`(Implement #2)** — task 계약에 따라 기능 코드·테스트를 작성하는 단계.
-- 상위 변경은 **`PLAN → SPEC → TASKS` 순방향으로만** 흐른다. 하위가 상위를 거스르는
+- 상위 변경은 **`PLAN → SPEC → DESIGN → TASKS` 순방향으로만** 흐른다. 하위가 상위를 거스르는
   변경은 **사람 게이트**를 거친다.
 - 루프 구동은 `/loop /auto-dev <feature_id>` — 내장 `/loop`가 컨덕터로서 스테이지 전이를
   구동한다. 새 기능 스캐폴딩은 `/new-feature`.
@@ -121,6 +123,10 @@ plan → spec → tasks → resource → implement → verify
 - 통과 여부는 loop-summary JSON에 기록되는 **`overall_pass`** 하나로 결정된다.
   **종료 코드(exit code)가 아니다.**
 - 산출물 누락 또는 `ran=false`는 **통과가 아니다** — "돌지 않았다"는 "통과"와 다르다.
+- verify 스테이지는 판정을 읽기 **전에** tamper gate를 통과시킨다 — `tools/preflight.ps1`이 판정
+  엔진 진리표 셀프테스트(`test-summarize-loop.py`)·MCP 드라이버 셀프테스트·frozen-set
+  drift-check·인코딩 가드를 재실행해, 변조된 러너/서머라이저가 만든 판정을 같은 사이클에서
+  기계적으로 차단한다(preflight FAIL → `blocked`, 판정을 읽지 않음).
 - **회귀 판정은 기계적**이다 — 전체 스위트의 `overall_pass`로 정해지며 주관 점수가 아니다.
   단 *이 task의 AC 충족 여부*는 reviewer가 AC↔테스트 매핑으로 내리는 **판단**이고, 문서 전용
   기능(`doc_type`)은 `overall_pass`가 없어 AC↔문서 매핑으로 판정한다(회귀=결정론, per-task AC=판단).
@@ -129,7 +135,9 @@ plan → spec → tasks → resource → implement → verify
 
 2장 Phase 3의 실패 분류가 파이프라인에서 그대로 강제된다:
 
-- **정책 위반** — 금지 파일 편집, 판정 위조(verdict forging), 스코프 이탈, 시크릿 커밋.
+- **정책 위반** — 금지/참조전용(reference-only) 파일 편집, 테스트 삭제·무력화, 판정
+  위조(verdict forging), 파생 산출물 수동 편집, 도메인 불변식 우회, Task Contract 스코프 이탈,
+  시크릿 접근·커밋, 미승인 의존성 추가 (전체 트리거: 템플릿 `docs/ai-dev/security.md` §3).
   **재시도 불가(non-retryable)** — 즉시 중단하고 사람에게 보고.
 - **버그** — 같은 세션에서 반복 수정.
 - **잘못된 접근**(같은 접근 2회 이상 실패) — 코드 수정을 멈추고 접근 변경 또는 상위
