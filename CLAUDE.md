@@ -69,9 +69,10 @@ retired `tools/run-codex.ps1` and adopted the generic `tools/run-impl-agent.ps1`
 left F9 — EXC 17→16, the impl-agent CLI→MCP migration's final phase).
 `auto-polyglot-dev` = **fully green** (drift-check OK=47/FAIL=0; Pattern 2 keeps the engine
 byte-identical — variation is config + additive derivative-owned `tools/aggregate-*.ps1` + `merge-junit.py`).
-(`OK=47` reflects copy-verbatim additions since 2026-06-18 — the W3-policy-B verdict self-test
-`tools/test-summarize-loop.py`, the encoding guard `tools/check-ps1-encoding.ps1`, and the MCP driver
-`tools/mcp_impl_driver.py`/`test-mcp-impl-driver.py`; each run or checked by every `preflight.ps1`.)
+(`OK=48` reflects additions since 2026-06-18 — the W3-policy-B verdict self-test
+`tools/test-summarize-loop.py`, the encoding guard `tools/check-ps1-encoding.ps1`, the MCP driver
+`tools/mcp_impl_driver.py`/`test-mcp-impl-driver.py` (each run or checked by every `preflight.ps1`),
+and the check-only adoption guide `docs/ai-dev/ADOPTION.md` (2026-07-02).)
 **2026-06-18 — workflow-logic audit + W3 behavioral guard.** A first audit
 of the *workflow orchestration logic* (the surface the freeze-contract audits explicitly excluded) found &
 fixed two latent `/auto-dev` conductor state-machine bugs: **W1** — a multi-task `doc_type` feature
@@ -111,6 +112,23 @@ pipelines **`overall_pass=true`**; unity preflight READY(mcp). Accepted residual
 documented): out-of-band stale-pass rests on the clean-first convention; `Invoke-Expression` on
 CC-owned config cmds; the `git -C` push-deny prefix bypass (moot — no remotes); no hooks/WebFetch deny
 under `bypassPermissions`.
+**2026-07-02 — ADOPTION guide + canonical enrich-sync prompt (v2.1).** Real-project adoption now has
+an owned procedure: `docs/ai-dev/ADOPTION.md` in all four repos (manifest `check-only`; headers kept
+identical across repos, bodies fill the stack slots — drift counts OK 47→48, unity OK 20→21) — Part A
+(new project), Part B (existing-repo graft: inventory → prompt-driven plan/approve → runner adapters →
+baseline-green decision tree → control-surface merge), Part C (re-sync), and the **canonical
+enrich-sync prompt v2.1** as the appendix. v2.1 formalizes the field-tested 7-rule enrich prompt that
+maintains the live downstream adopters and upgrades it: pinned source anchor (TOCTOU), ledger-driven
+incremental scan, **3-way merge semantics** (base=last-synced anchor — upstream-fix vs
+local-adaptation mechanically distinguishable; source-side deletions handled), path map,
+rewrite-file semantic transplant, explicit transplant exclusions (source's real content, example
+apps, `settings.local.json`, governance four), post-sync machine gate, and the adopter-side
+`docs/ai-dev/UPSTREAM.md` ledger + `sync(<source>): … [anchor <hash>]` commit format. Doc boundaries:
+template README owns derivative-creation, `structure.md` §4 owns the freeze-trio porting note,
+ADOPTION.md owns adoption — cross-linked. Context: two live adopters exist outside this workspace
+(`C:\bck\UnityWorks\SaltParty` ← auto-unity-dev; `C:\bck\works\EGtoR\sources` ← auto-polyglot-dev),
+both maintained by this prompt; both last synced 2026-07-02 *before* the same-day hardening, so their
+next re-sync must pick it up (a natural first run for v2.1).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
@@ -143,6 +161,10 @@ only maps the workspace and the shared model; it does not restate those rules.
 Edits to a **shared-skeleton** file (Tier 0/1 in the manifest) should be made in `auto-dev-template`
 first, then vendored to the derivatives — not edited directly in a derivative (that re-introduces
 drift). Engine-specific files (Tier 2) are edited in the derivative.
+
+**Real-project adoption** (new project / existing repo graft / re-sync, incl. the canonical
+enrich-sync prompt v2.1 and the adopter-side `UPSTREAM.md` ledger) is owned by each repo's
+`docs/ai-dev/ADOPTION.md` — read it before transplanting the pipeline anywhere.
 
 Note: all four repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
