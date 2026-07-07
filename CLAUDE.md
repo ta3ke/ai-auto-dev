@@ -157,14 +157,24 @@ on every run, MCP-triggered included, and clears its platform's stale XML+captur
 `nunit.framework.dll` (overrideReferences). Under `mcp` the engine-written XML is thus the **primary**
 artifact and the JSON capture the **backstop** (existence-based precedence needed no engine change),
 restoring the documented trust ordering; reviewer #6 / security §4 now name `TestResultsSaver` among
-the upstream verdict producers. The hook ships code-reviewed but **unexercised** (no Editor here) —
-the first real mcp run must confirm the XML materializes; until then the capture path carries mcp.
-The rejected variant is recorded for the record: injecting the same callback per-session via an MCP
+the upstream verdict producers. The rejected variant is recorded for the record: injecting the same callback per-session via an MCP
 `execute_code`-style tool was declined — no such tool in pinned MCP for Unity v9.6.6, dynamically
 registered callbacks die on domain reload (PlayMode entry; post-implement recompiles), and an
-unversioned XML producer would silently invert the XML>JSON trust premise. SaltParty's next
-enrich-sync reconciles its local variant against this upstreamed, hardened version (3-way merge:
-local-adaptation → upstream-parity) and should port the hook.
+unversioned XML producer would silently invert the XML>JSON trust premise.
+**Same-day final form (owner decision): the JSON-capture fallback was REMOVED — hook-only.** With the
+canonical saver in place the owner dropped the transcription path entirely: template `5afe62a`
+reverted (self-test back to the 10-case table on both engines, re-vendored ×3), unity's
+`summarize-loop.py`/`clean-unity-logs.ps1`/`run-unity-tests.ps1` restored to their pre-fallback blobs
+(engine docstring now names the saver as the mcp XML source), and every doc/`security.md` §4
+transcription carve-out deleted — the verdict-forging rule regains its no-exceptions shape ("written
+only by the runners and the checked-in in-Editor producers; a results file authored by any agent is
+forging"). **Accepted risk, explicit:** the hook ships code-reviewed but **unexercised** (no Editor
+here), and it is now the ONLY mcp test-results route — until the first real mcp run confirms the XML
+materializes (both platforms), an mcp verify cycle has no verified test path; a hook failure surfaces
+honestly as `ran=false`, and the fallback can be restored from history (unity `d1371a9`, template
+`5afe62a`) if that run disproves the hook. SaltParty keeps its local mcp-json variant — its next
+enrich-sync should propose the hook as the upstream replacement (both-changed at the 3-way merge; the
+owner decides there whether SaltParty follows hook-only or keeps its capture scheme locally).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
