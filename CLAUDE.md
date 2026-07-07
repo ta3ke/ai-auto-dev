@@ -129,6 +129,28 @@ ADOPTION.md owns adoption — cross-linked. Context: two live adopters exist out
 (`C:\bck\UnityWorks\SaltParty` ← auto-unity-dev; `C:\bck\works\EGtoR\sources` ← auto-polyglot-dev),
 both maintained by this prompt; both last synced 2026-07-02 *before* the same-day hardening, so their
 next re-sync must pick it up (a natural first run for v2.1).
+**2026-07-07 — mcp-backend test-result JSON fallback (first reverse adoption: adopter → upstream).**
+The `unity_backend=mcp` test path had an unrealized doctrine: MCP for Unity's `run_tests`/`get_test_job`
+return results only in the tool response and write **no NUnit XML**, so `process.md`'s "results converge
+to the artifact path" had no mechanism for the two test XMLs — the live adopter (SaltParty) hit it as
+"mcp는 XML을 못 남긴다". Its field-proven fix was upstreamed into `auto-unity-dev`, hardened: the verify
+stage transcribes each platform's **final** `get_test_job` response **verbatim** to
+`unity/Logs/EditMode_mcp.json`/`PlayMode_mcp.json`; unity's `summarize-loop.py` resolves each platform by
+**existence** — `*_results.xml` first (engine-written XML always wins), else the capture via shape-strict
+`parse_mcp_json()` (nested `result.summary`/`data.result.summary` shapes; bool/string/contradictory
+counts read as unreadable `ran=false` — never a pass, never a crash), both missing = `ran=false`.
+Hardening the adopter lacks: `clean-unity-logs.ps1` deletes both captures (the adopter's documented
+stale-green landmine) and `run-unity-tests.ps1` deletes its platform's capture (cross-backend stale
+guard). The transcription is a **narrowly sanctioned exception** to verdict forging (`security.md` §4 /
+reviewer #7: conductor/`reviewer` only, verbatim, XML precedence — an implementer-written or altered
+capture is forging). Pinned by 6 new nunit-gated cases in the copy-verbatim `test-summarize-loop.py`
+(template-first, vendored to all three; NUnit engine 10→16 cases, JUnit engines stay 10). Verified:
+self-tests green ×4, unity drift FAIL=0/EXC=16/WARN=11 (unchanged), python/polyglot FAIL=0, unity
+preflight READY(mcp), encoding guard OK. The mcp backend's live Editor round-trip remains **not
+E2E-verified** (unchanged accepted gap) — the fallback *parsing* is deterministically pinned; the *cli*
+XML route and a future in-Editor results-saver upgrade need no engine change (existence-based precedence
+already prefers XML). SaltParty's next enrich-sync reconciles its local variant against this upstreamed,
+hardened version (3-way merge: local-adaptation → upstream-parity).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
