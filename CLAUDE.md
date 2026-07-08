@@ -175,6 +175,34 @@ honestly as `ran=false`, and the fallback can be restored from history (unity `d
 `5afe62a`) if that run disproves the hook. SaltParty keeps its local mcp-json variant — its next
 enrich-sync should propose the hook as the upstream replacement (both-changed at the 3-way merge; the
 owner decides there whether SaltParty follows hook-only or keeps its capture scheme locally).
+**2026-07-08 — fresh full review + 3 hardening fixes (all gates re-verified green).** A from-scratch
+review of the engine (freeze contract · verdict engine · runners · conductors · live gate runs) found
+no FAIL-critical defect and re-confirmed every green claim by execution; the three gaps it found were
+fixed same-day: (1) **polyglot's test-side upstream verdict producers named + deterministically
+pinned** — the composite layer (`aggregate-validate.ps1`/`aggregate-tests.ps1`/`merge-junit.py` + the
+`config.projects[]` runner scripts) sits in impl-agent-reachable `tools/**`, outside the frozen set,
+and was named nowhere: polyglot's reviewer #6/#7 + security §3 T2 now name it (template T2 wording
+generalized to "any verdict producer a `config.runners.<stage>.cmd` invokes", mirrored to python;
+unity already named its in-Editor producers), and the new polyglot-owned `tools/test-merge-junit.py`
+(6-case merge contract — failure survival, testsuites-hoisting, missing/malformed-input skip,
+empty-merge = ran=true/total=0 honest FAIL — cross-checked against the local
+`parse_junit`/`build_summary`) is wired into preflight via a guarded template-side hook (preflight
+stays byte-identical template=python=polyglot; a repo without the file skips silently). (2) **polyglot
+`Expand-Globs` now implements real `**`-recursion** — PowerShell `-Path` wildcards never cross a path
+separator, so the (disabled) api/android `results_glob`s would have under-matched on SDK-activation
+day and drawn a synthetic FAIL (loud, but wrong); globs are now translated to anchored regexes
+recursing from the fixed prefix (9-case translation check + live pipeline green). (3) **unity's
+in-Editor producers de-CWD-ed** — `TestResultsSaver.cs` + `ProjectValidator.cs` anchor their `Logs/`
+writes and existence checks to the project root via `Application.dataPath` (batchmode inherits the
+caller's CWD; the old failure mode was fail-safe `ran=false`, now it cannot occur); asset-database
+calls stay project-relative by contract, and `mcp/README.md`'s load-bearing first-run note now names
+the exact expected artifact path (`unity/Logs/<Platform>_results.xml`). Re-verified after: drift ×3
+FAIL=0 (unity EXC=16/WARN=11 unchanged), python+polyglot pipelines `overall_pass=true`, polyglot
+preflight READY incl. the new merger self-test, unity preflight READY(mcp), encoding guard OK.
+Deferred as recommendations (not fixed, by scope): `.claude/loop.md`'s Korean body vs the
+English-docs rule (mark the exception or split the language mandate out) and an explicit note that
+`aggregate-validate.ps1`'s per-project checks intentionally trust leaf exit codes (build-type
+validates have no artifact contract).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
