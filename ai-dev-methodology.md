@@ -68,8 +68,8 @@
 ## 3. 파이프라인 — 방법론의 자동화된 실행
 
 위 1~2장 사이클을 손으로 돌리는 대신, 동일한 루프를 에이전트로 기계화한 것이
-**auto-dev 파이프라인**이다. `auto-dev-template`(원본) + 3개 파생 리포
-(`auto-python-dev` / `auto-unity-dev` / `auto-polyglot-dev`)가 같은 엔진을 공유하며,
+**auto-dev 파이프라인**이다. `auto-dev-template`(원본) + 4개 파생 리포
+(`auto-python-dev` / `auto-nodejs-dev` / `auto-unity-dev` / `auto-polyglot-dev`)가 같은 엔진을 공유하며,
 실행 계층(언어·엔진)만 다르다. **이 장은 파이프라인 규칙의 정본 요약이다 — 아래 내용이 곧
 규칙이다.** 운영 세칙(스테이지 게이트 상세·7분류 demotion 표·DoD 체크리스트·정지 조건 등)은
 `auto-dev-template/docs/ai-dev/process.md`가 영어 상세 규격으로 보충한다.

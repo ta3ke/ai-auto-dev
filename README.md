@@ -1,15 +1,15 @@
 # AI DEV — workspace
 
-`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs — `CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`). It holds **four independent, sibling git
+`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs — `CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`). It holds **five independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
 `shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
-*inside* one of the four repos, not at this level.
+*inside* one of the five repos, not at this level.
 
 ## Template / derivative designation (owner's intent, 2026-06-16)
 
-> **`auto-dev-template/` is the source of truth; `auto-python-dev/`, `auto-unity-dev/`, and
-> `auto-polyglot-dev/` are derivatives that vendor from it.**
+> **`auto-dev-template/` is the source of truth; `auto-python-dev/`, `auto-nodejs-dev/`,
+> `auto-unity-dev/`, and `auto-polyglot-dev/` are derivatives that vendor from it.**
 
 - **`auto-dev-template/` — the canonical template (the *mold*).** The stack-agnostic skeleton of the
   shared pipeline (5-phase / 6-stage state machine, 4 subagents, `overall_pass` verdict). It is
@@ -20,6 +20,9 @@ controller + an implementation agent + a deterministic, artifact-based verdict),
   (`window_counter`) wired via `config/pipeline.config.json`; the template's end-to-end acceptance
   test (its pipeline runs green and its drift-check against the template is fully green). *(Renamed
   from `auto-generic-dev` — the "generic" was a fossil from when this repo predated the template.)*
+- **`auto-nodejs-dev/` — Node.js 24+ worked-example derivative.** A small dependency-free canary
+  under `app/` wired to Node's built-in `node:test` JUnit reporter; default-stack-shaped, so the
+  shared engine and schemas stay byte-identical to the template.
 - **`auto-unity-dev/` — the Unity derivative.** Claude Code + Codex + Unity MCP/CLI; the Unity
   project lives under `unity/`.
 - **`auto-polyglot-dev/` — the polyglot multi-project derivative (template *Pattern 2*).** One repo /
@@ -35,10 +38,10 @@ Shared-skeleton changes originate in the **template** and propagate outward by *
 
 > ℹ️ **Origin vs. designation.** Historically the template was minted from `auto-python-dev` (then
 > named `auto-generic-dev`), which had itself been abstracted from the Unity boilerplate. That is the
-> origin, **not** the current relationship — today the template is the source and the other three
+> origin, **not** the current relationship — today the template is the source and the other four
 > derive from it.
 
-## The four projects
+## The five projects
 
 ### `auto-dev-template/` — the source-of-truth template
 The stack-agnostic pipeline skeleton. Nothing is tied to a language/framework/runtime: it all lives
@@ -51,6 +54,12 @@ The template instantiated for a concrete stack. The app under development sits u
 `project_root` (default `app/`). Implementation agent is any MCP-wired code-gen agent set via `config.impl_agent.cmd`;
 suites are `unit` / `integration` (JUnit XML); logs in `.pipeline/logs/`. Runs the full pipeline
 green end to end — the living acceptance test for the template + vendoring machinery.
+
+### `auto-nodejs-dev/` — Node.js 24+ worked example
+The default-stack template instantiated for Node.js. The app under `app/` is a small canary module;
+validation is `node app/tools/validate.mjs`, and unit tests use Node's built-in `node:test` with the
+`junit` reporter writing `.pipeline/logs/unit_results.xml`. It keeps the shared engine byte-identical
+to the template and acts as the Node.js acceptance test.
 
 ### `auto-unity-dev/` — Unity realization
 An automated, iterative **Unity game-dev** boilerplate (Claude Code + Codex + Unity MCP/CLI). The
@@ -67,7 +76,7 @@ three canonical artifacts — one `ai_validation_report.json` (a check per proje
 projects' suites run every loop). Initial stacks C# (`projects/api`) + Android (`projects/android`)
 ship `enabled:false`; the portable `_selftest` keeps the default run green.
 
-## The shared pipeline (all four)
+## The shared pipeline (all five)
 
 - **5 phases / 6 internal stages**: `plan → spec → tasks → resource → implement(unity) → verify`.
 - **Conductor**: the built-in `/loop`, driven by `/loop /auto-dev <feature_id>`; scaffold with

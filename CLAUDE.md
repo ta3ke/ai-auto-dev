@@ -6,14 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote) — it tracks
 only the shared workspace docs (`CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, plus `.gitignore`
-and `.vscode/settings.json`) and holds **four independent, sibling git repos** as nested
+and `.vscode/settings.json`) and holds **five independent, sibling git repos** as nested
 repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP scratch) and a root `.claude/`
-(local permission settings only). Almost all real work happens *inside* one of the four repos, not at
+(local permission settings only). Almost all real work happens *inside* one of the five repos, not at
 this level.
 
 - **`auto-dev-template/`** — **the canonical template source** (the superset / *mold*). The
   stack-agnostic skeleton of the shared pipeline (5-phase / 6-stage state machine, 4 subagents,
-  `overall_pass` verdict). It is **not run directly**; the other three repos **derive** from it by
+  `overall_pass` verdict). It is **not run directly**; the other four repos **derive** from it by
   *vendoring* its frozen set. It also owns the freeze contract:
   `docs/ai-dev/structure.md` + `docs/ai-dev/structure.manifest.json` +
   `tools/sync-from-template.ps1` + `tools/check-structure.ps1`.
@@ -21,6 +21,10 @@ this level.
   `app/` (`window_counter`), with `config/pipeline.config.json` wiring `validate=python
   app/tools/validate.py` and `unit=pytest`. It is the template's **end-to-end acceptance test** — its
   pipeline runs green and its drift-check against the template is fully green.
+- **`auto-nodejs-dev/`** — a **worked-example derivative**: Node.js 24+ with the built-in
+  `node:test` JUnit reporter. A small canary app under `app/` wires
+  `validate=node app/tools/validate.mjs` and `unit=node --test ... --test-reporter=junit`; the
+  shared engine stays byte-identical to the template.
 - **`auto-unity-dev/`** — the **Unity derivative**: Claude Code + Codex + Unity MCP/CLI. Unity
   project under `unity/`.
 - **`auto-polyglot-dev/`** — the **polyglot multi-project derivative** (template *Pattern 2*): one
@@ -31,8 +35,8 @@ this level.
   until their SDKs are present; a portable `projects/_selftest` keeps the default run green.
 
 > **Template / derivative designation (owner's intent, 2026-06-16):** `auto-dev-template` is the
-> source of truth for the shared pipeline; `auto-python-dev`, `auto-unity-dev`, and `auto-polyglot-dev`
-> are derivatives.
+> source of truth for the shared pipeline; `auto-python-dev`, `auto-nodejs-dev`, `auto-unity-dev`,
+> and `auto-polyglot-dev` are derivatives.
 > Changes to the *shared skeleton* originate in the template and propagate outward by **vendoring**
 > (`sync-from-template.ps1`), guarded by the **drift-check** (`check-structure.ps1`). (History: the
 > template was minted from `auto-python-dev` (then named `auto-generic-dev`), which had itself been abstracted from the Unity
@@ -61,6 +65,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Freeze status (2026-06-18):** `auto-python-dev` = **fully green** (copy-verbatim identical).
+`auto-nodejs-dev` = **fully green** (copy-verbatim identical; Node.js 24+ canary with `node:test`
+JUnit output; added 2026-07-08).
 `auto-unity-dev` = **green-modulo-exceptions** (drift-check FAIL=0; EXC=16 — 5 permanent
 exception categories spanning 16 paths: F9, SCHEMA-SLOTS, ENGINE-SERIALIZATION,
 TEMPLATE-SCAFFOLD-ENGINE, F10; irreducible floor = 9. **2026-06-29 — S2 unified onto MCP:** Unity
@@ -243,7 +249,7 @@ are always the derivatives** — `auto-dev-template` is the base/mold only, neve
 product directly (owner doctrine, 2026-07-02); a stack with no derivative gets one minted first, or
 `auto-python-dev` is adopted with rewired runners.
 
-Note: all four repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
+Note: all five repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
 
 ## The shared pipeline (all repos)
@@ -285,14 +291,14 @@ and `docs/ai-dev/process.md` (canonical 5-phase/6-stage spec).
 
 The template ships the **default** column; each derivative fills the slots:
 
-| | template default | `auto-python-dev` | `auto-unity-dev` | `auto-polyglot-dev` |
-|---|---|---|---|---|
-| Execution layer (S1) | configured `runners` | Python (validate.py) | Unity engine (batchmode / MCP) | composite — `aggregate-*.ps1` fan out over `projects[]` |
-| Impl agent (S2) | `run-impl-agent.ps1` → `mcp_impl_driver.py` (`config.impl_agent.cmd`, MCP) | (same) | Codex via the same generic `run-impl-agent.ps1` (`config.impl_agent.cmd` = `codex mcp-server`) | (same) |
-| Test suites (S3) | `unit` / `integration` (JUnit) | `unit` = pytest (JUnit) | EditMode / PlayMode (NUnit) | aggregate (per-project JUnit merged) |
-| Logs dir (S4) | `.pipeline/logs/` | `.pipeline/logs/` | `unity/Logs/` | `.pipeline/logs/` |
-| `implement` stage (S5) | `implement` | `implement` | `unity` | `implement` |
-| Backend toggles (S6) | — | — | `impl_backend`, `unity_backend` | — |
+| | template default | `auto-python-dev` | `auto-nodejs-dev` | `auto-unity-dev` | `auto-polyglot-dev` |
+|---|---|---|---|---|---|
+| Execution layer (S1) | configured `runners` | Python (validate.py) | Node.js (`validate.mjs`, `node:test`) | Unity engine (batchmode / MCP) | composite — `aggregate-*.ps1` fan out over `projects[]` |
+| Impl agent (S2) | `run-impl-agent.ps1` → `mcp_impl_driver.py` (`config.impl_agent.cmd`, MCP) | (same) | (same) | Codex via the same generic `run-impl-agent.ps1` (`config.impl_agent.cmd` = `codex mcp-server`) | (same) |
+| Test suites (S3) | `unit` / `integration` (JUnit) | `unit` = pytest (JUnit) | `unit` = node:test (JUnit) | EditMode / PlayMode (NUnit) | aggregate (per-project JUnit merged) |
+| Logs dir (S4) | `.pipeline/logs/` | `.pipeline/logs/` | `.pipeline/logs/` | `unity/Logs/` | `.pipeline/logs/` |
+| `implement` stage (S5) | `implement` | `implement` | `implement` | `unity` | `implement` |
+| Backend toggles (S6) | — | — | — | `impl_backend`, `unity_backend` | — |
 
 `auto-unity-dev` adds `impl_backend` (`codex` default, or `claude` = the `implementer` subagent
 writes runtime code directly); asset generation is always Codex and verification is always the
@@ -325,6 +331,15 @@ runners next, and `summarize` last.
 .\tools\clean-logs.ps1                                 # FIRST: reset stale artifacts
 .\tools\run-validation.ps1                             # python app/tools/validate.py
 .\tools\run-tests.ps1 -Suite unit                      # pytest --junitxml
+python tools/summarize-loop.py --logs .pipeline/logs   # AUTHORITATIVE; read overall_pass here
+```
+
+**`auto-nodejs-dev/`** (Node.js 24+; built-in `node:test`):
+```powershell
+.\tools\preflight.ps1                                  # until it prints READY
+.\tools\clean-logs.ps1                                 # FIRST: reset stale artifacts
+.\tools\run-validation.ps1                             # node app/tools/validate.mjs
+.\tools\run-tests.ps1 -Suite unit                      # node --test -> JUnit XML
 python tools/summarize-loop.py --logs .pipeline/logs   # AUTHORITATIVE; read overall_pass here
 ```
 
