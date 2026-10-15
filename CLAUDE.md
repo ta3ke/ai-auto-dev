@@ -226,6 +226,23 @@ follows the same rule. Edited template-first and mirrored (all check-only — `a
 `process.md`, `conventions.md` §8, `security.md` §4, `CLAUDE.md`); drift ×4 FAIL=0 (unity
 EXC=16/WARN=11 unchanged). The live adopters (SaltParty, EGtoR) pick this up at their next
 enrich-sync.
+**2026-10-15 — `.claude/settings.json` migrated to current permission-rule semantics.** Claude Code
+(≥v2.1.210) checks file permissions against `Read(path)`/`Edit(path)` rules only; `Write(...)` and
+`Glob(...)` path rules were accepted but never consulted (a startup `is not matched by file permission
+checks` warning each — 12–22 per repo). They are deleted in all five repos with **no protection loss**:
+every deleted `Write(x)` deny had `Read(x)` + `Edit(x)` twins (an `Edit` rule covers all file-editing
+tools; a `Read` deny also blocks Edit/Write), every `Write(x)` allow an `Edit(x)` twin, and `Glob(./**)`
+is covered by `Read(./**)`. Second, the runner allows named the wrong shell: `Bash(./tools/*.ps1:*)` /
+`Bash(.\\tools\\*.ps1:*)` can't execute or match in Git Bash, while the conductor/agents invoke
+`.\tools\*.ps1` through the PowerShell tool — they are now `PowerShell(...)` rules (both slash forms;
+a forward-slash rule does **not** match a backslash invocation), plus `PowerShell(git
+status|diff|log|add|commit:*)` and `PowerShell(python tools/summarize-loop.py:*)`. `:*` suffixes kept
+(documented equivalent of a trailing ` *`, not deprecated); unity's redundant bare-name denies kept.
+`process.md`'s allowlist precondition now notes the shell requirement and that project `allow` rules
+apply only after workspace trust (headless `claude -p` in an untrusted folder ignores them), and
+`docs/ai-dev/README.md`'s stale "dependency manifests denied" is corrected. Verified: 0 dead-rule
+warnings ×5, PowerShell runner/git allows match in `default` mode, a Write of `.env` stays denied,
+drift ×4 FAIL=0 (unity EXC=16/WARN=11 unchanged). Adopters pick this up at their next enrich-sync.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
