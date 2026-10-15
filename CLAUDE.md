@@ -379,6 +379,24 @@ verify (the drift-check compares against the template's live tree). Also observe
 subagent ran a focused pytest for its report (informational, as now allowed), the architect has no shell
 so the conductor runs `check-gate` for it, and headless `claude -p` works nested inside a Claude session
 (the "workspace not trusted → allow entries ignored" warning is cosmetic under `bypassPermissions`).
+**2026-10-16 — first live E2E of the CODEX host (auto-python-dev, `window_counter_rate_001`).** Headless
+`codex exec -s danger-full-access -C <derivative> '$auto-dev <id> --loop'` (non-interactive `exec` loads the
+project skills, the `.codex/agents/` roles and the subagent tools; no app-server client needed):
+`$new-feature` registered the feature with a typed planner spawn, the owner approved PLAN, and one `--loop`
+session ran spec→done with `agent_type` + `fork_turns="none"` spawns at every stage, the dispatch /
+check-gate / check-scope / state-step / native-preflight toolchain in the trace, per-stage explicit-path
+checkpoints, an independent reviewer PASS (unit 21/21, `overall_pass=true`) and devlog/backlog updates —
+~9 min. **Three findings, fixed template-first and vendored ×4:** (1) Codex's `workspace-write` sandbox
+keeps `.git` read-only (`index.lock: Permission denied`) — a conductor session needs `danger-full-access`
+for its checkpoint commits (an implementer subagent never commits); `codex.md` now documents the headless
+entry point and this trade-off (`f88043c`). (2) `state-step owner_for()` assigned `claude-code` to the
+design/verify stages regardless of host, so the Codex conductor could not satisfy `owner=codex` without
+hand-writing `state.json` and correctly paused at `plan` — codex-native features are owned by `codex` on
+every stage (`f88043c`). (3) The Codex conductor rewrote `RESOURCES.md` with a bare "No shared resources."
+line; `check-gate` passed on DESIGN's `none` row but `reconcile` only knew the checked-box form and bounced
+implement→resource once — both tools now share one clean-skip definition (`da07e51`). Both hosts are now
+E2E-verified on the same derivative; the Codex MCP impl-agent transport (`impl_backend=codex`) was already
+verified earlier and was not part of this run.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
