@@ -8,7 +8,7 @@ This root repository holds shared documentation and workspace configuration. Fiv
 - `auto-python-dev/` and `auto-nodejs-dev/`: example applications under `app/`, with stack-specific tests and validators.
 - `auto-unity-dev/`: Unity project, tests, and assets under `unity/`.
 - `auto-polyglot-dev/`: projects under `projects/`, including `api`, `android`, and `_selftest`.
-- `README.md`, `CLAUDE.md`, and `ai-dev-methodology.md`: workspace orientation and shared workflow. `shrimp_data/` is scratch space.
+- `README.md`, `CLAUDE.md`, and `ai-dev-methodology.md`: workspace orientation and shared workflow (`CLAUDE.md` is state-shaped — current truth, no dated narrative). `HISTORY.md`: the dated engineering log, history only. `shrimp_data/` is scratch space.
 
 ## Build, Test, and Development Commands
 
