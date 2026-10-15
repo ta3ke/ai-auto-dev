@@ -296,6 +296,28 @@ the derivatives must be trusted in the user's Codex config (registered for all f
 the reviewer-role probe in `auto-python-dev` then passed, confirming trust was the cause). **Not yet E2E:** a full
 `$new-feature` → `$auto-dev --loop` run in a derivative. Adopters (EGtoR, SaltParty) pick this up
 at their next enrich-sync; EGtoR's forks collapse back to vendored copies + `config.codex.handoff`.
+**2026-10-15 — post-review hardening (EGtoR re-sync traps + reverse adoption).** A review of the
+Codex realignment against the live adopter found the five repos consistent (spec→planner everywhere,
+dispatch self-test 21/21, drift ×4 FAIL=0) but EGtoR had synced at the **pre-align** anchor
+(polyglot `ac8f917`, committed 15 min after the align) and committed its forks into its
+`UPSTREAM.md` register as "do not revert" — its next re-sync (anchor polyglot `490c4bb`+) must
+supersede those entries with `config.codex.handoff`. Fixed template-first and vendored/mirrored ×4:
+(1) the copy-verbatim `test-codex-dispatch.py` tolerates an adopter task schema whose actor fields
+have no enum (EGtoR's — the vendored test would have FAILed its codex-native preflight);
+(2) `config.codex.stage_roles` can only vary `spec` (planner|architect) — `tasks→planner` dropped
+from dispatch + both config schemas; (3) reverse-adopted from EGtoR's conductor: the verify
+tamper-gate FAIL and a subagent's escalation are recoverable pauses that also set
+`human_gate=true` (`status="blocked"`, stage kept, no `iteration++`), the `human_gate`
+re-evaluation rule covers every stage, and reconcile rewinds `verify` without an `implement:`
+checkpoint to `implement` (`auto-dev.md` + `process.md`; unity wording mirrored); (4)
+`codex.md`/`$auto-dev` SKILL: the local `auto-dev.md` decides who runs the verify sequence
+(conductor by default; EGtoR's reviewer-run procedure is accommodated without a fork — the
+conductor then tells the reviewer it has not run). Verified: self-test 21/21 ×5, drift
+python/nodejs/polyglot OK=61/FAIL=0, unity FAIL=0/EXC=16/WARN=11 (unchanged), preflight READY ×3
+(`-ImplBackendOverride codex-native`) + unity READY(mcp), python/nodejs/polyglot pipelines
+`overall_pass=true`. **Still EGtoR-side (next enrich-sync):** the role-less spawn prescription in
+its `codex.md`, a reviewer.toml without the native preflight override, the danger-full-access
+warning (its `.codex/config.toml` runs exactly that combination), and the register supersede.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
