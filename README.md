@@ -1,5 +1,25 @@
 # AI DEV — workspace
 
+The project provides **AI development workflow/pipeline templates for Claude Code and Codex**.
+Claude uses its existing commands and agents; Codex uses repository skills and native subagents.
+
+## Codex native entry points
+
+Open one derivative as the Codex working directory and read its
+[`docs/ai-dev/codex.md`](auto-python-dev/docs/ai-dev/codex.md):
+
+```text
+$new-feature feature_example_001 "Describe the feature"
+# Review PLAN.md and record human direction approval.
+$auto-dev feature_example_001 --loop
+```
+
+For an existing feature, `$auto-dev <id> --native --loop` explicitly selects
+`codex-native`. The four roles are planner, architect, implementer and reviewer;
+implementation runs directly in a Codex subagent, with separate verification.
+Existing Claude and external-MCP defaults remain available. No global Codex
+permissions, models or MCP servers are changed by the adapter.
+
 `C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs — `CLAUDE.md`, `README.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`). It holds **five independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
