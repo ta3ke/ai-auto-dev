@@ -358,6 +358,27 @@ OK=67, unity OK=40/EXC=16/WARN=11. **Adopter notes (EGtoR, next enrich-sync — 
 `state-step reconcile --apply`; the structured returns are its own (no-op); `check-scope` reads its
 `change_forbidden` + annotated human-gate patterns as-is. **Known flake:** `test-mcp-impl-driver.py`'s
 orphan-kill check raced once under parallel pipeline load (nodejs preflight); passes alone.
+**2026-10-16 — first live E2E of the hardened pipeline (auto-python-dev, `window_counter_bounds_001`).**
+Headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, no shared
+resources: plan→spec→tasks→resource(clean skip)→implement→verify→done in 7 conductor steps (~20 min);
+every role returned its `RESULT:` block, `check-gate` ran at every gate, `check-scope` was clean on the
+implement checkpoint, `state-step transition` persisted every transition (schema-validated), each
+checkpoint carried only the step's own paths and HEAD was verified; the review front matter, backlog
+row and devlog line landed. **Three defects found and fixed template-first (vendored ×4):**
+(1) `orchestrate.ps1` judged `human_gate`/recoverable pauses as terminal *before* the first step — the
+scaffold starts at `human_gate=true`, so a headless run could never start or resume (template `2bd2831`);
+(2) `state-step transition --outcome pass` dropped `--next-action` and kept the old `last_failure`
+(`14e0dae`); (3) `state-step reconcile` rewound verify→implement whenever *any* verify checkpoint
+postdated the implement one — a tamper-gate *pause* checkpoint tripped it; now only a verify checkpoint
+that left the verify stage (task consumed) counts (`4be7e6b`). **The tamper gate fired for real:** fix (2)
+was committed to the template while the derivative loop was live, the derivative's next verify saw it as
+frozen-set drift and paused (`status="blocked"` + `human_gate=true`, runners/reviewer not run, only
+`state.json` committed); after the human vendored it the re-run re-evaluated the gate and finished.
+**Rule:** never make template-first edits while a derivative loop is live — vendor before its next
+verify (the drift-check compares against the template's live tree). Also observed: the implementer
+subagent ran a focused pytest for its report (informational, as now allowed), the architect has no shell
+so the conductor runs `check-gate` for it, and headless `claude -p` works nested inside a Claude session
+(the "workspace not trusted → allow entries ignored" warning is cosmetic under `bypassPermissions`).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
