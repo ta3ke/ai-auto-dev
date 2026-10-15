@@ -209,6 +209,23 @@ Deferred as recommendations (not fixed, by scope): `.claude/loop.md`'s Korean bo
 English-docs rule (mark the exception or split the language mandate out) and an explicit note that
 `aggregate-validate.ps1`'s per-project checks intentionally trust leaf exit codes (build-type
 validates have no artifact contract).
+**2026-10-15 — checkpoint commits go explicit-path only (owner decision).** The `git add -A` + `git
+reset -q` unstage procedure (the W2 fix above) is retired in all five repos: `/auto-dev` now
+snapshots the pre-existing working-tree changes (path + `git hash-object`) before the step, builds an
+explicit commit list (changed paths − snapshot, ∩ the stage's expected outputs — conductor-owned
+feature/task/report files + the Task Contract's `allowed_files` at `resource`/`implement`(`unity`) —
+never a `forbidden_files` path; gate-input exception for a human-approved `PLAN.md`), stages each path
+with `git add -- <path>`, and commits with `git commit --only -- <paths>` so a human's pre-staged or
+in-progress change never rides along. Out-of-scope / overlap leftovers stay unstaged and are noted in
+`history` + `next_action` (scope-escape evidence for the `reviewer`). The `reviewer`'s "diff" is
+now the task's `resource`/`implement` checkpoint commit(s) + those recorded leftovers — never the raw
+working tree, so a human's unrelated dirty file can't be misread as an impl-agent scope escape (a
+non-retryable `BLOCKED`). Unity keeps its `.meta` carve-out (`X.meta` rides along when `X` is listed
+or folder `X/` contains a listed path — folder metas included). The general-work auto-commit in each `CLAUDE.md`
+follows the same rule. Edited template-first and mirrored (all check-only — `auto-dev.md`,
+`process.md`, `conventions.md` §8, `security.md` §4, `CLAUDE.md`); drift ×4 FAIL=0 (unity
+EXC=16/WARN=11 unchanged). The live adopters (SaltParty, EGtoR) pick this up at their next
+enrich-sync.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
