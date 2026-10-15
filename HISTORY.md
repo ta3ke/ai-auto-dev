@@ -4,8 +4,9 @@ Chronological record of the audits, hardening passes, owner decisions and E2E ru
 the shared pipeline. **This file is history, not current truth** — the canonical current state is
 `CLAUDE.md` (workspace) and each repo's own `CLAUDE.md` / `docs/ai-dev/*`; each repo's
 `docs/ai-dev/devlog.md` is its per-repo ledger. Entries below were moved verbatim out of the root
-`CLAUDE.md` on 2026-10-16 (owner: "오래된 히스토리는 정리하자, 프로젝트 정본화") and are not
-maintained afterwards; later history goes to the devlogs and git log.
+`CLAUDE.md` on 2026-10-16 (owner: "오래된 히스토리는 정리하자, 프로젝트 정본화"); later
+workspace-level history is appended below in the same form (newest last, before "Open items") —
+per-repo detail stays in each repo's devlog and git log.
 
 Commit hashes refer to the repo named in context (`auto-dev-template` unless stated). Counts
 (drift OK/EXC, test-case numbers) are as measured on the entry's date.
@@ -407,6 +408,51 @@ from the resource bounce (fixed earlier), not reworks. (5) The two python worked
 (`window_counter_bounds_001` Claude host, `window_counter_rate_001` Codex host) stay as E2E references and
 become archive candidates only once ten newer features exist. Gates re-verified: self-tests green,
 drift python/nodejs/polyglot OK=67 / unity OK=40, preflight READY ×5, pipelines `overall_pass=true` ×3.
+
+### 2026-10-16 — stage-tool corrections from EGtoR's real data (reverse adoption; template `487a4d5`, vendored ×4).
+
+EGtoR's second re-sync session ran the three stage tools on a scratch copy of its repository (187
+features; "582 checkpoints" was that measurement run's sample — `git log` counts 2,731 stage-tagged
+checkpoint commits there, so the figure is the sample, not the history) and filed seven defect groups
+(its `UPSTREAM.md` ①–⑦). Fixed in one template commit: **check-gate** — `##` sections include their
+`###`/`####` sub-sections; the PLAN approval is the first token after the prefix (bold + a sign-off
+tail allowed; the choice list / `undecided` / glued letters fail); the kind line may be any line with
+the prefix; FR requirements may be rows or bullets; AC coverage is id-exact; a blockquoted scaffold
+rule never counts as a clean-skip record. **state-step** — SPEC/DESIGN count as filled only when no
+scaffold placeholder remains in an AC row (RESOURCES is a clean-skip / validation-success test, not
+a placeholder test); stdout forced to UTF-8 (a cp949 console crashed AFTER state.json was written);
+`--outcome rework` for the implementation-bug class; `[demote→<stage>]` / `[reconcile→<stage>]`
+machine tags with replaceable text; `impl_backend=claude` + no `impl_agent.cmd` → resource owner
+`claude-code` (Unity excluded). **check-scope** — annotated human-gate patterns and allowed∩forbidden
+paths are candidates by construction; conductor-owned paths skip the contract's forbidden list;
+`--allowed` stands in for a missing contract. Re-measured on the same sample: plan false-FAILs
+140→25, acceptance-id misses 112→8, deterministic scope hits 49→12. Self-tests 17 / 12 / 21. EGtoR
+then adopted the tools byte-identical in its third sync (polyglot anchor `dd8a893`) and filed the
+follow-up requests ⑧–⑲.
+
+### 2026-10-16 — review of the root-doc commit `7fcd322`: 12 findings fixed (template `786b2c6`, vendored ×4).
+
+A `/code-review` of the CLAUDE.md commit that summarized the stage-tool contracts found the summary
+contradicting itself (the old "matches `decision: approved` verbatim" line survived next to the
+first-token rule, and the PLAN scaffold comment / `auto-dev.md` / `new-feature.md` still said
+"exactly"), over-promising the tools in six places, appending dated before→after deltas to a
+state-shaped file, and quoting an unreproducible denominator. **Tool side (template-first):** a
+verify PASS routing to the next task copies THAT task's contract `max_iterations` (EGtoR ⑬); the
+implementation → verify pass keeps `iteration`, so the rework budget actually accumulates (EGtoR ⑧ —
+the reset to 0 made `rework` unbounded in a real chain; the self-test had bypassed the path by saving
+`stage=verify` directly); the budget-overflow suffix is appended only to the tool's default note and
+the demotion-guard `last_failure` is `--last-failure` verbatim when given (EGtoR ⑪); conductor-owned
+paths never reach the contract's forbidden list even when a config class also matches them, and a
+candidate hit no longer flips the path's `class` to `forbidden`; T4 also reports a deleted generated
+artifact; `tools/_pipeline-config.ps1`, `configure-pipeline.ps1` and `state-step.py` join the verdict
+producers (EGtoR ⑦-3); `#` titles bound sections and `#####`/`######` headers are visible in both
+section readers. Self-tests 17 / 14 / 24; drift python/nodejs/polyglot `OK=67 FAIL=0`, unity `OK=40
+FAIL=0 EXC=16 WARN=11`; preflight READY ×4. **Doc side:** the root file now points at the tools'
+docstrings / `process.md` / `auto-dev.md` instead of restating the contracts, the EGtoR adopter entry
+was rewritten to its third-sync state, and the dated narrative moved here. Left as is from the same
+review: check-gate's success-criteria / FR checks pass on one filled item while reconcile's SPEC/DESIGN
+tests require no placeholder at all (EGtoR ⑩ argues against more strictness); the remaining EGtoR
+requests ⑨ ⑩ ⑫ ⑭–⑲ are the template backlog.
 
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
