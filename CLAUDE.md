@@ -247,6 +247,28 @@ Residual (not fixed, by scope): the `implementer`/`reviewer` subagents' frontmat
 carry `Bash` but not `PowerShell`, so inside those subagents the runners go through Bash (`pwsh -File
 …`), which no allow rule matches — moot under `bypassPermissions`; the follow-up is adding
 `PowerShell` to those `tools:` lists (check-only agent files, template-first).
+**2026-10-15 — feature archive (`/archive-features`, noise control).** Finished features' folders,
+Task Contracts and reports are history; left in the tree they are noise (EGtoR: 207 features, 3,482
+files / 105MB under `docs/ai-dev/`, PROJECT.md 508 lines, every `state.json` re-scanned per tick).
+New, template-first and vendored ×4: `tools/archive-features.py` (copy-verbatim; `check` = state.json
+stage/status vs the LOCAL schema enums + INDEX consistency · `plan` = eligible = `done`+`passed`,
+outside the 10 newest, clean, oldest first, `--limit 20` per round split into ≤`--budget-kb 200`
+promotion passes · `apply` = all-or-nothing, `git rm` via `--pathspec-from-file`, INDEX tombstone with
+anchor commit, backlog-row drop, `git commit --only`) + `tools/test-archive-features.py` (30 cases,
+mutation-checked); `/archive-features` (check-only) = phase 1 one fresh `architect` per pass folds
+still-binding knowledge into `project/ARCHITECTURE.md` + new seed `project/DECISIONS.md` (current state,
+never appended per feature) → `PENDING.json` → stop for human review; phase 2 `apply` (the human's
+invocation is the approval). `depends` treats an INDEX id as finished, `/new-feature` keeps archived
+ids reserved, planner/architect read the current-state docs, ADOPTION.md never transplants
+`archive/**`/DECISIONS content. Dry run on a scratch clone of EGtoR (original untouched): 164 archived
+in two applies (1,638 paths, 5s), `docs/ai-dev` files 3,482→1,012, `grep reward` 1,585→303 files,
+`SSV` hits 2,614→419, state.json 207→43, PROJECT.md 508→344 lines; 34 stay (22 off-enum `status`
+— nothing validated state.json —, 2 `done/pending`, 10 kept-recent). Drift ×4 FAIL=0 (python/nodejs/
+polyglot OK=52, unity OK=25/EXC=16/WARN=11). **Not yet exercised:** phase 1 on real content (the dry run
+used placeholder summaries), so "ARCHITECTURE.md stays state-shaped" is a rule, not a measurement.
+**Adopter ordering rule:** 23 of EGtoR's remaining live features `depends` on ids an apply would
+archive — an adopter must take the INDEX-aware `auto-dev.md`/`new-feature.md` edits in the same
+enrich-sync as the script and never run `apply` before them (else those features block forever).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
