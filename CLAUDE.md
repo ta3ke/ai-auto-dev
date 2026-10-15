@@ -292,7 +292,8 @@ Verified: dispatch self-test 21/21 (mutation-checked) ×5, drift python/nodejs/p
 OK=61/FAIL=0, unity FAIL=0/EXC=16/WARN=11 (unchanged), native preflight READY ×4; live
 `agent_type="reviewer"`+`fork_turns="none"` spawn applies the role in a **trusted** project.
 **Precondition:** an untrusted project does not load `.codex/agents/` (`unknown agent_type`) —
-the derivatives must be trusted in the user's Codex config. **Not yet E2E:** a full
+the derivatives must be trusted in the user's Codex config (registered for all four the same day;
+the reviewer-role probe in `auto-python-dev` then passed, confirming trust was the cause). **Not yet E2E:** a full
 `$new-feature` → `$auto-dev --loop` run in a derivative. Adopters (EGtoR, SaltParty) pick this up
 at their next enrich-sync; EGtoR's forks collapse back to vendored copies + `config.codex.handoff`.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
