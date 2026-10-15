@@ -128,6 +128,14 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   reconcile and the checkpoint commit list go through `tools/state-step.py`, validated against the
   LOCAL state schema. All copy-verbatim, stdlib-only, read-only except the `--apply`/`transition`
   verbs; their self-tests run hard in preflight. The conductor runs them for roles without a shell.
+  Their contracts, as corrected on EGtoR's real data: sections include their sub-sections; the PLAN
+  approval is the first token after the prefix (sign-off tail allowed, the scaffold's choice list
+  never); an artifact is "filled" only when no scaffold placeholder remains; `check-scope` reports an
+  annotated human-gate pattern, a path in both allowed and forbidden lists, and generated paths as
+  **candidates** (the reviewer decides), conductor-owned paths never as contract violations; the
+  verify implementation-bug class is `transition --outcome rework` (task budget, no loop guard);
+  demotion/reconcile notes carry the machine tags `[demote→<stage>]` / `[reconcile→<stage>]` and all
+  other note text is the conductor's (localizable through `--note`); the tools print UTF-8.
 - **Every role returns a fixed `RESULT:` block**; the review report and the implementation report
   (`_impl.md`) **open with YAML front matter** the tooling reads — the implementation gate requires the
   `_impl.md` block (`task`/`backend`/`changed`/…); the reviewer treats it as the implementer's claim.
@@ -181,8 +189,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` READY in all four derivatives (the template reports NOT READY only
-  for its intentionally missing config). Template self-tests green: check-gate 14, check-scope 8,
-  state-step 16, dispatch 21, archive 30, verdict truth table 10 (16 on the NUnit engine).
+  for its intentionally missing config). Template self-tests green: check-gate 17, check-scope 12,
+  state-step 21, dispatch 21, archive 30, verdict truth table 10 (16 on the NUnit engine). The three
+  stage tools were re-measured on EGtoR's 187 features / 582 checkpoints after their 2026-10-16 fixes
+  (plan false-FAILs 140→25, acceptance-id misses 112→8, deterministic scope hits 49→12).
 - **Both conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
   steps) and `window_counter_rate_001` (Codex host — `codex exec … '$auto-dev <id> --loop'`, typed role
@@ -216,7 +226,10 @@ each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
   archivable ids); supersede its `UPSTREAM.md` register items 44–46 (dispatch role map / handoff →
   `config.codex.handoff`, vendored TOMLs/`codex.md`); adopt the typed spawn prescription, the reviewer
   `-ImplBackendOverride codex-native`, the danger-full-access note; normalize its 22 off-enum `status`
-  values by hand.
+  values by hand. Measured with the corrected tools: its remaining gate FAILs on historical docs are
+  scaffold drift (old SPECs without FR ids / kind line / non-goals), not tool defects; use broad
+  `section_test_strategy` tokens (`테스트`, `검증`); write the clean-skip line into `RESOURCES.md` (one
+  live feature records the skip only in `history` and would rewind to `resource` once).
 - **SaltParty** — `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` (next anchor = unity HEAD). Two
   both-changed decisions at the merge: keep its local mcp-json capture or follow hook-only; accept
   `spec` → planner.
