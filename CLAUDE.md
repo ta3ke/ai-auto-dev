@@ -269,6 +269,32 @@ used placeholder summaries), so "ARCHITECTURE.md stays state-shaped" is a rule, 
 **Adopter ordering rule:** 23 of EGtoR's remaining live features `depends` on ids an apply would
 archive — an adopter must take the INDEX-aware `auto-dev.md`/`new-feature.md` edits in the same
 enrich-sync as the script and never run `apply` before them (else those features block forever).
+**2026-10-15 — Codex host adapter realigned with the Claude procedure (EGtoR adoption feedback).**
+The first native Codex orchestration commit (`$new-feature`/`$auto-dev` skills, four `.codex/agents`
+roles, `tools/codex-dispatch.py`, `impl_backend=codex-native`) had to be forked by the first real
+adopter (EGtoR): the copy-verbatim dispatch/TOMLs/`codex.md` hard-coded a stage→role table and
+handoff paths that contradicted its local `auto-dev.md`. Fixed template-first and vendored ×4:
+(1) **canonical routing = EGtoR's** (owner decision): `plan`/`spec` → **planner**, `tasks` →
+architect, on BOTH hosts (Claude `auto-dev.md`/`planner.md`/`architect.md`/process/conventions/
+skills/docs updated in all five repos). (2) Routing variation moves to the optional
+`config.codex` slot (`stage_roles` for the design stages only — implementation→implementer and
+verify→reviewer stay fixed; `handoff.{resource,implement}`), schema-declared in both config
+schemas; role TOMLs became stage-agnostic and defer to the local `.claude/agents/<role>.md`
+bodies, so adopters vary config, never vendored files. (3) **Spawn prescription**: Codex 0.162.1
+defaults `fork_turns` to a full-history fork, which cannot take an `agent_type` — the first smoke
+test never applied a role (`agent_role=None`) and its reviewer inherited the conductor's context;
+skills/`codex.md`/`AGENTS.md` now require `spawn_agent(agent_type=<role>, fork_turns="none")` with
+a self-contained message, and stop on `unknown agent_type`. (4) `codex-native` gets the reviewer's
+heightened-scrutiny rule and `preflight.ps1 -ImplBackendOverride codex-native` on the verify path;
+the reviewer handoff names task id + checkpoint SHAs + leftovers + `doc_type` + backend (EGtoR
+practice); the Claude host guard skips native features in portfolio mode instead of stalling.
+Verified: dispatch self-test 21/21 (mutation-checked) ×5, drift python/nodejs/polyglot
+OK=61/FAIL=0, unity FAIL=0/EXC=16/WARN=11 (unchanged), native preflight READY ×4; live
+`agent_type="reviewer"`+`fork_turns="none"` spawn applies the role in a **trusted** project.
+**Precondition:** an untrusted project does not load `.codex/agents/` (`unknown agent_type`) —
+the derivatives must be trusted in the user's Codex config. **Not yet E2E:** a full
+`$new-feature` → `$auto-dev --loop` run in a derivative. Adopters (EGtoR, SaltParty) pick this up
+at their next enrich-sync; EGtoR's forks collapse back to vendored copies + `config.codex.handoff`.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
