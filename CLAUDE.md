@@ -397,6 +397,23 @@ line; `check-gate` passed on DESIGN's `none` row but `reconcile` only knew the c
 implement→resource once — both tools now share one clean-skip definition (`da07e51`). Both hosts are now
 E2E-verified on the same derivative; the Codex MCP impl-agent transport (`impl_backend=codex`) was already
 verified earlier and was not part of this run.
+**2026-10-16 — post-E2E follow-ups (items 3/4/5 of the remaining-work list).** (3) `_impl.md` opens with a
+YAML front matter the tooling reads (`task`/`feature`/`backend`/`changed`/`generated`/`tests_*`/
+`acceptance_done|open` — AGENTS.md format ×5, impl handoff prompts, the Codex implementer role; `check-gate`
+at the implementation stage requires it and reports `backend`/`changed`; the reviewer treats it as the
+implementer's claim). `process.md` "Reviewer independence" states the real condition (structural only when
+the reviewer's model differs from the implementer's; template pins reviewer `opus`, implementer `inherit`;
+codex-native inherits one model → heightened scrutiny is the only guard) and the optional
+`config.gates.spec_review` second opinion (fresh reviewer with the spec-gate brief before the spec gate; off
+by default). planner/architect/implementer now read only the `process.md`/`AGENTS.md` sections their stage
+needs. (4) `orchestrate.ps1` forces UTF-8 (redirected logs keep Korean narration); the MCP driver self-test
+waits 30 s for the tree-kill (the parallel-load flake); implementer/reviewer subagents list `PowerShell`;
+`.claude/loop.md` carries an explicit "intentionally Korean" note; polyglot's `aggregate-validate.ps1`
+documents the leaf-exit-code trust; the "implementer ×4" in the Codex trace was four dispatch invocations
+from the resource bounce (fixed earlier), not reworks. (5) The two python worked examples
+(`window_counter_bounds_001` Claude host, `window_counter_rate_001` Codex host) stay as E2E references and
+become archive candidates only once ten newer features exist. Gates re-verified: self-tests green,
+drift python/nodejs/polyglot OK=67 / unity OK=40, preflight READY ×5, pipelines `overall_pass=true` ×3.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
