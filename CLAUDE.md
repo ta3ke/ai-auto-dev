@@ -233,8 +233,8 @@ checks` warning each — 12–22 per repo). They are deleted in all five repos w
 every deleted `Write(x)` deny had `Read(x)` + `Edit(x)` twins (an `Edit` rule covers all file-editing
 tools; a `Read` deny also blocks Edit/Write), every `Write(x)` allow an `Edit(x)` twin, and `Glob(./**)`
 is covered by `Read(./**)`. Second, the runner allows named the wrong shell: `Bash(./tools/*.ps1:*)` /
-`Bash(.\\tools\\*.ps1:*)` can't execute or match in Git Bash, while the conductor/agents invoke
-`.\tools\*.ps1` through the PowerShell tool — they are now `PowerShell(...)` rules (both slash forms;
+`Bash(.\\tools\\*.ps1:*)` can't execute or match in Git Bash (the `.ps1` files have no shebang),
+while the main session invokes `.\tools\*.ps1` through the PowerShell tool — they are now `PowerShell(...)` rules (both slash forms;
 a forward-slash rule does **not** match a backslash invocation), plus `PowerShell(git
 status|diff|log|add|commit:*)` and `PowerShell(python tools/summarize-loop.py:*)`. `:*` suffixes kept
 (documented equivalent of a trailing ` *`, not deprecated); unity's redundant bare-name denies kept.
@@ -243,6 +243,10 @@ apply only after workspace trust (headless `claude -p` in an untrusted folder ig
 `docs/ai-dev/README.md`'s stale "dependency manifests denied" is corrected. Verified: 0 dead-rule
 warnings ×5, PowerShell runner/git allows match in `default` mode, a Write of `.env` stays denied,
 drift ×4 FAIL=0 (unity EXC=16/WARN=11 unchanged). Adopters pick this up at their next enrich-sync.
+Residual (not fixed, by scope): the `implementer`/`reviewer` subagents' frontmatter `tools:` lists
+carry `Bash` but not `PowerShell`, so inside those subagents the runners go through Bash (`pwsh -File
+…`), which no allow rule matches — moot under `bypassPermissions`; the follow-up is adding
+`PowerShell` to those `tools:` lists (check-only agent files, template-first).
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
