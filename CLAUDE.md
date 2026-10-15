@@ -452,7 +452,12 @@ enrich-sync prompt v2.1 and the adopter-side `UPSTREAM.md` ledger) is owned by e
 `docs/ai-dev/ADOPTION.md` — read it before transplanting the pipeline anywhere. **Adoption sources
 are always the derivatives** — `auto-dev-template` is the base/mold only, never applied to a
 product directly (owner doctrine, 2026-07-02); a stack with no derivative gets one minted first, or
-`auto-python-dev` is adopted with rewired runners.
+`auto-python-dev` is adopted with rewired runners. **A re-sync is executed from inside the adopter's
+own repo** — a session opened there (its CWD, its `CLAUDE.md`/permissions, its `UPSTREAM.md` ledger)
+runs the Appendix prompt; a session in this workspace never applies a sync to an adopter
+cross-directory. What this workspace may do is *prepare the guidance*: the source derivative + anchor
+commit, that adopter's known traps, and the prompt with `source:` filled in, ready to paste into the
+adopter session (owner doctrine, 2026-10-16).
 
 Note: all five repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
