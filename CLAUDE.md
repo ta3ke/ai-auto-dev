@@ -318,6 +318,46 @@ python/nodejs/polyglot OK=61/FAIL=0, unity FAIL=0/EXC=16/WARN=11 (unchanged), pr
 `overall_pass=true`. **Still EGtoR-side (next enrich-sync):** the role-less spawn prescription in
 its `codex.md`, a reviewer.toml without the native preflight override, the danger-full-access
 warning (its `.codex/config.toml` runs exactly that combination), and the register supersede.
+**2026-10-15 — stage-procedure hardening (owner: "착수 go"; 4 template commits, vendored/mirrored ×4).**
+A review of the agent stage pipeline after the Codex realignment found four defects and the larger
+lever — the conductor executing its own tables as prose — and shipped them in phases, each gated
+(drift ×4 FAIL=0, preflight READY, pipelines `overall_pass=true` ×3, ps1 encoding guard). **Phase 1
+(template `201251d`) — defects + structured returns:** the PLAN scaffold shipped `decision: approved /
+hold / rejected` (the placeholder contained the approval token) → scaffold ships `decision: undecided`
+and the plan gate matches `decision: approved` verbatim (unity's hardening adopted template-wide);
+`done` was written without `status=passed` so finished features never met the archive eligibility
+(the archive dry run's `done/pending` leftovers were this) → `done` always carries `status=passed`,
+terminal blocks `status=blocked`; `.claude/loop.md` skipped every `status=blocked` feature forever (the
+depends-wait regression EGtoR fixed in `c76da729`) → recoverable pauses are re-evaluated; `max_iterations`
+precedence (state.json only, copied from the Task Contract on the task's first implementation attempt);
+implementer may run focused tests; `orchestrate.ps1` exits 2 on a recoverable pause; all four roles
+return fixed `RESULT:` blocks (planner `DOC_TYPE`/`ESCALATION`, architect `TASKS`/`COVERAGE`,
+implementer `BACKEND`/`CHANGED`/`GENERATED`/`VERDICT`, reviewer `CLASSIFY`/`VIOLATIONS` — reverse-adopted
+from EGtoR) and the review report opens with a YAML front matter. **Phase 2 (`f4d6bd9`) — mechanized
+halves:** `tools/check-gate.py <id> <stage>` (structural half of every stage gate: tokens, sections,
+AC ids covered by the DESIGN trace / TASKS mapping / contracts' `covers_acceptance`, contract shape,
+resource clean-skip or validation success, verify summary + review front matter) and
+`tools/check-scope.py --task <id> --commits <sha…>` (mechanical half of the reviewer's §3 checks over
+the checkpoint commits + leftovers: T1/T5/T6/T8 + deletion/producer/config forms of T2 deterministic,
+T4/T7/skip markers as candidates; the ONE documented glob matcher). **Phase 3 (`fb88d00`) —
+`tools/state-step.py`:** `snapshot` · `stop-check` · `reconcile` (rewinds to the earliest *unfilled*
+artifact — existence was never a usable test, the scaffold copies every file on day one; the stale
+"stage=tasks but no TASKS.md → spec" rule is gone; verify-without-implement-checkpoint decided by commit
+ancestry) · `transition` (the gate-outcome encoding incl. owner, done=passed, budget overflow, the
+demotion-loop guard — validated against the LOCAL state schema before writing; unity's owner mapping
+now names `claude-code`, its enum has no `claude`) · `commit-list --apply` (explicit-path checkpoint
+with the plan gate-input exception and the Unity `.meta` carve-out, HEAD verified). **Phase 3b
+(`ccbb6ac`) — `config.gate_tokens`:** the tools matched English scaffold words; a translated adopter
+(EGtoR's Korean `_TEMPLATE`) would have failed every structural gate and `reconcile` would have rewound
+every live feature to `tasks` → optional schema-declared token map (section keywords, decision line,
+kind line, clean-skip marker; `AC-n`/`FR-n` stay). All tools are copy-verbatim, stdlib-only, read-only
+except `transition`/`reconcile --apply`/`commit-list --apply`, and their self-tests (14 + 8 + 14, local
+schema + local scaffold pinned) run **hard** in `preflight.ps1`; drift now python/nodejs/polyglot
+OK=67, unity OK=40/EXC=16/WARN=11. **Adopter notes (EGtoR, next enrich-sync — anchor polyglot
+`f88c7d1`):** set `config.gate_tokens` for its Korean scaffold **before** running `check-gate`/
+`state-step reconcile --apply`; the structured returns are its own (no-op); `check-scope` reads its
+`change_forbidden` + annotated human-gate patterns as-is. **Known flake:** `test-mcp-impl-driver.py`'s
+orphan-kill check raced once under parallel pipeline load (nodejs preflight); passes alone.
 **Open items:** **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
 `_pipeline-config.ps1` vendored copy-verbatim and de-excepted; `run-unity-*.ps1`/`clean-unity-logs.ps1`
