@@ -242,9 +242,19 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   serial, zero extra disk), the `worktree` lane mode is deferred, the Phase 1 E2E reference is three
   hosts concurrently. **Phase 1 is implemented and vendored ×4** (template `5f977f8` + `1e2bf6f`: the
   lock verbs, `tree-busy`, other-feature / holder-scope path exclusion, `index.lock` retry, the
-  dispatcher; the `run`/`stop` process manager smoke-tested on fake host commands). **Its three-host
-  E2E reference run through the dispatcher has not happened yet** — until then the dispatcher is
-  unexercised on real conductors.
+  dispatcher). **Its three-host E2E reference ran on 2026-10-17** on `auto-python-dev` branch
+  **`e2e-portfolio-phase1`** (kept; config `portfolio` = `tree-lock`, `max_parallel: 3`, agy enabled
+  there only): one `tools/portfolio.ps1 run` launched `pf_times_001` (Claude, `impl_backend=claude`),
+  `pf_idle_001` (Codex, `codex-native`) and `pf_clear_001` (Antigravity, `agy-native`) in the same
+  second; doc stages ran concurrently, the tree lock passed codex → agy → claude, each later feature
+  waited (`tree-busy`: agy reported the holder and exited 0 with no state write, the Claude
+  orchestrator exited 5; neither counted as a stall) and was re-dispatched on release; 18 checkpoints,
+  each touching only its own feature's paths — including `pf_times_001`'s doc checkpoint `fee69e5`
+  committed while the holder's `app/src/window_counter.py` edit sat uncommitted in the tree (the
+  overlap the feasibility run never showed) — `devlog.md`/`PROJECT.md` written only at `done` under
+  the lock, no leftover noise, no `index.lock` failure. All three `done`, `overall_pass=true`; the
+  integrated tree green (unit 48/48, preflight READY, drift `OK=75 FAIL=0`), 32 min end to end. The
+  `pf_*` features are the Phase 1 references alongside the `feas_*` ones.
 - **The external-MCP impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) is broken on the installed `codex-cli 0.162.1`**, which ships no `codex
   mcp-server` subcommand (it has `app-server` / `exec-server`): the implement stage pauses honestly
@@ -268,7 +278,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   untouched). Still unverified: `AGENTS.md` as always-on context, `define_subagent`→`invoke_subagent`
   in one session (not needed), the `.agents/hooks.json` schema, `/goal`. Open on the Claude host: the
   headless conductor reported `PowerShell` tool calls held for approval under `bypassPermissions` and
-  completed through `Bash`.
+  completed through `Bash` (feasibility run). Unconfirmed lead from the 2026-10-17 E2E: `claude -p`
+  printed "Ignoring 35 permissions.allow entries from .claude/settings.json: this workspace has not
+  been trusted" — `auto-python-dev` was never accepted in the trust dialog (`~/.claude.json`, the
+  owner's to change); `orchestrate.ps1` passes no permission-mode flag and relies on
+  `settings.local.json`.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band

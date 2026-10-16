@@ -685,6 +685,40 @@ dispatch record with `stop-check kind=role-in-flight`, shaped like `tree-busy`) 
 - **EGtoR trap recorded for its next sync:** its conductor rewrites the `PROJECT.md` backlog Stage
   column on every transition (the template writes it only at `done`, under the lock).
 
+### 2026-10-17 — portfolio Phase 1 three-host E2E reference (`auto-python-dev`, branch `e2e-portfolio-phase1`).
+
+Owner decisions taken by multiple choice: run now (the liveness gap is fixed if it shows up), Claude
+commits the config, Antigravity enabled in this derivative's config only, `impl_backend` per feature in
+`state.json`, the owner approves the PLANs (granted in chat; the approval lines say so), a new branch.
+`"portfolio": {}` would have capped the run at two conductors (schema default `max_parallel: 2`), so
+the config carries `max_parallel: 3` (`9f688b3`). Three features scaffolded by hand per `new-feature.md`
+(`888117b`), all editing `app/src/window_counter.py` on purpose, tests in their own files; approved
+(`307aa78`).
+
+- **Run:** one `portfolio.ps1 run` (16:08:39–16:40:58 UTC) launched `pf_times_001` (Claude,
+  `orchestrate.ps1` → `claude -p`, `impl_backend=claude`), `pf_idle_001` (Codex `exec`, `codex-native`)
+  and `pf_clear_001` (`agy -p`, `agy-native`) in the same second. Doc stages ran concurrently (plan →
+  tasks in 4–7 min each). The lock went (≈, watcher-polled) codex (16:13:39–16:19:30) → agy (16:20:55–16:33:36) → claude
+  (16:34:12–16:40:38), released by each `done` checkpoint. Waits: agy reported "waiting on the tree lock
+  (holder pf_idle_001 … conductor_pid=42936)" and exited 0 without a state write; the Claude orchestrator
+  exited 5; the registry shows runs 2/1/2 and `stalled: false` (waits not counted). One feature at a
+  time entered the tree after a release (agy first, claude queued).
+- **The new fact:** `fee69e5` (`pf_times_001` tasks checkpoint, 4 own files) was committed while the
+  holder's `app/src/window_counter.py` + `test_window_counter_idle.py` sat uncommitted in the tree — the
+  holder-scope exclusion on real conductors; its `next_action` carries no leftover note (the
+  feasibility run's "concurrent portfolio changes … preserved" noise is gone). All 18 checkpoints touch
+  only their own feature's paths; `devlog.md` / `PROJECT.md` only in the three `done` commits.
+- **Verdict:** all three `done` / `passed`; integrated tree `overall_pass=true` (unit 48/48),
+  preflight READY, drift `OK=75 FAIL=0`; every launched process gone. Evidence copied out of the
+  gitignored `.pipeline/portfolio/` to the session scratchpad.
+- **Findings:** (1) the per-feature log is overwritten on re-launch (`Start-Process` redirect) — the
+  Claude conductor's first, exit-5 trace survives only as the dispatcher's "exited 5" line; (2) the
+  Claude conductor's stdout narration also lands CLIXML-wrapped in `<id>.err.log` (cosmetic); (3)
+  `claude -p` printed "Ignoring 35 permissions.allow entries … this workspace has not been trusted" —
+  a lead (unconfirmed) for the feasibility run's "PowerShell held for approval" item; trusting the
+  workspace is the owner's call; (4) the liveness gap (holder dead mid-tree + skip → `run` polls to
+  `-MaxMinutes`) was not exercised and stays open.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
