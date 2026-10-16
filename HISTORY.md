@@ -733,6 +733,34 @@ the config carries `max_parallel: 3` (`9f688b3`). Three features scaffolded by h
   feature by hand could start a second conductor on it (the doctrine forbids two; `quiesce` or not
   running both is the guard today).
 
+### 2026-10-17 — `codex app-server` spike passed; the impl-agent driver speaks it (template `324cae4`, vendored ×4).
+
+Decision 8 of 2026-10-16. **Spike** (scratch repo, codex-cli 0.162.1): `codex app-server` over stdio —
+`initialize` → `initialized` → `thread/start` {cwd, `sandbox=workspace-write`, `approvalPolicy=never`,
+ephemeral} → `turn/start` {text input} → `turn/completed` `completed` in 9 s; one file written, zero
+server requests, exit 0. The protocol shapes were read from `codex app-server generate-json-schema`
+(the installed version) and Context7 (`/openai/codex`). **Driver:** `--protocol auto|app-server|mcp`
+(auto by the command); waits for the `turn/completed` of its own thread + turn (advisor-flagged: a
+sub-agent's thread can complete first, and the spike's wait loop also dropped early messages — the
+driver records completions in the reader thread instead); server→client requests are answered with
+each method's schema deny value (`decline` / `denied` / elicitation `decline`) or a JSON-RPC error and
+logged `[request] UNEXPECTED`; the `userAgent` (CLI version) is logged because upstream marks the
+protocol experimental. Job Object kill path, `--timeout`, log prefixes and the MCP path unchanged.
+**Tests:** fake app-server cases (completed, failed, a failed sub-agent completion first, an approval
+request's reply shape); the sub-agent case was first written so that a mutant accepting any
+completion still passed — strengthened until the mutant fails. **Live:** `run-impl-agent.ps1` with
+`impl_agent.cmd = "codex app-server"` on a scratch clone of `auto-python-dev` ran a real implement
+turn: exit 0 in 43 s, only the Task Contract's two files + `_impl.md` (front matter complete), unit
+22/22, no surviving node/codex process. **Docs:** `codex app-server` as the example in schema
+descriptions, tool help, AGENTS/process/README/ADOPTION, codex.md/agy.md and the native implementer
+"never call" lists; `contracts/impl-agent.md` v2 → v3 (Unity v3 → v4); the example config keeps `cmd`
+empty. A sweep re-run over already-synced files double-applied one schema replacement (its new text
+contained the old) — caught by the per-file report and restored by re-sync before commit. Drift `OK=75`
+×3, Unity `OK=48 FAIL=0 EXC=16 WARN=11`; preflight READY ×4. **Not done (owner's call):** switching the
+derivatives' seed-only `impl_agent.cmd` from `codex mcp-server`, and a pipeline-level feature on
+`impl_backend=codex`. Noticed, not touched: `~/.codex/config.toml` carries
+`features.experimental_use_rmcp_client`, which 0.162.1 ignores (it warns on every start).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

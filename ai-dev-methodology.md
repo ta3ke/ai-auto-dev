@@ -118,10 +118,11 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`f0fb8cc`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
+> **정합 앵커:** `auto-dev-template` **`324cae4`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
 > `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 와 `f0fb8cc` — E2E 후속: 잠금 보유 기능의 사람
-> 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 를 원칙 5·§3.1·§3.8에 반영). 다음 대조는
-> `git -C auto-dev-template log f0fb8cc..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 와 `324cae4` — 구현 에이전트 전송의
+> `codex app-server` 전환 — 를 원칙 5·§3.1·§3.2·§3.8에 반영). 다음 대조는
+> `git -C auto-dev-template log 324cae4..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
@@ -172,11 +173,12 @@ plan → spec → tasks → resource → implement → verify
   슬롯(`config.codex`, 그 위에 키별로 머지되는 `config.agy` — 생략한 키는 codex 값을 상속)의
   `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다.
 - **구현 백엔드(`impl_backend`)는 세 부류:**
-  - **`codex`(기본)** — 외부 구현 에이전트(impl-agent)를 **MCP 서버**로 구동한다
-    (`config.impl_agent.cmd`=예: `codex mcp-server`; `tools/run-impl-agent.ps1` →
+  - **`codex`(기본)** — 외부 구현 에이전트(impl-agent)를 **stdio JSON-RPC 서버**로 구동한다
+    (`config.impl_agent.cmd`=예: `codex app-server`, 구버전 CLI나 다른 에이전트는 MCP 서버;
+    `tools/run-impl-agent.ps1` →
     `tools/mcp_impl_driver.py`가 stdio JSON-RPC로 `cwd`=리포에서 워킹트리를 직접 편집). 에이전트가
     미배선이면(`impl_agent.cmd`가 비어 dry-run) 구현 단계는 **BLOCK**된다 — CC로의 silent fallback 없음.
-    결정론을 위해 MCP 서버는 모델 매개 tool-use가 아니라 스크립트 드라이버로 구동한다.
+    결정론을 위해 에이전트 서버는 모델 매개 tool-use가 아니라 스크립트 드라이버로 구동한다.
   - **`claude`(명시적 opt-in)** — `implementer` 서브에이전트가 구현 단계 코드를 직접 작성한다.
   - **`<host>-native`**(`codex-native` · `agy-native`) — 그 호스트의 네이티브 구현 서브에이전트가
     리소스·코드를 직접 작성하고 외부 MCP 구현 에이전트를 쓰지 않는다(Codex는 `spawn_agent
@@ -186,8 +188,9 @@ plan → spec → tasks → resource → implement → verify
     사이의 가드만 `migratable`이라 사용자가 `--native`를 명시한 경우에 한해 stop-check → 백엔드 전환 +
     history 기록 → 재검사 순으로 넘겨받는다. 세 호스트 모두 `auto-python-dev`에서 라이브 E2E로
     검증됐다(Antigravity는 2026-10-16 `feas_is_empty_001` — 정적 역할 정의 발견·호출 확인; 남은
-    미검증 항목은 `agy.md` "Unverified at the first live run"). 단, 외부 MCP 백엔드 `codex`는
-    `codex-cli 0.162.1`에 `mcp-server`가 없어 현재 환경에서 정직하게 정지한다(루트 `CLAUDE.md` gaps).
+    미검증 항목은 `agy.md` "Unverified at the first live run"). 외부 백엔드 `codex`는
+    `codex-cli 0.162.1`에 `mcp-server`가 없어 드라이버가 `codex app-server`를 구동하도록 바뀌었다
+    (템플릿 `324cae4`; 파생본 config 전환 전까지는 정직하게 정지한다 — 루트 `CLAUDE.md`).
 - **백엔드와 무관한 불변식 둘:** 리소스 생성은 `claude` 백엔드여도 외부 에이전트가(`*-native`에선 그
   호스트의 구현 서브에이전트가) 맡고, **검증은 항상 독립 `reviewer`**가 맡는다. 판정은 §3.3대로 산출물
   기반이라 transport와 무관하다.

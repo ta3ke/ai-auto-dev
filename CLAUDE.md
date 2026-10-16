@@ -257,13 +257,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `pf_*` features are the Phase 1 references alongside the `feas_*` ones. Its follow-ups landed as
   template `f0fb8cc` (vendored ×4): a lock holder that itself waits on a human (`plan.lock_stuck`) ends
   `run` with exit 2 instead of polling, one conductor log pair per launch, no CLIXML on stderr.
-- **The external-MCP impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
-  `mcp_impl_driver.py`) is broken on the installed `codex-cli 0.162.1`**, which ships no `codex
-  mcp-server` subcommand (it has `app-server` / `exec-server`): the implement stage pauses honestly
-  (`blocked` + `human_gate`, no silent fallback). It was verified on an earlier CLI. Decided
-  2026-10-16: spike `codex app-server`, then adapt the driver template-first (pin the CLI only if the
-  spike fails); until then Claude-host features use `impl_backend=claude` by an explicit owner edit,
-  as both Claude references do.
+- **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
+  `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): the installed
+  `codex-cli 0.162.1` ships no `codex mcp-server`, so after the decided spike the driver gained the
+  app-server thread/turn protocol (`--protocol auto` picks it when `impl_agent.cmd` names
+  `app-server`; MCP stays for other agents / older CLIs). Verified by self-test and by one live
+  `run-impl-agent.ps1` turn on a scratch clone of `auto-python-dev` (exit 0, only the contract's
+  files + `_impl.md`). **Not yet switched in use:** the four derivatives' configs (and the adopters')
+  still say `impl_agent.cmd = "codex mcp-server"`, so `impl_backend=codex` still pauses honestly
+  until that seed-only line changes, and no pipeline-level feature has run on this backend yet;
+  Claude-host features meanwhile use `impl_backend=claude` by an explicit owner edit.
 
 ## Accepted gaps (documented, not open work)
 
@@ -294,7 +297,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 ## Live adopters (outside this workspace)
 
 All three are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives
-in each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
+in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to all three: the next sync also carries the
+`codex app-server` driver (template `324cae4` — `mcp_impl_driver.py` / its test byte-identical, the
+contract bump and wording by enrich); each adopter's own config still names `codex mcp-server`, which
+codex-cli 0.162.1 lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
+What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,
@@ -361,8 +368,8 @@ Every repo runs the identical agentic loop; only the execution layer differs.
   `.claude/commands/auto-dev.md`. Codex (`$new-feature` / `$auto-dev`) and Antigravity (`agy` —
   `new-feature` / `auto-dev` skills) are additional native conductor hosts.
 - **Claude Code is the architect / verifier / loop controller — not the coder.** It runs as 4
-  subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent (Codex /
-  any MCP-wired coding agent, driven via `tools/run-impl-agent.ps1` → `mcp_impl_driver.py`) writes the
+  subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent (Codex
+  `app-server` / any MCP coding agent, driven via `tools/run-impl-agent.ps1` → `mcp_impl_driver.py`) writes the
   feature code, tests, and generator scripts.
 - **The pass verdict is deterministic**: it is `overall_pass` in the loop-summary JSON produced by
   `tools/summarize-loop.py` — **never an exit code**. A missing/`ran=false` artifact is not a pass.
@@ -385,7 +392,7 @@ The template ships the **default** column; each derivative fills the slots:
 | | template default | `auto-python-dev` | `auto-nodejs-dev` | `auto-unity-dev` | `auto-polyglot-dev` |
 |---|---|---|---|---|---|
 | Execution layer (S1) | configured `runners` | Python (validate.py) | Node.js (`validate.mjs`, `node:test`) | Unity engine (batchmode / MCP) | composite — `aggregate-*.ps1` fan out over `projects[]` |
-| Impl agent (S2) | `run-impl-agent.ps1` → `mcp_impl_driver.py` (`config.impl_agent.cmd`, MCP) | (same) | (same) | Codex via the same generic `run-impl-agent.ps1` (`config.impl_agent.cmd` = `codex mcp-server`) | (same) |
+| Impl agent (S2) | `run-impl-agent.ps1` → `mcp_impl_driver.py` (`config.impl_agent.cmd`; `codex app-server` or an MCP server) | (same) | (same) | Codex via the same generic `run-impl-agent.ps1` (`config.impl_agent.cmd`) | (same) |
 | Test suites (S3) | `unit` / `integration` (JUnit) | `unit` = pytest (JUnit) | `unit` = node:test (JUnit) | EditMode / PlayMode (NUnit) | aggregate (per-project JUnit merged) |
 | Logs dir (S4) | `.pipeline/logs/` | `.pipeline/logs/` | `.pipeline/logs/` | `unity/Logs/` | `.pipeline/logs/` |
 | `implement` stage (S5) | `implement` | `implement` | `implement` | `unity` | `implement` |
