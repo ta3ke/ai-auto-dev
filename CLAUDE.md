@@ -200,8 +200,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   implement↔verify cycle (`state-step.py lock acquire` before a tree step; released mechanically by
   `commit-list --apply` after the checkpoint once the state left the tree stages or paused).
   `tree-busy` is a wait (no state write; `orchestrate.ps1` exit 5), never a pause. The `worktree`
-  lane mode is deferred (refused by the tools). Spec: `process.md` "Portfolio parallelism"; design
-  record: `proposals/parallel-portfolio.md` (removed once its Phase 1 E2E reference is recorded).
+  lane mode is deferred (refused by the tools). Spec: `process.md` "Portfolio parallelism" (which
+  also summarizes the deferred lane design; the full proposal text is in template history at `1e2bf6f`).
 - **The dispatcher is `tools/portfolio.ps1` over `tools/portfolio.py`** (`run`/`status`/`stop`/
   `quiesce`; `plan`/`resume`/`reset`/`lock-sweep`). It stops only registry PIDs whose recorded start
   time matches, never by port or name; `quiesce` is the precondition for `/archive-features` and any
@@ -224,7 +224,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 15, state-step 35, portfolio 13, dispatch 24, archive
+  self-tests green: check-gate 17, check-scope 15, state-step 35, portfolio 14, dispatch 24, archive
   32, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -237,8 +237,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   were discovered and invoked, no `define_subagent` fallback) ran their doc stages concurrently in one
   tree and their tree stages serially, all `done` with `overall_pass=true`, integrated tree unit 37/37.
   These features **stay as the E2E references** (archive candidates only once ten newer features
-  exist). The design that run supports is `auto-dev-template/docs/ai-dev/proposals/parallel-portfolio.md`
-  — **decided 2026-10-16**: `tree-lock` is the default mode (doc stages concurrent, tree stages
+  exist). The design that run supports (the parallel-portfolio proposal, folded into `process.md`
+  after the E2E below) was **decided 2026-10-16**: `tree-lock` is the default mode (doc stages concurrent, tree stages
   serial, zero extra disk), the `worktree` lane mode is deferred, the Phase 1 E2E reference is three
   hosts concurrently. **Phase 1 is implemented and vendored ×4** (template `5f977f8` + `1e2bf6f`: the
   lock verbs, `tree-busy`, other-feature / holder-scope path exclusion, `index.lock` retry, the
@@ -254,7 +254,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   overlap the feasibility run never showed) — `devlog.md`/`PROJECT.md` written only at `done` under
   the lock, no leftover noise, no `index.lock` failure. All three `done`, `overall_pass=true`; the
   integrated tree green (unit 48/48, preflight READY, drift `OK=75 FAIL=0`), 32 min end to end. The
-  `pf_*` features are the Phase 1 references alongside the `feas_*` ones.
+  `pf_*` features are the Phase 1 references alongside the `feas_*` ones. Its follow-ups landed as
+  template `f0fb8cc` (vendored ×4): a lock holder that itself waits on a human (`plan.lock_stuck`) ends
+  `run` with exit 2 instead of polling, one conductor log pair per launch, no CLIXML on stderr.
 - **The external-MCP impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) is broken on the installed `codex-cli 0.162.1`**, which ships no `codex
   mcp-server` subcommand (it has `app-server` / `exec-server`): the implement stage pauses honestly

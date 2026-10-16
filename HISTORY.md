@@ -718,6 +718,20 @@ the config carries `max_parallel: 3` (`9f688b3`). Three features scaffolded by h
   a lead (unconfirmed) for the feasibility run's "PowerShell held for approval" item; trusting the
   workspace is the owner's call; (4) the liveness gap (holder dead mid-tree + skip → `run` polls to
   `-MaxMinutes`) was not exercised and stays open.
+- **Afterwards (owner, multiple choice):** branch kept, `auto-python-dev` back on `main`; all four
+  follow-ups taken template-first as `f0fb8cc` and vendored ×4 (python `897d28b`, nodejs `0a75891`,
+  polyglot `b53fc2e`, unity `ca49260` — Unity's `process.md` mirrored by hand): `plan.lock_stuck` (a
+  holder whose own decision is skip) ends `run` with exit 2 naming it — smoke-tested on fake hosts
+  (holder on a disabled host, a tree-stage feature waiting: exit 2 at once, where it used to poll);
+  one log pair per launch (`<id>.<UTC stamp>.log`); `pwsh -OutputFormat Text` (reproduced: without it
+  `Write-Host` is duplicated to stderr as CLIXML under redirection); `proposals/parallel-portfolio.md`
+  removed by its own trigger, `process.md` keeps a summary of the deferred lane design and points at
+  `1e2bf6f` for the full text. Self-test portfolio 14; drift `OK=75` ×3 and Unity `OK=48 FAIL=0
+  EXC=16 WARN=11`; preflight READY ×4. Methodology principle 5 / §3.8 and the anchor `1e2bf6f` →
+  `f0fb8cc`. Still open (not chosen): a manually started conductor on a feature the dispatcher also
+  plans is not detected — the registry knows only its own launches, so `run` while a `/loop` drives a
+  feature by hand could start a second conductor on it (the doctrine forbids two; `quiesce` or not
+  running both is the guard today).
 
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 

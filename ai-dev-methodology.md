@@ -15,7 +15,7 @@
 5. **커밋 자동화 허용** — auto commit 사용 가능. 단 **깨진 상태가 굳지 않도록** 커밋 게이트를 둔다 — **`verify`의
    결정론적 `overall_pass` 판정**이 그 게이트다(§3.5). 커밋은 **명시 경로만** stage한다. worktree는
    **기본 미사용** — 예산을 둔 feature별 레인(worktree) 모드는 소유자 승인 설계로 열려 있으나 구현은
-   보류 상태다(템플릿 `docs/ai-dev/proposals/parallel-portfolio.md`, 2026-10-16 결정).
+   보류 상태다(템플릿 `process.md` "Portfolio parallelism"의 Deferred 항목, 2026-10-16 결정).
    **`git push`/배포는 항상 수동**
 6. **세션은 짧게, 자주 리셋** — 컨텍스트가 길어지면 품질이 떨어진다. 기능 1개 = 세션 1개
 7. **민감정보·금지 파일 보호** — `.env`·`*.key`·`*.pem` 등 시크릿은 읽기·출력·커밋 금지. 의존성·lock·CI 설정
@@ -118,9 +118,10 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`1e2bf6f`** (2026-10-16) 기준으로 대조 완료(`0a25cba` 이후의
-> `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 를 §3.1·§3.8에 반영). 다음 대조는
-> `git -C auto-dev-template log 1e2bf6f..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> **정합 앵커:** `auto-dev-template` **`f0fb8cc`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
+> `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 와 `f0fb8cc` — E2E 후속: 잠금 보유 기능의 사람
+> 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 를 원칙 5·§3.1·§3.8에 반영). 다음 대조는
+> `git -C auto-dev-template log f0fb8cc..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
@@ -300,7 +301,8 @@ plan → spec → tasks → resource → implement → verify
 ### 3.8 포트폴리오 병렬 (tree-lock)
 
 - **한 리포에 여러 기능을 동시에** 진행할 수 있다 — 기능마다 자기 컨덕터(어느 호스트든)가 돌고, 판정·
-  단일 writer·명시 경로 커밋·freeze는 그대로다. `config.portfolio`가 있을 때만 켜지며(`"portfolio": {}`),
+  단일 writer·명시 경로 커밋·freeze는 그대로다. `config.portfolio`가 있을 때만 켜지며(전역 `max_parallel`
+  기본값은 2라 동시에 돌릴 컨덕터 수로 맞춘다),
   없으면 지금과 똑같이 한 번에 한 기능이다. 한 기능 안의 역할은 여전히 순차이고, **한 기능에 컨덕터 둘은
   금지**다.
 - **규칙은 하나: 트리 스테이지에는 한 번에 한 기능만.** 문서 스테이지는 기능끼리 동시에 돈다. 판정은
@@ -320,7 +322,9 @@ plan → spec → tasks → resource → implement → verify
 - **디스패처** `tools/portfolio.ps1 run`이 착수 가능한 기능마다 그 호스트의 컨덕터를 분리 프로세스로
   띄우고(`config.portfolio.hosts`, Antigravity는 기본 `enabled:false`), `tools/portfolio.py plan|status`가
   소유자의 단일 화면이다. 사람 게이트·정지는 그 스텝이 풀 수 있을 때만 다시 띄운다(승인된 `PLAN.md`, 끝난
-  선행, 사람이 조치 후 `resume`). `stop`은 자기가 기록한 PID만, 시작 시각으로 소유를 증명한 뒤 멈춘다.
+  선행, 사람이 조치 후 `resume`). 잠금 보유 기능 자체가 사람을 기다리면(`lock_stuck`) 트리 스테이지 기능이
+  모두 그 사람을 기다리므로 `run`은 폴링하지 않고 exit 2로 그 기능을 지목한다. 컨덕터 로그는 기동마다 따로
+  남는다. `stop`은 자기가 기록한 PID만, 시작 시각으로 소유를 증명한 뒤 멈춘다.
   `quiesce`(새 기동 중지)가 아카이브와 템플릿-first 수정의 전제 상태다.
 - **DoD는 "그 기능이 실릴 통합 트리에서 green"**(§3.3) — 트리 스테이지가 직렬이라 각 기능의 verify는 앞서
   끝난 기능들이 이미 들어간 트리 위에서 돈다.
