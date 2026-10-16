@@ -635,6 +635,56 @@ methodology wording "default unused, lane mode an approved design with implement
 `--dangerously-skip-permissions`, user settings untouched · 8 spike `codex app-server` then adapt the
 driver · root docs committed · `feasibility-parallel` kept, checkout back to `main`.
 
+### 2026-10-16 — EGtoR "conductor does not wait for its subagent" report: not reproduced in the logs.
+
+The owner reported that EGtoR's conductor spawned a role subagent, did not wait for its result and redid
+the same work another way (duplicate runs, wasted tokens). Read-only reconstruction over EGtoR's 20
+Claude session logs (10-09 → 10-16) and 163 subagent transcripts: no conductor work on a role's stage
+before its completion notification (the in-flight conductor calls were unrelated — server cleanup,
+deploy reads, observation, other features' scaffolding); 0 notifications landing after a `/clear`; 0
+`/loop` wakeups that fired mid-agent; every repeated (feature, task, stage) dispatch was a planned chunk,
+an implement→review pair or a rework; every subagent background task was notified. The eight Codex
+sessions with an EGtoR cwd (10-15 18:16–18:28) are imported Claude history (no tool calls), not Codex
+conductor runs. The one duplication visible is by EGtoR's own design: a task's suites run up to three
+times (implementer focused runs → conductor full gate → reviewer partial re-runs). The owner was asked
+for the session / feature / time; the "wait for the RESULT block" rule and its mechanical half (a
+dispatch record with `stop-check kind=role-in-flight`, shaped like `tree-busy`) wait on that answer.
+
+### 2026-10-16 — portfolio Phase 1 (`tree-lock`) implemented template-first (`5f977f8` + `1e2bf6f`), vendored ×4.
+
+- **Engine (`state-step.py`, copy-verbatim):** `lock acquire|release|status` over
+  `.pipeline/portfolio/tree.lock` (O_EXCL, feature-owned, idempotent for the holder, never stolen,
+  unreadable = fail closed); `stop-check kind=tree-busy` with `patch=null`; `commit-list` puts other
+  features' paths in `other_features` (longest feature id owns a `tasks`/`reports` prefix name — this
+  also fixed a latent bug: feature `feat` claimed `feat_x_*` files), retries `index.lock` collisions
+  (5 attempts, deterministic test through an injected sleep), and `--apply` releases the lock after the
+  checkpoint once the state left the tree stages or paused; `reconcile --apply` releases on a rewind to
+  a doc stage; `.pipeline/portfolio/**` is filtered from the working-tree listing because the
+  derivatives' seed-only `.gitignore` covered only `.pipeline/logs/` (Unity none). Without
+  `config.portfolio` everything is a no-op (D5); `isolation=worktree` is refused as deferred.
+- **Decisions taken while building (advisor-reviewed):** release at `commit-list --apply`, not in
+  `transition` — a `done` step's `PROJECT.md`/devlog commit must still happen under the lock;
+  `tree-busy` is a wait, never `status=blocked` (orchestrate would exit 2 instead of 5); the lock
+  holder's in-scope app edits during another feature's doc step are `other_features`, not leftovers
+  (found in review: the feasibility run never overlapped a doc stage with an implementation, so it
+  could not have shown this); lock-sweep removes a lock only when its release was due and no live
+  registered conductor exists — a holder that died mid tree stage keeps it (its half-written work is in
+  the tree) and is re-dispatched first; a scaffold's `human_gate=true` would have parked every new
+  feature, so the dispatcher re-dispatches a `plan` gate whose PLAN.md approval check-gate reads as
+  approved, a dependency pause whose prerequisites are done, and anything the human marks `resume`.
+- **Dispatcher:** `portfolio.py` (plan/status/registry/lock-sweep/quiesce/resume/reset; decisions from
+  `stop-check` itself; `stalled` after three unchanged runs, a wait not counted) + `portfolio.ps1`
+  (run/status/stop/quiesce; `-EncodedCommand` launches with cwd = root, `AUTODEV_CONDUCTOR_PID`; `stop`
+  only for registry PIDs whose start time matches — a timezone bug in that comparison was caught by the
+  smoke test refusing a genuine PID, i.e. failing safe). `orchestrate.ps1` exit 5. Smoke-tested on fake
+  host commands; the real three-host E2E reference (decision 6) is still to run.
+- **Freeze:** new copy-verbatim `portfolio.py`/`.ps1`/`test-portfolio.py`; check-only mirrors by hand
+  (Unity: `unity` stage name, its step-5 checkpoint, F9 config schema); drift `OK=75 FAIL=0` ×3, Unity
+  `OK=48 FAIL=0 EXC=16 WARN=11`; preflight READY ×4; self-tests state-step 35, portfolio 13.
+- **Methodology** §3.1 (stage classes) + new §3.8; parity anchor `0a25cba` → `1e2bf6f`.
+- **EGtoR trap recorded for its next sync:** its conductor rewrites the `PROJECT.md` backlog Stage
+  column on every transition (the template writes it only at `done`, under the lock).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

@@ -118,9 +118,9 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`0a25cba`** (2026-10-16) 기준으로 대조 완료(`786b2c6` 이후의
-> `c26dc11`·`95935ea` — Antigravity 호스트 어댑터 — 를 반영). 다음 대조는
-> `git -C auto-dev-template log 0a25cba..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> **정합 앵커:** `auto-dev-template` **`1e2bf6f`** (2026-10-16) 기준으로 대조 완료(`0a25cba` 이후의
+> `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 를 §3.1·§3.8에 반영). 다음 대조는
+> `git -C auto-dev-template log 1e2bf6f..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
@@ -158,6 +158,9 @@ plan → spec → tasks → resource → implement → verify
 - **회복 가능한 정지**(`status=blocked` + `stage` 유지 + 보통 `human_gate=true`)는 사람이 해소하면
   같은 스테이지를 재시도한다. 종료 상태는 `done`(`status=passed`)과 종결 `blocked`뿐이다.
 - `implement` 스테이지명은 실행 계층에 따라 달라진다(Unity 파생은 `unity`).
+- **스테이지 클래스** — `plan`·`spec`·`tasks`는 **문서 스테이지**(산출물이 그 기능의 경로에만 있다),
+  `resource`·`implement`·`verify`는 **트리 스테이지**(앱 트리와 하나뿐인 판정 로그를 읽고 쓴다). 여러
+  기능을 동시에 진행할 때의 규칙(§3.8)은 이 구분 위에 선다.
 
 ### 3.2 역할 분리
 
@@ -293,6 +296,34 @@ plan → spec → tasks → resource → implement → verify
 - 자격: `stage=done` + `status=passed`, 최근 완료 10개 제외, 그 경로에 미커밋 변경 없음. 아카이브된 id는
   `depends`에서 완료로 집계되고 `/new-feature`에 예약된다. `INDEX.md`는 스크립트만 쓴다(손으로 추가한
   행은 완료 없는 `depends` 충족이 된다). 복구는 앵커로 `git show` / `git checkout <anchor> -- <path>`.
+
+### 3.8 포트폴리오 병렬 (tree-lock)
+
+- **한 리포에 여러 기능을 동시에** 진행할 수 있다 — 기능마다 자기 컨덕터(어느 호스트든)가 돌고, 판정·
+  단일 writer·명시 경로 커밋·freeze는 그대로다. `config.portfolio`가 있을 때만 켜지며(`"portfolio": {}`),
+  없으면 지금과 똑같이 한 번에 한 기능이다. 한 기능 안의 역할은 여전히 순차이고, **한 기능에 컨덕터 둘은
+  금지**다.
+- **규칙은 하나: 트리 스테이지에는 한 번에 한 기능만.** 문서 스테이지는 기능끼리 동시에 돈다. 판정은
+  트리 전체의 속성이라(`logs_dir`가 하나, 전체 스위트가 트리 전체를 본다) 트리 스테이지를 동시에 돌릴 수
+  없다. 기본이자 유일하게 구현된 격리 모드가 `tree-lock`(디스크 0)이고, 기능별 worktree 레인 모드는 승인된
+  설계지만 구현 보류다(원칙 5).
+- **트리 잠금** `.pipeline/portfolio/tree.lock`은 **기능의 소유**다 — 컨덕터가 트리 스테이지 스텝 전에
+  `state-step.py lock acquire`로 잡고, implement↔verify 사이클 내내 스텝·프로세스를 넘어 쥔다. 해제는
+  기계적이다: 스텝 마지막 쓰기인 `commit-list --apply`가 체크포인트 **뒤에**, 상태가 트리 스테이지를
+  떠났거나(`done`·문서 스테이지로 회귀·종결 `blocked`) 정지(`status=blocked`)했으면 푼다 — 사람 게이트가
+  포트폴리오를 멈추지 않는다. 컨덕터는 남의 잠금을 절대 풀지 않는다.
+- **잠금 대기(`tree-busy`)는 정지가 아니라 대기다** — 상태를 쓰지 않고 멈추며, `orchestrate.ps1`은 종료 코드
+  `5`로 끝나고 디스패처가 나중에 다시 띄운다. `status=blocked`로 적으면 사람 정지로 오독된다.
+- **남의 경로는 내 산출물도 leftover도 아니다** — 체크포인트 목록에서 다른 기능의 문서 경로와, 잠금
+  보유 기능의 현재 Task Contract `allowed_files` 안 변경은 `other_features`로 빠진다(그 밖의 변경은
+  여전히 leftover로 기록된다).
+- **디스패처** `tools/portfolio.ps1 run`이 착수 가능한 기능마다 그 호스트의 컨덕터를 분리 프로세스로
+  띄우고(`config.portfolio.hosts`, Antigravity는 기본 `enabled:false`), `tools/portfolio.py plan|status`가
+  소유자의 단일 화면이다. 사람 게이트·정지는 그 스텝이 풀 수 있을 때만 다시 띄운다(승인된 `PLAN.md`, 끝난
+  선행, 사람이 조치 후 `resume`). `stop`은 자기가 기록한 PID만, 시작 시각으로 소유를 증명한 뒤 멈춘다.
+  `quiesce`(새 기동 중지)가 아카이브와 템플릿-first 수정의 전제 상태다.
+- **DoD는 "그 기능이 실릴 통합 트리에서 green"**(§3.3) — 트리 스테이지가 직렬이라 각 기능의 verify는 앞서
+  끝난 기능들이 이미 들어간 트리 위에서 돈다.
 
 ---
 

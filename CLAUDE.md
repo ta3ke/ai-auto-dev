@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-16):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=72 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=45 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=75 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=48 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -192,6 +192,22 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `agy.md` (its "Unverified at the first live run" list is the honest boundary; the 2026-10-16 run
   confirmed the static-definition route — see "Verification baseline" / "Accepted gaps").
 
+**Portfolio parallelism (Phase 1, `tree-lock`)**
+- **Several features may be in flight on one repository only through the tree lock** — opt-in per
+  repo with `config.portfolio` (absent = one feature at a time, every lock verb a no-op). Doc stages
+  (`plan`/`spec`/`tasks`) run concurrently; tree stages (`resource`/implementation/`verify`) one
+  feature at a time under `.pipeline/portfolio/tree.lock`, which the **feature** holds across its
+  implement↔verify cycle (`state-step.py lock acquire` before a tree step; released mechanically by
+  `commit-list --apply` after the checkpoint once the state left the tree stages or paused).
+  `tree-busy` is a wait (no state write; `orchestrate.ps1` exit 5), never a pause. The `worktree`
+  lane mode is deferred (refused by the tools). Spec: `process.md` "Portfolio parallelism"; design
+  record: `proposals/parallel-portfolio.md` (removed once its Phase 1 E2E reference is recorded).
+- **The dispatcher is `tools/portfolio.ps1` over `tools/portfolio.py`** (`run`/`status`/`stop`/
+  `quiesce`; `plan`/`resume`/`reset`/`lock-sweep`). It stops only registry PIDs whose recorded start
+  time matches, never by port or name; `quiesce` is the precondition for `/archive-features` and any
+  template-first edit while conductors run. Antigravity ships `enabled: false` in the host defaults
+  (its per-run `--dangerously-skip-permissions`; user settings untouched) until the owner flips it.
+
 **Housekeeping doctrines**
 - **Finished features are archived** with `/archive-features` (phase 1: one fresh architect folds
   still-binding knowledge into the state-shaped `ARCHITECTURE.md` / `DECISIONS.md`; phase 2 applies,
@@ -208,8 +224,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 15, state-step 25, dispatch 24, archive 32, verdict
-  truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
+  self-tests green: check-gate 17, check-scope 15, state-step 35, portfolio 13, dispatch 24, archive
+  32, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
@@ -224,7 +240,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   exist). The design that run supports is `auto-dev-template/docs/ai-dev/proposals/parallel-portfolio.md`
   — **decided 2026-10-16**: `tree-lock` is the default mode (doc stages concurrent, tree stages
   serial, zero extra disk), the `worktree` lane mode is deferred, the Phase 1 E2E reference is three
-  hosts concurrently; **Phase 1 is not implemented yet**, so nothing of it is in force.
+  hosts concurrently. **Phase 1 is implemented and vendored ×4** (template `5f977f8` + `1e2bf6f`: the
+  lock verbs, `tree-busy`, other-feature / holder-scope path exclusion, `index.lock` retry, the
+  dispatcher; the `run`/`stop` process manager smoke-tested on fake host commands). **Its three-host
+  E2E reference run through the dispatcher has not happened yet** — until then the dispatcher is
+  unexercised on real conductors.
 - **The external-MCP impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) is broken on the installed `codex-cli 0.162.1`**, which ships no `codex
   mcp-server` subcommand (it has `app-server` / `exec-server`): the implement stage pauses honestly
@@ -275,7 +295,13 @@ in each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must car
   must then pass `stop-check --host codex`, or its own `codex-native` features stop on the guard), and
   the non-ASCII-path / LF fix of the stage tools (`0a25cba` — `core.quotePath=false` in the three
   `git()` helpers, LF writes; `summarize-loop.py` is check-only, so its one-line `newline` change
-  travels by semantic enrich — the fix matters to its Korean-named documents). Still
+  travels by semantic enrich — the fix matters to its Korean-named documents), and portfolio Phase 1
+  (`tree-lock`: `state-step.py` lock verbs + `tools/portfolio.*` byte-identical, the `auto-dev.md` /
+  `loop.md` / skill lock points and `process.md` "Portfolio parallelism" by enrich — **trap:** its
+  conductor rewrites the `PROJECT.md` backlog Stage column on every transition, where the template
+  writes that file only at `done` under the lock; with concurrent doc stages that becomes an unlocked
+  shared-file write, so its register must either confine the column update to `done` or keep portfolio
+  mode off). Still
   open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
   Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
   backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
@@ -283,7 +309,8 @@ in each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must car
 - **SaltParty** — `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` (next anchor = unity HEAD). Two
   both-changed decisions at the merge: keep its local mcp-json capture or follow hook-only; accept
   `spec` → planner. Everything since 2026-07-02 rides along — the stage tools, the archive tooling, the
-  Antigravity adapter, and the non-ASCII-path / LF fix (`0a25cba`; its docs are Korean).
+  Antigravity adapter, the non-ASCII-path / LF fix (`0a25cba`; its docs are Korean), and portfolio
+  Phase 1 (`tree-lock` only — `worktree` lanes are forbidden for Unity).
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin` ← `auto-polyglot-dev`, synced at polyglot
   `dd8a893` (its third sync of 2026-10-16; ledger `docs/ai-dev/UPSTREAM.md`). Its register:
   `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, no `_selftest` /
@@ -292,7 +319,7 @@ in each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must car
   the **donor** of the non-ASCII-path / LF fix (`email_login` t05 — three Korean-named documents; its
   patch applied verbatim as `0a25cba`, with regression tests added upstream). Its next sync carries
   polyglot HEAD: that fix, the 2026-10-16 stage-tool fixes and first-token wording, and the Antigravity
-  adapter + `codex.md` host guard (the same list as EGtoR's). Until then its reviewer confirms
+  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Until then its reviewer confirms
   Korean-path changes by hand.
 
 ## Routing rule (read this first)
