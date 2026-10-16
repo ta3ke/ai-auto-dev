@@ -515,6 +515,35 @@ template and all four derivatives:
   `docs/ai-dev/{conventions,process,security,ADOPTION}.md`) and `seed-only` (`README.md`, `devlog.md`)
   mirrored across all four derivatives; `preflight.ps1 -ImplBackendOverride agy-native` READY ×4.
 
+### 2026-10-16 — Antigravity adapter review: aligned with the official subagent API (template `95935ea`, vendored ×4).
+
+A review of `c26dc11` against the official Antigravity docs (Context7 + web) found the adapter's call
+shapes diverging from the documented API and its primary route resting on a reported failure:
+`invoke_subagent` takes `{Prompt, Role, TypeName, Workspace}` — the emitted `spawn` carried a
+non-existent `Model` argument and lacked the required `Role`; `define_subagent` lacked its required
+`description`; and the dynamic `define_subagent` → same-session `invoke_subagent` flow is reported
+rejected ("not found or not allowed to be invoked", antigravity-cli #521) while the documented primary
+form is a static `.agents/agents/<name>/agent.md` with frontmatter (`tools`, `subagent`, `mainAgent`,
+`model: inherit|flash|pro`). **Fixed template-first:** static definitions for the four roles
+(copy-verbatim thin stubs reading the LOCAL `.claude/agents/<role>.md` body + the TOML rules; `tools`
+allowlists from the documented names only — a misspelled name hangs the subagent per the official known
+issue — `run_command` for implementer/reviewer only, no subagent tool; manifest entries); dispatch emits
+`agent_file` and the corrected `spawn` / `define_subagent` (`ROLE_DESCRIPTIONS` pinned equal to the static
+frontmatter by the self-test); `config.agy` merges per key over `config.codex` (was a wholesale
+replacement that silently dropped `codex.handoff`); `stop-check` host-guard results carry `migratable`
+(codex↔agy only) and the shared skill / `codex.md` / `agy.md` fix the `--native` takeover order
+(stop-check first, switch + history note, re-check); `codex.md` documents `--host codex` (the default
+`claude` would stop the Codex conductor on its own feature) and the `agy-native` guard; `process.md`'s
+first heading names both hosts (check-only, mirrored ×4; Unity's F9 schema description mirrored by hand);
+`agy.md` lists the host facts unverified until the first live run (discovery of `.agents/agents/*` /
+`AGENTS.md`, define→invoke in one session, `.agents/hooks.json`, `/goal`). Verified: dispatch 24 /
+state-step 24; drift python/nodejs/polyglot `OK=72 FAIL=0`, unity `OK=45 FAIL=0 EXC=16 WARN=11`;
+`preflight -ImplBackendOverride agy-native` READY ×3 + unity READY(mcp). Unchanged: the
+heightened-scrutiny reviewer rule and the `*-native` single-model caveat; a live `agy-native` run stays
+the accepted gap. Also confirmed in the review: the check-only mirrors of `c26dc11` were complete in all
+four derivatives (the Unity count differences were a comment line and line wrapping), `check-gate.py`
+reads `backend:` without an enum, and the Unity exception schemas carry `agy`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

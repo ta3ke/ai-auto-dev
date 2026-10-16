@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-16):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=68 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=41 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=72 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=45 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -179,11 +179,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   --loop'`. Spec: `codex.md`.
 - **Antigravity (`impl_backend=agy-native`, `owner=agy`):** An Antigravity conductor session running
   the shared `.agents/skills/{new-feature,auto-dev}/SKILL.md` reads `tools/codex-dispatch.py` output
-  (`define_subagent` with `enable_subagent_tools=false`, `role_file=".claude/agents/<role>.md"`, and
-  `invoke_subagent` `spawn` with `Model="inherit"`, `Workspace="inherit"`). `config.agy` optionally
-  overrides `config.codex` routing/handoff. Mutual host guards in `state-step.py stop-check --host
-  claude|codex|agy` prevent cross-host execution (`codex-native` requires `--host codex`, `agy-native`
-  requires `--host agy`, and Claude skips both in portfolio mode). Spec: `agy.md`.
+  and invokes the **static** role definitions `.agents/agents/<role>/agent.md` (copy-verbatim thin
+  stubs over the local `.claude/agents/<role>.md` body; per-role `tools` allowlists from the documented
+  names, `subagent: true`, `model: inherit`) with `invoke_subagent` `{TypeName, Role, Prompt,
+  Workspace="inherit"}` — no `Model` argument. `define_subagent` (required `description`,
+  `enable_subagent_tools=false`) is the fallback only when the host does not discover them (a
+  dynamically defined subagent is reported rejected in the same session). `config.agy` merges per key
+  over `config.codex`. Mutual host guards in `state-step.py stop-check --host claude|codex|agy` prevent
+  cross-host execution (`codex-native` requires `--host codex`, `agy-native` requires `--host agy`,
+  Claude skips both in portfolio mode); between the native hosts the guard is `migratable`, and
+  `--native` takes a feature over only after the guard — stop-check first, switch, re-check. Spec:
+  `agy.md` (its "Unverified at the first live run" list is the honest boundary).
 
 **Housekeeping doctrines**
 - **Finished features are archived** with `/archive-features` (phase 1: one fresh architect folds
@@ -201,7 +207,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 14, state-step 24, dispatch 22, archive 30, verdict
+  self-tests green: check-gate 17, check-scope 14, state-step 24, dispatch 24, archive 30, verdict
   truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **Claude and Codex conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -220,6 +226,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   run disproves it). The verdict engine itself is exercisable without Unity.
 - **Not yet exercised live:** `/archive-features` phase 1 on real content; the `_impl.md` front-matter
   requirement, `config.gates.spec_review`, and a live `agy-native` feature loop (all self-test-pinned).
+  For Antigravity, the host-side facts `agy.md` lists as unverified — workspace discovery of
+  `.agents/agents/*` and `AGENTS.md`, `define_subagent`→`invoke_subagent` in one session, the
+  `.agents/hooks.json` schema, `/goal` — are confirmed only by that first live run.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band
@@ -240,8 +249,10 @@ each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
   stage-tool fixes (next-task budget, kept `iteration`, replaceable overflow/guard texts, the
   conductor-path contract skip, T4 deletions, `_pipeline-config.ps1` as a producer — its donor requests
   ⑦-3/⑧/⑪/⑬), the first-token approval wording in the PLAN scaffold / `auto-dev.md` /
-  `new-feature.md`, and the Antigravity (`agy-native`) host adapter (`docs/ai-dev/agy.md`, shared
-  `.agents/skills/*`, `codex-dispatch.py` / `state-step.py` / `preflight.ps1` / schema updates). Still
+  `new-feature.md`, and the Antigravity (`agy-native`) host adapter (`docs/ai-dev/agy.md`, the static
+  `.agents/agents/<role>/agent.md` definitions, shared `.agents/skills/*`, `codex-dispatch.py` /
+  `state-step.py` / `preflight.ps1` / schema updates, `codex.md`'s host guard — its Codex conductor
+  must then pass `stop-check --host codex`, or its own `codex-native` features stop on the guard). Still
   open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
   Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
   backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
