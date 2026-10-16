@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-16):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=67 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=40 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=68 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=41 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -118,9 +118,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   truth table, MCP-driver self-test, frozen-set drift-check, encoding guard, and the dispatch /
   check-gate / check-scope / state-step self-tests — all hard (polyglot adds its merge-junit test).
 - **Reviewer independence is structural only when the reviewer's model differs from the
-  implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` shares one model,
-  so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default) adds a fresh
-  reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
+  implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` and `agy-native`
+  share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
+  adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -152,9 +152,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   its report; the verdict stays the reviewer's.
 - A translated scaffold (e.g. a Korean `_TEMPLATE`) must set **`config.gate_tokens`** before
   `check-gate` / `state-step reconcile --apply` run, or every structural gate fails.
-- **Canonical routing on both hosts:** `plan`/`spec` → planner, `tasks` → architect, implementation →
-  implementer, verify → reviewer. Variation lives only in the optional `config.codex` slot
-  (`stage_roles` may vary `spec` only; `handoff.{resource,implement}`), never in vendored files.
+- **Canonical routing on all hosts:** `plan`/`spec` → planner, `tasks` → architect, implementation →
+  implementer, verify → reviewer. Variation lives only in the optional `config.codex` / `config.agy`
+  slots (`stage_roles` may vary `spec` only; `handoff.{resource,implement}`), never in vendored files.
 
 **Commits and permissions**
 - **Checkpoint and general-work commits are explicit-path only:** `git add -- <path>` per path and
@@ -170,13 +170,20 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   pipeline (`config.forbidden_files` + reviewer), not by settings. `defaultMode: bypassPermissions`
   lives only in the gitignored `.claude/settings.local.json`; the denies still apply under it.
 
-**Codex host**
-- A Codex conductor session (`$new-feature` / `$auto-dev`) spawns every role with
-  `spawn_agent(agent_type=<role>, fork_turns="none")` and a self-contained message; `unknown
-  agent_type` means the project is not trusted in the user's Codex config — stop, do not improvise.
-  The conductor needs `danger-full-access` (workspace-write keeps `.git` read-only); headless entry:
-  `codex exec -s danger-full-access -C <derivative> '$auto-dev <id> --loop'`. `codex-native` features
-  are owned by `codex` on every stage; the Claude host skips them in portfolio mode. Spec: `codex.md`.
+**Codex and Antigravity (`agy`) hosts**
+- **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
+  `$auto-dev`) spawns every role with `spawn_agent(agent_type=<role>, fork_turns="none")` and a
+  self-contained message; `unknown agent_type` means the project is not trusted in the user's Codex
+  config — stop, do not improvise. The conductor needs `danger-full-access` (workspace-write keeps
+  `.git` read-only); headless entry: `codex exec -s danger-full-access -C <derivative> '$auto-dev <id>
+  --loop'`. Spec: `codex.md`.
+- **Antigravity (`impl_backend=agy-native`, `owner=agy`):** An Antigravity conductor session running
+  the shared `.agents/skills/{new-feature,auto-dev}/SKILL.md` reads `tools/codex-dispatch.py` output
+  (`define_subagent` with `enable_subagent_tools=false`, `role_file=".claude/agents/<role>.md"`, and
+  `invoke_subagent` `spawn` with `Model="inherit"`, `Workspace="inherit"`). `config.agy` optionally
+  overrides `config.codex` routing/handoff. Mutual host guards in `state-step.py stop-check --host
+  claude|codex|agy` prevent cross-host execution (`codex-native` requires `--host codex`, `agy-native`
+  requires `--host agy`, and Claude skips both in portfolio mode). Spec: `agy.md`.
 
 **Housekeeping doctrines**
 - **Finished features are archived** with `/archive-features` (phase 1: one fresh architect folds
@@ -192,16 +199,18 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 ## Verification baseline (as of 2026-10-16)
 
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
-  (`_selftest`); `preflight.ps1` READY in all four derivatives (the template reports NOT READY only
-  for its intentionally missing config). Template self-tests green: check-gate 17, check-scope 14,
-  state-step 24, dispatch 21, archive 30, verdict truth table 10 (16 on the NUnit engine). The stage
-  tools' field measurements on EGtoR's real data are history (`HISTORY.md`, 2026-10-16 entries).
-- **Both conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
+  (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
+  derivatives (the template reports NOT READY only for its intentionally missing config). Template
+  self-tests green: check-gate 17, check-scope 14, state-step 24, dispatch 22, archive 30, verdict
+  truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
+  are history (`HISTORY.md`, 2026-10-16 entries).
+- **Claude and Codex conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
   steps) and `window_counter_rate_001` (Codex host — `codex exec … '$auto-dev <id> --loop'`, typed role
   spawns, independent reviewer PASS). These two features **stay as the E2E references** (archive
   candidates only once ten newer features exist). The Codex MCP impl-agent transport
-  (`impl_backend=codex`, `run-impl-agent.ps1` → `mcp_impl_driver.py`) was verified separately.
+  (`impl_backend=codex`, `run-impl-agent.ps1` → `mcp_impl_driver.py`) was verified separately; the
+  Antigravity (`agy-native`) adapter is self-test and preflight verified across all four derivatives.
 
 ## Accepted gaps (documented, not open work)
 
@@ -210,7 +219,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   but **unexercised** and is the only mcp test-results route (restorable fallback in history if a real
   run disproves it). The verdict engine itself is exercisable without Unity.
 - **Not yet exercised live:** `/archive-features` phase 1 on real content; the `_impl.md` front-matter
-  requirement and `config.gates.spec_review` (both self-test-pinned only).
+  requirement, `config.gates.spec_review`, and a live `agy-native` feature loop (all self-test-pinned).
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band
@@ -230,11 +239,13 @@ each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
   and "the REWORK budget follows the tool"). Its next sync carries polyglot HEAD: the 2026-10-16
   stage-tool fixes (next-task budget, kept `iteration`, replaceable overflow/guard texts, the
   conductor-path contract skip, T4 deletions, `_pipeline-config.ps1` as a producer — its donor requests
-  ⑦-3/⑧/⑪/⑬) and the first-token approval wording in the PLAN scaffold / `auto-dev.md` /
-  `new-feature.md`. Still open on its side: 24 `state.json` normalizations by hand (22 off-enum
-  `status`, 2 `done`/`pending`). Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync
-  entry) are this workspace's backlog, not sync items. Its remaining gate FAILs on historical docs are
-  scaffold drift (old SPECs without FR ids / kind line / non-goals), not tool defects.
+  ⑦-3/⑧/⑪/⑬), the first-token approval wording in the PLAN scaffold / `auto-dev.md` /
+  `new-feature.md`, and the Antigravity (`agy-native`) host adapter (`docs/ai-dev/agy.md`, shared
+  `.agents/skills/*`, `codex-dispatch.py` / `state-step.py` / `preflight.ps1` / schema updates). Still
+  open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
+  Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
+  backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
+  without FR ids / kind line / non-goals), not tool defects.
 - **SaltParty** — `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` (next anchor = unity HEAD). Two
   both-changed decisions at the merge: keep its local mcp-json capture or follow hook-only; accept
   `spec` → planner.
@@ -259,7 +270,8 @@ Every repo runs the identical agentic loop; only the execution layer differs.
 - **5 phases / 6 internal stages**: `plan → spec → tasks → resource → implement(unity) → verify`.
 - **Conductor**: the built-in `/loop`, driven by `/loop /auto-dev <feature_id>` (headless:
   `tools/orchestrate.ps1`); scaffold a feature with `/new-feature`. Stage-transition logic lives in
-  `.claude/commands/auto-dev.md`. Codex is a second conductor host (`$new-feature` / `$auto-dev`).
+  `.claude/commands/auto-dev.md`. Codex (`$new-feature` / `$auto-dev`) and Antigravity (`agy` —
+  `new-feature` / `auto-dev` skills) are additional native conductor hosts.
 - **Claude Code is the architect / verifier / loop controller — not the coder.** It runs as 4
   subagents (`planner`, `architect`, `implementer`, `reviewer`); an implementation agent (Codex /
   any MCP-wired coding agent, driven via `tools/run-impl-agent.ps1` → `mcp_impl_driver.py`) writes the

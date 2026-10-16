@@ -488,6 +488,33 @@ it lands, and the next reconciliation must cover `agy.md`. Left for a template-f
 `process.md` "Generated-artifact rule" still says upstream-document changes go "through a human gate"
 while its demotion table and `CLAUDE.md` gate only `PLAN`.
 
+### 2026-10-16 — Antigravity (`agy-native`) native host adapter implemented template-first and vendored ×4.
+
+Following the owner's selection of **Option A** (first-class `agy-native` adapter symmetric with
+`codex-native`), Antigravity (`agy`) is supported as a third conductor and implementation host across the
+template and all four derivatives:
+- **Schemas:** `pipeline-state.schema.json` adds `"agy-native"` to `impl_backend` and `"agy"` to `owner`;
+  `pipeline-config.schema.json` adds `"agy-native"` to `impl_backend` and an optional `config.agy`
+  (`stage_roles`, `handoff`) block; `task.schema.json` adds `"agy"` to `owner`/`implementer`/`validator`
+  (mirrored into Unity's SCHEMA-SLOTS/F9 exception schemas as well).
+- **Stage tools & self-tests:** `tools/state-step.py` adds `--host claude|codex|agy` to `stop-check`
+  (enforcing mutual host guards so `codex-native` runs only on `--host codex`, `agy-native` only on
+  `--host agy`, and Claude skips both in portfolio mode) and assigns `owner="agy"` across all stages when
+  `impl_backend=="agy-native"`. `tools/codex-dispatch.py` extends `NATIVE_BACKENDS = ("codex-native",
+  "agy-native")`, resolves `config.agy` (falling back to `config.codex`), and for `agy-native` emits
+  `role_file=".claude/agents/<role>.md"`, `define_subagent` (`enable_write_tools=true`,
+  `enable_mcp_tools=true`, `enable_subagent_tools=false` to enforce leaf-role non-delegation),
+  `invoke_subagent` `spawn` (`Model="inherit"`, `Workspace="inherit"`), and `preflight="tools/preflight.ps1
+  -ImplBackendOverride agy-native"`. Self-tests expanded and passing (`test-codex-dispatch.py` 22 cases,
+  `test-state-step.py` 24 cases).
+- **Docs, skills, and manifest:** `docs/ai-dev/agy.md` added as a `copy-verbatim` Tier-1 specification
+  (`structure.manifest.json` + `structure.md` updated; drift counts `OK=68 FAIL=0` on python/nodejs/polyglot,
+  `OK=41 FAIL=0 EXC=16 WARN=11` on unity). Shared `.agents/skills/{new-feature,auto-dev}/SKILL.md` and
+  `.codex/agents/*.toml` generalized for both native hosts; `check-only` files (`tools/preflight.ps1`,
+  `.claude/agents/reviewer.md`, `.claude/commands/auto-dev.md`, `.claude/loop.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/ai-dev/{conventions,process,security,ADOPTION}.md`) and `seed-only` (`README.md`, `devlog.md`)
+  mirrored across all four derivatives; `preflight.ps1 -ImplBackendOverride agy-native` READY ×4.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
