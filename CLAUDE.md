@@ -167,8 +167,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `Edit(path)` only (`Write`/`Glob` rules are dead and were removed); runner/git allows are
   `PowerShell(...)` rules in both slash forms; the deny list is deliberately **lean** (secrets,
   push, `.github/workflows/**`, Unity engine-integrity files) — dependency manifests are gated by the
-  pipeline (`config.forbidden_files` + reviewer), not by settings. `defaultMode: bypassPermissions`
-  lives only in the gitignored `.claude/settings.local.json`; the denies still apply under it.
+  pipeline (`config.forbidden_files` + reviewer), not by settings. **Headless conductors run with
+  `--permission-mode bypassPermissions`**, passed by `tools/orchestrate.ps1` on every step (owner
+  decision 2026-10-17): since Claude Code 2.1.257 a settings-file `defaultMode: bypassPermissions`
+  (the gitignored `.claude/settings.local.json`) no longer takes effect, and project `allow` rules
+  apply only in a trusted workspace; the `deny` rules apply in every mode.
 
 **Codex and Antigravity (`agy`) hosts**
 - **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
@@ -279,17 +282,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **Not yet exercised live:** `/archive-features` phase 1 on real content and `config.gates.spec_review`
   (self-test-pinned). The `_impl.md` front-matter requirement and the `agy-native` loop were exercised
   live on 2026-10-16 (the feasibility run above). Antigravity host facts confirmed by that run: static
-  `.agents/agents/*` discovery and invocation; headless `agy -p` on 1.4.0 — no `--cwd` (workspace =
-  cwd), `--mode auto` unavailable on this account, write tools auto-denied unless `permissions.allow`
-  rules exist or `--dangerously-skip-permissions` is passed (the run used the flag; user settings
-  untouched). Still unverified: `AGENTS.md` as always-on context, `define_subagent`→`invoke_subagent`
-  in one session (not needed), the `.agents/hooks.json` schema, `/goal`. Open on the Claude host: the
-  headless conductor reported `PowerShell` tool calls held for approval under `bypassPermissions` and
-  completed through `Bash` (feasibility run). Unconfirmed lead from the 2026-10-17 E2E: `claude -p`
-  printed "Ignoring 35 permissions.allow entries from .claude/settings.json: this workspace has not
-  been trusted" — `auto-python-dev` was never accepted in the trust dialog (`~/.claude.json`, the
-  owner's to change); `orchestrate.ps1` passes no permission-mode flag and relies on
-  `settings.local.json`.
+  `.agents/agents/*` discovery and invocation; headless `agy -p` on 1.4.0 (still the latest on
+  2026-10-17) — no `--cwd` (workspace = cwd), `--mode auto` not available on Windows yet, refused
+  tool calls soft-denied with exit 0 (the dispatcher passes `--dangerously-skip-permissions` and
+  `--output-format json`; user settings untouched). Documented since (`agy.md` "Verified and open host
+  facts"): `AGENTS.md` as an always-on rule, the hooks schema (no hook shipped), `/goal` (never with
+  `--loop`); open: `define_subagent`→`invoke_subagent` in one session (not needed). The Claude host's
+  "PowerShell held for approval" (feasibility run) is explained and fixed: headless steps ran in
+  manual mode because a settings-file `bypassPermissions` stopped taking effect in Claude Code
+  2.1.257 — `orchestrate.ps1` now passes the flag (template `fe7f750`). The "Ignoring 35
+  permissions.allow entries … not trusted" line is expected in an untrusted workspace and harmless
+  under bypass.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band
@@ -303,7 +306,10 @@ in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to all three: the next sync 
 `codex app-server` driver (template `324cae4` — `mcp_impl_driver.py` / its test byte-identical, the
 contract bump and wording by enrich); each adopter's own config still names `codex mcp-server`, which
 codex-cli 0.162+ lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
-What the next sync of each must carry:
+It also carries the host alignment of template `fe7f750` — above all the command-argument fix
+(`$1` → `$0` in `.claude/commands/*`: on current Claude Code `$1` is the *second* argument, so an
+adopter's `/new-feature <id> "<goal>"` takes the goal as the id) and `orchestrate.ps1`'s
+`--permission-mode bypassPermissions`. What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,

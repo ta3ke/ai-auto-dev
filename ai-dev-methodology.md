@@ -118,11 +118,11 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`324cae4`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
+> **정합 앵커:** `auto-dev-template` **`fe7f750`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
 > `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 와 `f0fb8cc` — E2E 후속: 잠금 보유 기능의 사람
 > 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 와 `324cae4` — 구현 에이전트 전송의
-> `codex app-server` 전환 — 를 원칙 5·§3.1·§3.2·§3.8에 반영). 다음 대조는
-> `git -C auto-dev-template log 324cae4..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> `codex app-server` 전환 — 를 원칙 5·§3.1·§3.2·§3.8에 반영; `fe7f750`의 호스트 정렬은 이 장의 서술에 영향 없음). 다음 대조는
+> `git -C auto-dev-template log fe7f750..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이

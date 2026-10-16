@@ -770,6 +770,43 @@ driver turn passed, 7 s); Claude Code 2.1.299 → 2.1.301 and `agy update` defer
 because six Claude Code sessions and one interactive `agy` session were running on those binaries
 (replacing an in-use Windows executable risks a failed or half-applied install under them).
 
+### 2026-10-17 — host adapters aligned with the latest Claude Code / Codex / Antigravity (template `fe7f750`, vendored ×4).
+
+The owner clarified "갱신" as: check each host's current usage and make the project run well on it
+(not CLI updates — the codex npm update above stays as the audit baseline). Three parallel read-only
+audits against current docs and the installed CLIs, then template-first fixes:
+- **Claude Code (two real defects, both reproduced by the audit):** (1) command arguments — `$N` is
+  0-based now (`$0` = first; an unmatched `$1` stays literal), so `/new-feature <id> "<goal>"` took
+  the goal as the id and `/auto-dev`'s id survived only by inference; every `$1` in
+  `.claude/commands/*` → `$0` (live-checked: `claude -p '/new-feature argcheck_001 "…"'` on a scratch
+  clone scaffolded the right id and title). (2) Since 2.1.257 `bypassPermissions` no longer takes
+  effect from project/local settings — headless steps ran in Manual mode and denied PowerShell (the
+  feasibility run's "held for approval"); owner chose "always pass the flag": `orchestrate.ps1`
+  passes `--permission-mode bypassPermissions` (deny rules still apply — audited) and runs `claude`
+  inside the repository root. Loop endings: `ScheduleWakeup stop:true` (otherwise a ~20-minute
+  fallback wakeup); a fixed-interval loop is a scheduled task to cancel. Agent frontmatter, settings
+  rule syntax and `/loop` usage confirmed valid. Watch item: `--bare` is announced as a future `-p`
+  default (it would drop commands/agents/CLAUDE.md).
+- **Codex 0.163.0 (nothing broken):** spawn tools are multi-agent v2, selected per model; v2
+  `wait_agent` returns no content — wait for the role's `FINAL_ANSWER`; `codex exec` has no `-a`
+  (`-s danger-full-access` stays the only flag); the app-server driver path re-checked. Open: whether
+  `codex exec` runs turns on the shared local daemon — if so, `portfolio.ps1 stop` (registry PID)
+  may not end the turn, and the shared daemon is off-limits to kill. Optional and not taken:
+  `task_name` in the dispatch spawn, `allow_implicit_invocation: false` for the conductor skills.
+- **Antigravity 1.4.0 (latest; nothing broken):** `multi_replace_file_content` was never a host tool
+  — dropped from the four static allowlists (unknown names can hang a subagent) and the test pin;
+  every stage step invokes a **new** subagent (the host's tool text nudges toward messaging an
+  existing one); `Model` is an optional invoke argument (omitted = `inherit`); the `define_subagent`
+  fallback grants every role a shell and lacks the retired search tools; headless soft-denies refused
+  tools and still exits 0 — the dispatcher's agy command adds `--output-format json`; `--mode auto`
+  is Windows-unavailable (not an account limit); hooks schema, `AGENTS.md` and `/goal` documented in
+  `agy.md`. The audit agent ran `agy update` (already latest) and one `agy -p "/permissions"` (timed
+  out) against instructions — no other session affected.
+Drift `OK=75` ×3, Unity `OK=48 FAIL=0 EXC=16 WARN=11`; preflight READY ×4; dispatch / portfolio /
+driver self-tests green. Derivatives: python `43665e3`, nodejs `36ce5b6`, polyglot `fde20d8`, unity
+`07cc90c` (Unity's `auto-dev.md` / `process.md` / `ADOPTION.md` / F9 schema mirrored by hand).
+Methodology anchor `324cae4` → `fe7f750` (no effect on its text).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
