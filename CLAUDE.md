@@ -207,7 +207,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 14, state-step 24, dispatch 24, archive 30, verdict
+  self-tests green: check-gate 17, check-scope 15, state-step 25, dispatch 24, archive 32, verdict
   truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **Claude and Codex conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -237,8 +237,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 ## Live adopters (outside this workspace)
 
-Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in
-each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
+All three are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives
+in each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,
@@ -252,14 +252,28 @@ each adopter's `docs/ai-dev/UPSTREAM.md`. What the next sync of each must carry:
   `new-feature.md`, and the Antigravity (`agy-native`) host adapter (`docs/ai-dev/agy.md`, the static
   `.agents/agents/<role>/agent.md` definitions, shared `.agents/skills/*`, `codex-dispatch.py` /
   `state-step.py` / `preflight.ps1` / schema updates, `codex.md`'s host guard — its Codex conductor
-  must then pass `stop-check --host codex`, or its own `codex-native` features stop on the guard). Still
+  must then pass `stop-check --host codex`, or its own `codex-native` features stop on the guard), and
+  the non-ASCII-path / LF fix of the stage tools (`0a25cba` — `core.quotePath=false` in the three
+  `git()` helpers, LF writes; `summarize-loop.py` is check-only, so its one-line `newline` change
+  travels by semantic enrich — the fix matters to its Korean-named documents). Still
   open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
   Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
   backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
   without FR ids / kind line / non-goals), not tool defects.
 - **SaltParty** — `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` (next anchor = unity HEAD). Two
   both-changed decisions at the merge: keep its local mcp-json capture or follow hook-only; accept
-  `spec` → planner.
+  `spec` → planner. Everything since 2026-07-02 rides along — the stage tools, the archive tooling, the
+  Antigravity adapter, and the non-ASCII-path / LF fix (`0a25cba`; its docs are Korean).
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin` ← `auto-polyglot-dev`, synced at polyglot
+  `dd8a893` (its third sync of 2026-10-16; ledger `docs/ai-dev/UPSTREAM.md`). Its register:
+  `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, no `_selftest` /
+  sample projects, English template headings (the default gate tokens pass; `gates.spec_review` off),
+  Korean feature docs and `project/*`, the drift-check skipped as WARN (no template repo there). It is
+  the **donor** of the non-ASCII-path / LF fix (`email_login` t05 — three Korean-named documents; its
+  patch applied verbatim as `0a25cba`, with regression tests added upstream). Its next sync carries
+  polyglot HEAD: that fix, the 2026-10-16 stage-tool fixes and first-token wording, and the Antigravity
+  adapter + `codex.md` host guard (the same list as EGtoR's). Until then its reviewer confirms
+  Korean-path changes by hand.
 
 ## Routing rule (read this first)
 

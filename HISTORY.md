@@ -544,6 +544,34 @@ the accepted gap. Also confirmed in the review: the check-only mirrors of `c26dc
 four derivatives (the Unity count differences were a comment line and line wrapping), `check-gate.py`
 reads `backend:` without an enum, and the Unity exception schemas carry `agy`.
 
+### 2026-10-16 — stage tools: non-ASCII (Korean) paths and LF output (reverse adoption from MyLifeDigitalTwin; template `0a25cba`, vendored ×4).
+
+MyLifeDigitalTwin (`C:\bck\works\MyLifeDigitalTwin` ← polyglot `dd8a893`; a third live adopter,
+registered in `CLAUDE.md` today) hit three tool defects on `email_login` t05 (three Korean-named
+documents) and shipped a patch + report (its scratchpad `tooldefect/README.md`). The review confirmed all
+three and found the CRLF one already present here: (1) git prints a non-ASCII path as octal
+(`"docs/\354\240\234…"`) unless `core.quotePath=false`, so `check-scope.py` reported an allowed Korean
+path as a deterministic T6 (3 false positives) and (2) `state-step.py commit-list --apply` verified a
+correct commit as `verified: false`; (3) `Path.write_text` turns `\n` into CRLF on Windows (the template
+`.gitattributes` covers only `*.ps1`; `autocrlf=false` here), so `state.json` and snapshots were
+committed CRLF — `auto-python-dev`'s two E2E reference features and the adopter's `email_login` had
+`i/crlf` `state.json`. The three `git()` helpers already decoded UTF-8 (without it `text=True` crashes
+on a cp949 console), so the option alone suffices. **Fixed template-first:** the adopter's patch verbatim
+(three helpers + the two `state-step` writes), plus `summarize-loop.py`'s summary write and the removal
+of the now-redundant inline option on `working_tree()`; regression tests check-scope 15 (a Korean allowed
+path reads `allowed`; outside the contract its T6 is reported unquoted), state-step 25 (a Korean path is
+listed, committed and `verified=true`; `state.json` and the snapshot contain no `\r`), archive 32 checks
+(a feature dirty only through a Korean document is held; the document is removed on apply) — a clone of
+the pre-patch HEAD fails the first two and passes the archive ones (its comparisons strip the quotes and
+match on the ASCII feature-id prefix, so that helper change is preventive). Vendored ×4;
+`summarize-loop.py` is check-only, so its one line was mirrored by hand — a first sed mirror broke the
+line in all four derivatives and **the verdict-engine self-test in preflight caught it before any
+commit** (the tamper gate doing its job; the drift-check sees that file as present-only). The python
+derivative's two CRLF `state.json` were normalized to LF in the same commit (EOL-only diff). Drift
+unchanged (`OK=72` / unity `OK=45`, `FAIL=0`). The adopter's report also expected uncommitted
+`state-step` changes in polyglot — stale by review time (polyglot was clean). The adopter takes the fix
+through its own re-sync (doctrine); its reviewer confirms Korean-path changes by hand until then.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
