@@ -855,6 +855,13 @@ unity `39d16e7`; drift unchanged (75/75/75 green, unity `OK=48 EXC=16 WARN=11`),
 (unity: mcp). Not exercised: a live conductor run that dispatches through the record — the next
 reference run on any host is its first use. `ai-dev-methodology.md` §3.2 gained the rule; anchor
 `fe7f750` → `3511a0f`.
+Follow-up `7c8df14` (advisor review): a record without a pid (interactive sessions, ~2 h TTL) now names
+the way out in the `role-in-flight` reason (`dispatch end <id>` when the dispatching session is gone);
+`orchestrate.ps1` matches its leaked record by `AUTODEV_CONDUCTOR_PID`, not `$PID` (re-tested with a
+parent-set pid). Derivatives python `1e65b7e`, nodejs `8f4a98c`, polyglot `4b178b4`, unity `98d214f`.
+Observed, not changed: no repo's `.claude/settings.json` allows `python tools/state-step.py` (nor
+`check-gate`/`check-scope`), so an interactive non-bypass conductor is prompted for every stage-tool call
+— `dispatch` included; headless runs pass the bypass flag.
 
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
