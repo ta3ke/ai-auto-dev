@@ -118,11 +118,12 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`fe7f750`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
+> **정합 앵커:** `auto-dev-template` **`3511a0f`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
 > `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 와 `f0fb8cc` — E2E 후속: 잠금 보유 기능의 사람
 > 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 와 `324cae4` — 구현 에이전트 전송의
-> `codex app-server` 전환 — 를 원칙 5·§3.1·§3.2·§3.8에 반영; `fe7f750`의 호스트 정렬은 이 장의 서술에 영향 없음). 다음 대조는
-> `git -C auto-dev-template log fe7f750..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> `codex app-server` 전환 — 와 `3511a0f` — 역할 디스패치 기록·컨덕터 대기 규칙 — 를 원칙 5·§3.1·§3.2·§3.8에
+> 반영; `fe7f750`의 호스트 정렬은 이 장의 서술에 영향 없음). 다음 대조는
+> `git -C auto-dev-template log 3511a0f..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
@@ -204,6 +205,15 @@ plan → spec → tasks → resource → implement → verify
   리뷰 리포트(`_review.md`)는 도구가 읽는 YAML front matter로 시작한다. **구현 리포트는 implementer의
   주장**이며, reviewer는 체크포인트 diff와 재생성된 판정으로 확인한다. 컨덕터도 역할의 요약만 믿지 않고
   산출물이 실제로 있는지 확인한 뒤 게이트를 넘긴다.
+- **역할은 한 번에 하나, 컨덕터는 기다린다.** 컨덕터는 한 스텝을 한 역할에 넘기고 그 결과가 돌아올 때까지
+  그 기능의 스텝에 아무것도 하지 않는다(게이트·러너·재디스패치·역할 소유 파일 없음). **역할의 산출물은 어느
+  단계에서도 컨덕터가 만들지 않는다** — 결과 없이 돌아온 역할은 한 번 더 띄우고, 그래도 안 되면 사람에게
+  넘긴다. 기계적 절반은 `state-step.py dispatch start|end`의 디스패치 기록(`.pipeline/portfolio/dispatch/
+  <id>.json`, 포트폴리오 모드와 무관)이다: 기록이 있는 동안 `stop-check`는 `kind=role-in-flight` **대기**를
+  내므로 대비 깨우기·두 번째 세션·디스패처 재기동이 같은 스텝을 다시 띄우지 못한다(기록의 컨덕터 프로세스가
+  사라졌거나 PID 없이 TTL을 넘기면 stale). 호스트별로는 Claude는 역할을 포그라운드로 돌리고, Codex는 역할의
+  `FINAL_ANSWER`를 기다리며(빈 `wait_agent` 반환은 결과가 아니다), Antigravity는 아무것도 못 한 서브에이전트를
+  컨덕터 도구로 대신하지 않는다(템플릿 `3511a0f`).
 - **자산·파생 산출물은 손으로 편집하지 않는다.** 체크인된 생성기를 실행해 생성하며,
   *생성기 실행 + 리포트 노트*가 reviewer가 요구하는 증거다.
 

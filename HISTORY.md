@@ -822,6 +822,40 @@ runners → summarize, preflight READY, `check-scope` 0 hits). Branch kept as th
 back to `main`. Not seen: the "codex exec on a shared daemon" question (this path uses `app-server`
 over stdio, not `exec`).
 
+### 2026-10-17 — TODO 0 closed preventively: the role dispatch record (template `3511a0f`, vendored ×4).
+
+Second look at the EGtoR "conductor does not wait for its subagent" report. The one EGtoR session the
+first pass had not covered (`a46083a6`, 10-16 12:57–20:12Z, 11 background role dispatches over two
+interleaved features) was replayed: every gate/transition of a stage ran after that role's completion
+(notifications arrive as `queued_command` attachments mid-turn — the first parse missed them and
+showed false positives); everything the conductor did while a role ran belonged to the other feature.
+Still not reproduced, and no real Codex conductor run is on record in EGtoR. The owner asked instead
+whether it *could* happen; it can, on every host: (1) Codex v2 `wait_agent` returns no content and
+wakes early — EGtoR's `codex.md` (anchor `dd8a893`) predates the `FINAL_ANSWER` re-wait of `fe7f750`;
+(2) a Claude background `Agent` plus a `/loop` fallback wakeup (~20 min; EGtoR roles ran 15–16 min, a
+Codex turn up to 3600 s) re-enters a step whose `state.json` still reads `pending` — nothing recorded
+a role in flight (interactive EGtoR dispatches were all background, headless `claude -p` ones all
+foreground); (3) a second conductor on the same feature passes the feature-owned tree lock; (4) the
+reviewer's undefined "stale" let it re-run the conductor's verify sequence; (5) an interactive `agy`
+subagent soft-denied into doing nothing invites the conductor to do it itself — and "the conductor does
+not produce the role's artifact" was written for resource/implement only. Owner decision (widget): fix
+all four proposed items. Landed: `state-step.py dispatch start|end|status` (record
+`.pipeline/portfolio/dispatch/<id>.json`, every mode; `stop-check kind=role-in-flight` as a wait;
+second start refused unless the same `AUTODEV_CONDUCTOR_PID` or `--force`; `end` never removes another
+live conductor's record; any `transition` and `reconcile --apply` clear it; stale = pid gone, or no pid
+and older than `impl_agent.timeout` + 3600 s; inert without a record — advisor's point, so adopters can
+take the tool before the prose); `portfolio.py` waits on it and never counts it as a stall;
+`orchestrate.ps1` sets the pid, exits 5, clears its own leaked record after a step; the five conductor
+documents gained dispatch-then-wait and "never a role's artifact, at any stage"; `process.md` "Role
+dispatch"; `reviewer.md` reuses the conductor's summary when the run was stated and `generated_at_utc`
+is not older than the newest checkpoint. Self-tests state-step 42 (+7), portfolio 15 (+1); 13 mutants
+all killed; `orchestrate.ps1` exercised with a fake `claude` (own leaked record cleared each step, a
+foreign live record → exit 5). Derivatives python `7ddf39e`, nodejs `530b57f`, polyglot `8b4634f`,
+unity `39d16e7`; drift unchanged (75/75/75 green, unity `OK=48 EXC=16 WARN=11`), preflight READY ×3
+(unity: mcp). Not exercised: a live conductor run that dispatches through the record — the next
+reference run on any host is its first use. `ai-dev-methodology.md` §3.2 gained the rule; anchor
+`fe7f750` → `3511a0f`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

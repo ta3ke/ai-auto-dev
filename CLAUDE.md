@@ -136,6 +136,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `candidate` is the reviewer's call; the only texts the tools read back are the protocol tokens
   (`config.gate_tokens`) and the history tags `[demote→<stage>]` / `[reconcile→<stage>]` — every
   other text they write is a replaceable default.
+- **One role in flight per feature; the conductor waits and never does a role's work.** The conductor
+  brackets every hand-off with `state-step.py dispatch start --role <role>` / `dispatch end` (template
+  `3511a0f`; the record `.pipeline/portfolio/dispatch/<id>.json` is kept in every mode). While it
+  stands, `stop-check` returns `kind=role-in-flight` — a wait like `tree-busy` (`orchestrate.ps1`
+  exit 5, the dispatcher's `wait`, never a stall) — so a fallback wakeup, a second session or a
+  re-launch cannot dispatch the step again; a record whose conductor pid is gone, or (no pid) older
+  than `impl_agent.timeout` + 1 h, is stale. No role artifact is ever produced by the conductor, at
+  any stage: re-dispatch once, then escalate. Claude runs roles in the foreground (a background
+  role's notification is the wake signal); Codex waits for the role's `FINAL_ANSWER`. Spec:
+  `process.md` "Role dispatch".
 - **Every role returns a fixed `RESULT:` block**; the review report and the implementation report
   (`_impl.md`) **open with YAML front matter** the tooling reads — the implementation gate requires the
   `_impl.md` block (`task`/`backend`/`changed`/…); the reviewer treats it as the implementer's claim.
@@ -227,7 +237,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 15, state-step 35, portfolio 14, dispatch 24, archive
+  self-tests green: check-gate 17, check-scope 15, state-step 42, portfolio 15, dispatch 24, archive
   32, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -313,7 +323,18 @@ codex-cli 0.162+ lacks, so switching its `impl_agent.cmd` is that adopter's deci
 It also carries the host alignment of template `fe7f750` — above all the command-argument fix
 (`$1` → `$0` in `.claude/commands/*`: on current Claude Code `$1` is the *second* argument, so an
 adopter's `/new-feature <id> "<goal>"` takes the goal as the id) and `orchestrate.ps1`'s
-`--permission-mode bypassPermissions`. What the next sync of each must carry:
+`--permission-mode bypassPermissions`. And it carries the role dispatch record of template `3511a0f`
+(the answer to the owner's "the conductor does not wait for its subagent" report, which EGtoR's logs
+never reproduced): `state-step.py` / `portfolio.py` / their tests, `codex.md`, `agy.md` and the
+shared skill byte-identical; `auto-dev.md`, `loop.md`, `process.md` "Role dispatch", `reviewer.md`
+and `orchestrate.ps1` by enrich. **For EGtoR the most urgent piece is older:** its `codex.md`
+(anchor `dd8a893`) says only "Then `wait_agent`" — on current Codex the v2 `wait_agent` returns no
+content and can wake early, which a Codex conductor can read as a finished role (the plausible
+mechanism behind the report); the `FINAL_ANSWER` re-wait of `fe7f750` closes it. EGtoR's register
+also makes its conductor run the full gate and its reviewer re-run suites (2–3 runs a task, a full
+gate ~2 h): the reviewer's reuse-or-regenerate rule of `3511a0f` is the both-changed decision there.
+The tools are inert without a record, so taking them before the prose changes nothing. What the next
+sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,
