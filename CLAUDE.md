@@ -258,15 +258,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   template `f0fb8cc` (vendored ×4): a lock holder that itself waits on a human (`plan.lock_stuck`) ends
   `run` with exit 2 instead of polling, one conductor log pair per launch, no CLIXML on stderr.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
-  `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): the installed
-  `codex-cli 0.162.1` ships no `codex mcp-server`, so after the decided spike the driver gained the
-  app-server thread/turn protocol (`--protocol auto` picks it when `impl_agent.cmd` names
-  `app-server`; MCP stays for other agents / older CLIs). Verified by self-test and by one live
-  `run-impl-agent.ps1` turn on a scratch clone of `auto-python-dev` (exit 0, only the contract's
-  files + `_impl.md`). **Not yet switched in use:** the four derivatives' configs (and the adopters')
-  still say `impl_agent.cmd = "codex mcp-server"`, so `impl_backend=codex` still pauses honestly
-  until that seed-only line changes, and no pipeline-level feature has run on this backend yet;
-  Claude-host features meanwhile use `impl_backend=claude` by an explicit owner edit.
+  `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
+  0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
+  thread/turn protocol (`--protocol auto` picks it when `impl_agent.cmd` names `app-server`; MCP
+  stays for other agents / older CLIs). Verified by self-test, one live `run-impl-agent.ps1` turn on
+  a scratch clone of `auto-python-dev` (0.162.1: exit 0, only the contract's files + `_impl.md`) and
+  one live driver turn after the CLI update (0.163.0 — the thread/turn/initialize shapes the driver
+  uses are unchanged). All four derivatives' configs now say `impl_agent.cmd = "codex app-server"`
+  (2026-10-17); the adopters' still say `codex mcp-server`. No pipeline-level feature has run on this
+  backend yet. **Installed host CLIs (2026-10-17):** codex-cli 0.163.0 (npm, updated), Claude Code
+  2.1.299 and `agy` 1.4.0 — their updates (2.1.301 / `agy update`) were deferred by the owner because
+  other sessions were running on the same binaries.
 
 ## Accepted gaps (documented, not open work)
 
@@ -300,7 +302,7 @@ All three are synced by a session opened **in the adopter** (doctrine above); th
 in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to all three: the next sync also carries the
 `codex app-server` driver (template `324cae4` — `mcp_impl_driver.py` / its test byte-identical, the
 contract bump and wording by enrich); each adopter's own config still names `codex mcp-server`, which
-codex-cli 0.162.1 lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
+codex-cli 0.162+ lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
 What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its

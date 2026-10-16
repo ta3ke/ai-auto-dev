@@ -760,6 +760,15 @@ contained the old) — caught by the per-file report and restored by re-sync bef
 derivatives' seed-only `impl_agent.cmd` from `codex mcp-server`, and a pipeline-level feature on
 `impl_backend=codex`. Noticed, not touched: `~/.codex/config.toml` carries
 `features.experimental_use_rmcp_client`, which 0.162.1 ignores (it warns on every start).
+**Afterwards (owner, multiple choice):** all four derivatives' `impl_agent.cmd` switched to
+`codex app-server` (python `9f693e1`, nodejs `6279144`, polyglot `940b82a`, unity `53c78cc`;
+preflight READY ×4); a pipeline-level reference run on `impl_backend=codex` approved for after the
+owner accepts the Claude Code trust dialog in `auto-python-dev`. Owner then asked to bring the three
+host CLIs to their latest versions: codex npm 0.162.1 → 0.163.0 (no process ran from that install;
+regenerated schema — `initialize`/`thread/start`/`turn/start`/`turn/completed` unchanged — and a live
+driver turn passed, 7 s); Claude Code 2.1.299 → 2.1.301 and `agy update` deferred by the owner,
+because six Claude Code sessions and one interactive `agy` session were running on those binaries
+(replacing an in-use Windows executable risks a failed or half-applied install under them).
 
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 

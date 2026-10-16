@@ -189,8 +189,8 @@ plan → spec → tasks → resource → implement → verify
     history 기록 → 재검사 순으로 넘겨받는다. 세 호스트 모두 `auto-python-dev`에서 라이브 E2E로
     검증됐다(Antigravity는 2026-10-16 `feas_is_empty_001` — 정적 역할 정의 발견·호출 확인; 남은
     미검증 항목은 `agy.md` "Unverified at the first live run"). 외부 백엔드 `codex`는
-    `codex-cli 0.162.1`에 `mcp-server`가 없어 드라이버가 `codex app-server`를 구동하도록 바뀌었다
-    (템플릿 `324cae4`; 파생본 config 전환 전까지는 정직하게 정지한다 — 루트 `CLAUDE.md`).
+    `codex-cli` 0.162 이후 `mcp-server`가 없어 드라이버가 `codex app-server`를 구동하도록 바뀌었다
+    (템플릿 `324cae4`; 파생본 config도 2026-10-17 전환 — 루트 `CLAUDE.md`).
 - **백엔드와 무관한 불변식 둘:** 리소스 생성은 `claude` 백엔드여도 외부 에이전트가(`*-native`에선 그
   호스트의 구현 서브에이전트가) 맡고, **검증은 항상 독립 `reviewer`**가 맡는다. 판정은 §3.3대로 산출물
   기반이라 transport와 무관하다.
