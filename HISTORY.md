@@ -454,6 +454,40 @@ review: check-gate's success-criteria / FR checks pass on one filled item while 
 tests require no placeholder at all (EGtoR ⑩ argues against more strictness); the remaining EGtoR
 requests ⑨ ⑩ ⑫ ⑭–⑲ are the template backlog.
 
+### 2026-10-16 — `ai-dev-methodology.md` reconciled with the template (anchor `786b2c6`) and canonicalized.
+
+A review of the Korean methodology canon against `process.md` / `security.md` / `conventions.md` found
+its §3 "rule-level parity" had lapsed since `7d1c7be` (2026-07-02): thirteen `process.md` commits of
+2026-10-15/16 had landed unreflected, and the "kept in sync by hand" note had no way to show whether it
+was. **Rules added to §3:** stage→subagent routing (identical on every host; `spec` the only
+`stage_roles` variation), explicit-path checkpoints and "the reviewer's diff = checkpoint commits +
+recorded leftovers", the structural condition of reviewer independence (a different model) +
+`config.gates.spec_review`, the demotion targets and the loop guard (a 2nd demotion to the same stage →
+blocked; `max_iterations` copied from the contract and kept across implement↔verify), the mechanized
+halves (`check-gate` / `check-scope` / `state-step`, "the tools are never the verdict",
+`config.gate_tokens` for a Korean scaffold), required-suite 0 tests = fail, the feature DoD (every AC
+simultaneously; `done` + `passed`), `_impl.md` as the implementer's *claim* + `RESULT:` blocks, the
+second conductor host and the `*-native` backend class, single-writer + reconcile, `depends`, the feature
+archive (new §3.7). **Internal inconsistencies fixed:** the upstream human gate is `PLAN` only
+(spec/tasks demotions are autonomous); `GDD.md`/`PRD.md` → `PROJECT.md` (those files never existed —
+the pipeline's upper doc is PROJECT.md, which §3.6 already named); environment pinning lives in
+PROJECT.md's Stack/runtime slot (the template `CLAUDE.md` had said so while citing §5); devlog = one line
+per feature + a weekly note; Phase 3's policy-violation list aligned with T1–T8 (test neutering, verdict
+forging, derived-artifact hand-edit, scope escape). **Methodology additions:** principle 8 (the writer is
+never the judge; artifacts, not claims), testable success criteria + non-goals at Phase 1, `DECISIONS.md`
+and the state-shaped rewrite rule at Phase 2, an explicit file/module scope in every implementation
+request, verification in a different session/model, explicit-path staging in the manual cycle, new §4
+rows (upstream-doc change, dependency change, verification turn, archive), §5 noise control, §6 checklist
+items. **Maintenance:** a parity-anchor line (template commit + the `git log <anchor>..HEAD` recipe)
+makes the claim checkable; a template commit touching `process.md` / `security.md` §3 leaves a one-line
+impact note here. Noted at reconciliation time: the **Antigravity (`agy`) host adapter is in progress** in
+the template (uncommitted schema changes — `impl_backend=agy-native`, `config.agy` with the same
+`stage_roles`/`handoff` shape as `config.codex`, owner enum `agy`, `docs/ai-dev/agy.md` to come); the
+methodology describes hosts as a plug-in class ("more hosts, no more rules") so it does not go stale when
+it lands, and the next reconciliation must cover `agy.md`. Left for a template-first follow-up:
+`process.md` "Generated-artifact rule" still says upstream-document changes go "through a human gate"
+while its demotion table and `CLAUDE.md` gate only `PLAN`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

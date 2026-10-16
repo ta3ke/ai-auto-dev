@@ -1,16 +1,25 @@
 # AI 개발 방법론
 
+> 이 문서는 **현재 유효한 방법론의 정본**이다 — 날짜별 변경 서사를 쌓지 않고 현재 상태로 고쳐 쓴다.
+> 결정의 이력과 근거는 워크스페이스 `HISTORY.md`, 각 리포의 `docs/ai-dev/devlog.md`에 있다.
+
 ---
 
 ## 1. 핵심 원칙
 
 1. **기획 우선, 코드 후순위** — Plan Mode 없이 바로 구현 금지
 2. **작은 단위 루프** — 한 번에 1기능, 1시스템만
-3. **검증 가능한 산출물** — 매 단계 빌드/실행 가능 상태 유지
-4. **문서 = 컨텍스트** — 설계 문서가 곧 다음 세션의 프롬프트 재료
-5. **커밋 자동화 허용** — auto commit 사용 가능. 단 **깨진 상태가 굳지 않도록** 커밋 게이트를 둔다 — **`verify`의 결정론적 `overall_pass` 판정**이 그 게이트다(§3.5). worktree는 미사용. **`git push`/배포는 항상 수동**
+3. **검증 가능한 산출물** — 매 단계 빌드/실행 가능 상태 유지. 완료 조건은 테스트나 검사로 판별되게 쓴다
+4. **문서 = 컨텍스트** — 설계 문서가 곧 다음 세션의 프롬프트 재료. 정본 문서(`PROJECT.md`·`ARCHITECTURE.md`·
+   `DECISIONS.md`·`CLAUDE.md`)는 **현재 상태로 고쳐 쓴다**(날짜별 누적 금지); 이력은 devlog/HISTORY에 둔다
+5. **커밋 자동화 허용** — auto commit 사용 가능. 단 **깨진 상태가 굳지 않도록** 커밋 게이트를 둔다 — **`verify`의
+   결정론적 `overall_pass` 판정**이 그 게이트다(§3.5). 커밋은 **명시 경로만** stage한다. worktree는 미사용.
+   **`git push`/배포는 항상 수동**
 6. **세션은 짧게, 자주 리셋** — 컨텍스트가 길어지면 품질이 떨어진다. 기능 1개 = 세션 1개
-7. **민감정보·금지 파일 보호** — `.env`·`*.key`·`*.pem` 등 시크릿은 읽기·출력·커밋 금지. 의존성·lock·CI 설정 변경은 사람 승인 후 진행
+7. **민감정보·금지 파일 보호** — `.env`·`*.key`·`*.pem` 등 시크릿은 읽기·출력·커밋 금지. 의존성·lock·CI 설정
+   변경은 사람 승인 후 진행
+8. **쓰는 자와 판정하는 자를 분리** — 구현한 세션·모델이 자기 결과를 판정하지 않는다. 판정은 요약이나
+   주장이 아니라 **산출물**(테스트 결과·diff·검증 리포트)로 내린다
 
 ---
 
@@ -21,46 +30,71 @@
   ↑________________________________|
 ```
 
-### Phase 1. 기획 (Design Doc)
+### Phase 1. 기획 (Project Doc)
 
-- 게임: `docs/ai-dev/project/GDD.md` 1개 파일로 관리
-- 앱/서비스: `docs/ai-dev/project/PRD.md` 1개 파일로 관리
-- 목표, 핵심 흐름(Core Loop / 주요 사용자 시나리오), 성공·완료 조건만 우선 정의
+- `docs/ai-dev/project/PROJECT.md` 1개 파일로 관리 — 게임이면 GDD, 앱/서비스면 PRD의 성격을 띠되
+  **파일명은 `PROJECT.md` 하나로 통일**한다(파이프라인의 상위 문서와 같은 파일)
+- 내용: 비전 · 핵심 흐름(Core Loop / 주요 사용자 시나리오) · 마일스톤 범위 · 전역 품질 기준 · 기술 제약 ·
+  백로그. 목표와 성공·완료 조건을 **먼저** 정의한다
+- **성공·완료 조건은 검증 가능하게** 쓴다 — 테스트·검사로 판별할 수 없는 조건은 뒤에서 반드시 재작업을
+  부른다(파이프라인에선 spec 결함으로 회귀)
+- **비목표(non-goals)를 명시**한다 — 이번에 하지 않는 것을 적어야 범위 이탈을 판정할 수 있다
 - 미정 영역(비주얼·세부 UI 등)은 placeholder로 명시
+- 런타임·언어 버전·lock 정책은 이 파일의 **"Stack / runtime" 슬롯**에 고정한다(§5)
 
 ### Phase 2. 설계 (Architecture)
 
 - Claude Code **Plan Mode**로 시스템 분해
-- 출력물: `docs/ai-dev/project/ARCHITECTURE.md` (모듈, 데이터 흐름, 의존성)
-- 신규 기능 추가 시 이 문서 먼저 갱신 → 이후 구현 요청
+- 출력물: `docs/ai-dev/project/ARCHITECTURE.md`(모듈·데이터 흐름·의존성·테스트 전략) +
+  `docs/ai-dev/project/DECISIONS.md`(구속력 있는 횡단 결정과 그 이유). 둘 다 **현재 상태**를 기술한다 —
+  기능마다 덧붙이지 않고 합쳐서 고쳐 쓴다
+- 신규 기능 추가 시 이 문서들 먼저 갱신 → 이후 구현 요청
 
 ### Phase 3. 구현
 
 - 1세션 = 1기능 (예: "로그인", "검색 모듈")
 - 큰 기능은 작은 PR 단위로 쪼개서 순차 요청
+- **요청에 수정 허용 범위(파일·모듈)를 명시**한다 — 범위 밖 변경은 정책 위반이다(파이프라인의 Task
+  Contract `allowed_files`에 해당)
 - 매 구현 후 빌드/실행 확인 요청 (실패 시 같은 세션에서 해결)
 - **실패 분류 → 대응:** 실패는 세 종류로 나눠 다르게 처리한다
-  - **정책 위반**(시크릿 커밋·금지 파일/의존성 무단 변경 등): 재시도 금지(non-retryable) — 즉시 중단하고 사람에게 보고
+  - **정책 위반**: 시크릿 접근·커밋, 금지 파일/의존성/CI 무단 변경, **테스트 삭제·skip·무력화**, **판정
+    위조**(결과 파일 손수 작성), **파생 산출물 수동 편집**, **허용 범위 이탈** — 재시도 금지(non-retryable).
+    즉시 중단하고 사람에게 보고 (전체 목록: §3.4)
   - **버그**(접근은 맞으나 구현 오류): 같은 세션에서 반복 수정
-  - **잘못된 접근**(같은 접근 2회 이상 실패): 코드 수정을 멈추고 접근 변경 또는 Plan Mode 회귀로 재설계 (무한 루프 방지)
+  - **잘못된 접근**(같은 접근 또는 같은 원인으로 2회 이상 실패): 코드 수정을 멈추고 접근 변경 또는 Plan
+    Mode 회귀로 재설계 (무한 루프 방지)
 
 ### Phase 4. 검증
 
+- **검증은 구현한 세션과 다른 세션에서** 한다 — 가능하면 다른 모델로(원칙 8). 구현한 쪽은 자기 테스트를
+  돌려 보고할 수 있지만 **판정은 검증하는 쪽**이 내린다
 - 자동 테스트 가능한 로직은 단위 테스트 동반 요청
-  - 핵심 도메인 로직(계산·규칙 처리 등)뿐 아니라 **상태 전이, 영속성(세이브/로드·DB 입출력)** 등 회귀 버그가 잦은 영역도 테스트 대상에 포함
+  - 핵심 도메인 로직(계산·규칙 처리 등)뿐 아니라 **상태 전이, 영속성(세이브/로드·DB 입출력)** 등 회귀 버그가
+    잦은 영역도 테스트 대상에 포함
 - UI/UX·체감 품질은 직접 사용 테스트 → 피드백을 다음 프롬프트에 반영
-- **커버리지 최소 기준:** 모든 성공·완료 조건마다 테스트 1개 이상을 매핑한다. 자동화가 어려운 항목은 "수동 테스트 완료" 노트를 명시적으로 남겨 빈칸을 없앤다
+- **커버리지 최소 기준:** 모든 성공·완료 조건마다 테스트 1개 이상을 매핑한다. 자동화가 본질적으로 어려운
+  항목(체감 품질·기기 의존 동작)만 "수동 테스트 완료" 노트를 명시적으로 남겨 빈칸을 없앤다 — 자동화 가능한
+  조건을 수동 노트로 때우지 않는다
+- **테스트가 0개인 필수 스위트는 통과가 아니다** — "테스트 없음"이 조용히 green으로 읽히면 안 된다
+- **테스트를 지우거나 skip해서 green을 만드는 것은 정책 위반**이다(Phase 3)
 
 ### Phase 5. 커밋
 
 - 커밋 메시지: `feat: 기능명`, `fix: 버그명`, `refactor: 대상` 형식
-- **auto commit 허용** — 단, 깨진 상태가 굳지 않도록 게이트로 막는다(규율이 아닌 자동 게이트). **`verify`의 결정론적 `overall_pass` 판정**이 그 게이트다 — 스테이지 체크포인트는 격리 지점이고 green 보장은 verify다(§3.5)
-- **롤백 기준:** 구현이 망가지면 "마지막 정상 커밋"으로 되돌린다(파이프라인에선 그 지점이 `verify` 통과 체크포인트). 따라서 커밋 시점은 항상 빌드/실행이 되는 상태여야 한다
+- **명시 경로만 stage한다** — `git add -- <path>`로 하나씩, `git commit --only -- <paths>`로 그 목록만.
+  `git add -A`·`git add .`·`git add -u`·`git commit -a` 금지 — 무관한 변경과 시크릿이 쓸려 들어가지
+  않게 한다(원칙 7)
+- **auto commit 허용** — 단, 깨진 상태가 굳지 않도록 게이트로 막는다(규율이 아닌 자동 게이트). **`verify`의
+  결정론적 `overall_pass` 판정**이 그 게이트다 — 스테이지 체크포인트는 격리 지점이고 green 보장은 verify다(§3.5)
+- **롤백 기준:** 구현이 망가지면 "마지막 정상 커밋"으로 되돌린다(파이프라인에선 그 지점이 `verify` 통과
+  체크포인트). 따라서 롤백 대상 커밋은 항상 빌드/실행이 되는 상태여야 한다
 - worktree는 사용하지 않음. **`git push`/배포는 항상 수동**
 
 ### Phase 6. 회고
 
-- 주 1회 `docs/ai-dev/devlog.md`에 진행 상황/막힌 지점 기록
+- **기능 1개 완료마다** `docs/ai-dev/devlog.md`에 1줄(결과 + 비자명한 메모) — 완료 조건의 일부다(§6)
+- **주 1회** 같은 파일에 진행 상황/막힌 지점을 정리
 - 막힌 지점은 다음 세션 프롬프트에 컨텍스트로 포함
 
 ---
@@ -71,14 +105,21 @@
 **auto-dev 파이프라인**이다. `auto-dev-template`(원본) + 4개 파생 리포
 (`auto-python-dev` / `auto-nodejs-dev` / `auto-unity-dev` / `auto-polyglot-dev`)가 같은 엔진을 공유하며,
 실행 계층(언어·엔진)만 다르다. **이 장은 파이프라인 규칙의 정본 요약이다 — 아래 내용이 곧
-규칙이다.** 운영 세칙(스테이지 게이트 상세·7분류 demotion 표·DoD 체크리스트·정지 조건 등)은
+규칙이다.** 운영 세칙(스테이지 게이트 상세·7분류 demotion 표·도구 계약·정지 조건 등)은
 `auto-dev-template/docs/ai-dev/process.md`가 영어 상세 규격으로 보충한다.
 
 > **동기화 유지(maintenance).** 이 장은 엔진 내부 규격
 > `auto-dev-template/docs/ai-dev/process.md`와 **규범적으로 모순 없이 유지**해야 한다 — 이 장 =
 > 한국어 요약 정본, process.md = 영어 상세 규격이므로 문장 단위 동일이 아니라 **규칙 단위
-> 정합**이 기준이다. 어느 한쪽의 규칙을 바꾸면 다른 쪽도 함께 갱신한다. 이 문서는 워크스페이스 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의
-> drift-check 거버넌스 **밖**이므로, 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
+> 정합**이 기준이다. 어느 한쪽의 규칙을 바꾸면 다른 쪽도 함께 갱신한다. 이 문서는 워크스페이스
+> 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
+> 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
+>
+> **정합 앵커:** `auto-dev-template` **`786b2c6`** (2026-10-16) 기준으로 대조 완료. 다음 대조는
+> `git -C auto-dev-template log 786b2c6..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`agy.md`는 진행 중인 Antigravity
+> 호스트 어댑터 — 들어오면 §3.1·§3.2의 호스트 서술을 그 문서와 대조한다). `process.md`/`security.md` §3을 바꾸는 템플릿 커밋은 이 장에 미치는 영향
+> 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이 앵커를 올린다.
 
 ### 3.1 상태기계 (5 phase / 6 스테이지)
 
@@ -93,98 +134,178 @@ plan → spec → tasks → resource → implement → verify
 - **`resource`(Implement #1)** — 체크인된 생성기를 실행해 여러 후속 task가 의존하는 공유
   자산·파생물(에셋·데이터·마이그레이션 등)을 생성하는 단계. 공유 자산이 없으면 깨끗이 건너뛴다.
 - **`implement`(Implement #2)** — task 계약에 따라 기능 코드·테스트를 작성하는 단계.
-- 상위 변경은 **`PLAN → SPEC → DESIGN → TASKS` 순방향으로만** 흐른다. 하위가 상위를 거스르는
-  변경은 **사람 게이트**를 거친다.
-- 루프 구동은 `/loop /auto-dev <feature_id>` — 내장 `/loop`가 컨덕터로서 스테이지 전이를
-  구동한다. 새 기능 스캐폴딩은 `/new-feature`.
+- 상위 변경은 **`PLAN → SPEC → DESIGN → TASKS` 순방향으로만** 흐른다. 상위 문서를 바꿔야 하면 코드를
+  먼저 고치지 않고 이 순서로 문서부터 갱신한다. **사람 게이트는 방향(`PLAN`) 변경에만** 걸린다 —
+  `spec`/`tasks`로의 회귀(demotion)는 자율이되, 같은 스테이지로의 2회째 회귀는 사람에게 올린다(§3.4).
+- **컨덕터 호스트는 복수**다 — 현재 Claude Code의 내장 `/loop`(`/loop /auto-dev <feature_id>`, 헤드리스는
+  `tools/orchestrate.ps1`)와 Codex(`$auto-dev <feature_id> --loop`); Antigravity(`agy`) 어댑터는 진행
+  중이다(템플릿에 미커밋). 새 기능 스캐폴딩은 `/new-feature` / `$new-feature`. **호스트가 늘어도 규칙은
+  늘지 않는다**: 스테이지 라우팅·역할·판정·커밋 규칙은 모든 호스트에서 동일하고, 호스트별 변형은
+  `config.<host>` 슬롯(`stage_roles`의 `spec`만 + `handoff.{resource,implement}`)에만 둔다(§3.2).
+- **상태의 단일 writer + 조정(reconcile).** `state.json`은 컨덕터만 쓴다(역할 에이전트는 결과를
+  반환할 뿐). 매 스텝 시작 시 컨덕터는 `stage`를 디스크의 산출물과 대조해, 산출물이 비어 있는 가장
+  앞 스테이지로 **되감은 뒤** 진행한다 — 중단된 실행이 산출물보다 앞선 상태로 남지 않게.
+- **`depends`**: 선행 기능이 모두 `done`(또는 아카이브됨, §3.7)일 때만 기능을 시작한다.
+- `plan` 게이트는 `PLAN.md`의 `decision:` 뒤 첫 토큰이 `approved`일 때 통과한다(사람 승인).
+- **회복 가능한 정지**(`status=blocked` + `stage` 유지 + 보통 `human_gate=true`)는 사람이 해소하면
+  같은 스테이지를 재시도한다. 종료 상태는 `done`(`status=passed`)과 종결 `blocked`뿐이다.
 - `implement` 스테이지명은 실행 계층에 따라 달라진다(Unity 파생은 `unity`).
 
 ### 3.2 역할 분리
 
 - Claude Code는 **아키텍트 / 검증자 / 루프 컨트롤러**이며 **기본적으로 직접 기능 코드를 쓰지
-  않는다**(역할 분리 — 단 `impl_backend=claude`에선 `implementer`가 구현 코드를 직접 작성). 4개
-  서브에이전트로 동작한다: `planner` · `architect` · `implementer` · `reviewer`.
-- 실제 기능 코드·테스트는 기본적으로 **외부 구현 에이전트(impl-agent)**가 작성한다
-  (`impl_backend=codex`, 기본값) — Codex 등 코드생성 에이전트를 **MCP 서버**로 구동한다
-  (`config.impl_agent.cmd`=예: `codex mcp-server`; `tools/run-impl-agent.ps1` →
-  `tools/mcp_impl_driver.py`가 stdio JSON-RPC로 `cwd`=리포에서 워킹트리를 직접 편집). 에이전트가
-  미배선이면(`impl_agent.cmd`가 비어 dry-run) 구현 단계는 **BLOCK**된다 — CC로의 silent fallback
-  없음. 비기본 옵션 **`impl_backend=claude`**에선 `implementer` 서브에이전트가 구현 단계 코드를
-  직접 작성한다(명시적 opt-in). **리소스 생성은 `impl_backend`와 무관하게 항상 외부 에이전트**가,
-  **검증은 항상 독립 `reviewer`**가 담당한다. 판정은 §3.3대로 *산출물 기반*(reviewer가 워킹트리
-  diff + `overall_pass`를 읽음)이라 transport와 무관하다. (구버전 CLI stdin/stdout transport +
-  `IMPL_AGENT_CMD`는 제거됨; 결정론을 위해 MCP 서버는 모델 매개 tool-use가 아니라 스크립트
-  드라이버로 구동.)
+  않는다**. 4개 서브에이전트로 동작한다: `planner` · `architect` · `implementer` · `reviewer`.
+- **스테이지 라우팅(모든 호스트 동일):** `plan`·`spec` → `planner` / `tasks` → `architect` /
+  `resource`·`implement` → `implementer`(→ impl-agent에 위임) / `verify` → `reviewer`. 변형은 호스트
+  슬롯(`config.codex` / `config.agy`)의 `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다.
+- **구현 백엔드(`impl_backend`)는 세 부류:**
+  - **`codex`(기본)** — 외부 구현 에이전트(impl-agent)를 **MCP 서버**로 구동한다
+    (`config.impl_agent.cmd`=예: `codex mcp-server`; `tools/run-impl-agent.ps1` →
+    `tools/mcp_impl_driver.py`가 stdio JSON-RPC로 `cwd`=리포에서 워킹트리를 직접 편집). 에이전트가
+    미배선이면(`impl_agent.cmd`가 비어 dry-run) 구현 단계는 **BLOCK**된다 — CC로의 silent fallback 없음.
+    결정론을 위해 MCP 서버는 모델 매개 tool-use가 아니라 스크립트 드라이버로 구동한다.
+  - **`claude`(명시적 opt-in)** — `implementer` 서브에이전트가 구현 단계 코드를 직접 작성한다.
+  - **`<host>-native`**(`codex-native`; `agy-native`는 진행 중) — 그 호스트의 네이티브 구현
+    서브에이전트가 리소스·코드를 직접 작성하고 외부 MCP 구현 에이전트를 쓰지 않는다. 네이티브 기능은 그
+    호스트만 실행한다 — Claude 호스트는 `*-native` 기능을 실행하지 않고 해당 호스트로 돌려보낸다.
+- **백엔드와 무관한 불변식 둘:** 리소스 생성은 `claude` 백엔드여도 외부 에이전트가(`*-native`에선 그
+  호스트의 구현 서브에이전트가) 맡고, **검증은 항상 독립 `reviewer`**가 맡는다. 판정은 §3.3대로 산출물
+  기반이라 transport와 무관하다.
+- **reviewer 독립의 구조적 조건:** 역할이 다르다는 것만으로는 부족하고, **reviewer의 모델이 implementer의
+  모델과 다를 때만** 구조적으로 독립이다. 템플릿은 reviewer를 `opus`로 고정하고 implementer는 `inherit`로
+  둔다 — `claude` 백엔드에선 컨덕터 세션을 non-opus로 돌리거나 implementer의 `model:`을 명시 고정한다;
+  `codex`는 구성상 다른 모델이다; `*-native`는 모든 역할이 그 호스트 세션의 한 모델을 쓰므로 reviewer의
+  강화된 AC↔테스트 검토가 유일한 가드다. 선택은 `PROJECT.md`의 Stack/runtime 슬롯에 기록한다. `config.gates.spec_review`(기본
+  off)를 켜면 spec 게이트 전에 새 reviewer가 2차 의견을 낸다.
+- **주장과 증거를 구분한다.** 모든 역할은 고정 `RESULT:` 블록으로 반환하고, 구현 리포트(`_impl.md`)와
+  리뷰 리포트(`_review.md`)는 도구가 읽는 YAML front matter로 시작한다. **구현 리포트는 implementer의
+  주장**이며, reviewer는 체크포인트 diff와 재생성된 판정으로 확인한다. 컨덕터도 역할의 요약만 믿지 않고
+  산출물이 실제로 있는지 확인한 뒤 게이트를 넘긴다.
 - **자산·파생 산출물은 손으로 편집하지 않는다.** 체크인된 생성기를 실행해 생성하며,
   *생성기 실행 + 리포트 노트*가 reviewer가 요구하는 증거다.
 
 ### 3.3 결정론적 판정 — 종료 코드가 아니다
 
 - 통과 여부는 loop-summary JSON에 기록되는 **`overall_pass`** 하나로 결정된다.
-  **종료 코드(exit code)가 아니다.**
-- 산출물 누락 또는 `ran=false`는 **통과가 아니다** — "돌지 않았다"는 "통과"와 다르다.
+  **종료 코드(exit code)가 아니다.** 어느 러너의 per-stage 요약도 아니고, **`clean-logs`를 먼저 돌린 뒤
+  최종 full `summarize-loop.py` 호출**이 만든 값이다(stale pass 방지는 이 순서에 기댄다).
+- 산출물 누락 또는 `ran=false`는 **통과가 아니다** — "돌지 않았다"는 "통과"와 다르다. **필수 스위트**(기본
+  `validation,unit`)에 **테스트가 0개면 실패**다(테스트 없는 조용한 통과 금지); `integration`은 기본
+  선택이며 `config.require`로 필수화한다. 파서는 shape-strict다 — 문자열 `"false"`, 비객체 리포트,
+  비불리언 체크는 "읽을 수 없음"이지 통과가 아니다.
 - verify 스테이지는 판정을 읽기 **전에** tamper gate를 통과시킨다 — `tools/preflight.ps1`이 판정
-  엔진 진리표 셀프테스트(`test-summarize-loop.py`)·MCP 드라이버 셀프테스트·frozen-set
-  drift-check·인코딩 가드를 재실행해, 변조된 러너/서머라이저가 만든 판정을 같은 사이클에서
-  기계적으로 차단한다(preflight FAIL → `blocked`, 판정을 읽지 않음).
+  엔진 진리표 셀프테스트·MCP 드라이버 셀프테스트·frozen-set drift-check·인코딩 가드·게이트/스코프/
+  상태 도구 셀프테스트를 재실행해, 변조된 러너/서머라이저/도구가 만든 판정을 같은 사이클에서 기계적으로
+  차단한다. preflight FAIL → `blocked` + `human_gate=true`, `stage` 유지 — rework가 아니라 **회복
+  가능한 정지**(§3.1)다.
+- **게이트에는 기계화된 절반이 있다.** 스테이지 게이트의 구조 절반은 `tools/check-gate.py`, reviewer의
+  정책 검사(§3.4) 기계 절반은 `tools/check-scope.py`, 전이·조정·체크포인트 커밋 목록은
+  `tools/state-step.py`가 맡는다 — 모두 읽기 전용(전이 verb 제외)·stdlib·preflight 셀프테스트 대상.
+  **도구는 판정이 아니다**: `deterministic` 히트는 증거이고 `candidate`는 reviewer가 판단한다; 의미
+  절반(AC가 실제로 충족됐는가)은 컨덕터와 reviewer의 판단으로 남는다. 번역된 스캐폴드(한국어 `_TEMPLATE`)는
+  `config.gate_tokens`를 먼저 설정해야 한다 — 없으면 모든 구조 게이트가 실패한다.
 - **회귀 판정은 기계적**이다 — 전체 스위트의 `overall_pass`로 정해지며 주관 점수가 아니다.
   단 *이 task의 AC 충족 여부*는 reviewer가 AC↔테스트 매핑으로 내리는 **판단**이고, 문서 전용
   기능(`doc_type`)은 `overall_pass`가 없어 AC↔문서 매핑으로 판정한다(회귀=결정론, per-task AC=판단).
+- **기능 완료(DoD) ≠ task 통과의 합.** 마지막 task가 통과하기 직전 기능 전체를 한 번 더 확인한다:
+  `SPEC.md`의 모든 AC가 **동시에** 성립(누적 부분 통과가 아님), 최종 full `summarize-loop.py`가
+  `overall_pass=true`, 전역 품질 기준(`PROJECT.md`) 충족, 산출물 존재
+  (`PLAN`·`SPEC`·`DESIGN`·`TASKS`·`RESOURCES` + 각 task의 `_impl.md`/`_review.md`), devlog 1줄.
+  모두 성립할 때만 `stage=done` + `status=passed`.
 
 ### 3.4 비가역 실패 = 재시도 불가
 
-2장 Phase 3의 실패 분류가 파이프라인에서 그대로 강제된다:
+2장 Phase 3의 실패 분류가 파이프라인에서 그대로 강제된다. **정책 위반을 가장 먼저 분류한다** —
+그것은 "구현이 틀렸다"가 아니라 "게임의 규칙을 깼다"이므로 demotion·iteration 장치를 거치지 않는다.
 
-- **정책 위반** — 금지/참조전용(reference-only) 파일 편집, 테스트 삭제·무력화, 판정
-  위조(verdict forging), 파생 산출물 수동 편집, 도메인 불변식 우회, Task Contract 스코프 이탈,
-  시크릿 접근·커밋, 미승인 의존성 추가 (전체 트리거: 템플릿 `docs/ai-dev/security.md` §3).
-  **재시도 불가(non-retryable)** — 즉시 중단하고 사람에게 보고.
-- **버그** — 같은 세션에서 반복 수정.
-- **잘못된 접근**(같은 접근 2회 이상 실패) — 코드 수정을 멈추고 접근 변경 또는 상위
-  스테이지로 회귀.
+- **정책 위반**(템플릿 `docs/ai-dev/security.md` §3의 8개 트리거) — 참조전용/금지 파일 편집(T1),
+  테스트 삭제·무력화 또는 러너/서머라이저/판정 생산자 약화(T2), 도메인 불변식 우회(T3), 파생 산출물
+  수동 편집(T4), 판정 위조(T5), Task Contract 스코프 이탈(T6), 시크릿 접근·커밋(T7), 미승인 의존성
+  추가(T8). **재시도 불가(non-retryable)** — demotion도 iteration도 아니고 `stage=blocked` + 사람
+  보고. 위반 diff는 체크포인트에 올리지 않고 워킹트리에 남긴다(§3.5).
+- **버그** — 구현 버그: `implement`에 머물며 `iteration++`로 재작업(같은 세션에서 반복 수정).
+- **잘못된 접근** — 원인이 구현 밖에 있으면 책임 스테이지로 **회귀(demote)**한다: 검증·리소스 결함 →
+  `resource`; AC 커버리지 갭 또는 설계 결함(같은 AC가 서로 다른 2개 task 재작업에서 실패) → `tasks`;
+  스펙 결함(AC가 모호·누락·검증 불가이나 방향은 분명) → `spec`; 방향 모호(AC 자체가 의도와 충돌) →
+  `plan` + `human_gate`. 7분류 표의 전체 신호는 `process.md`.
+- **루프 가드:** `iteration > max_iterations` → `blocked`; **같은 스테이지로의 2회째 demotion →
+  `blocked`**(분류 자체가 틀렸거나 상위 결정이 필요하다는 신호); 같은 원인으로 2회 실패 → 정지.
+  `max_iterations`는 task 계약의 값이 구현 스테이지 진입 시 `state.json`으로 복사되고, 그 task의
+  `implement`↔`verify` 사이클 동안 누적된다 — verify에서 구현으로 돌려보내는 rework는 demotion이 아니라
+  이 예산을 쓰는 것이다.
 
 ### 3.5 커밋 정책
 
-- **스테이지별 로컬 auto-commit은 ON**(소유자 동의) — 각 스테이지 전이 후 체크포인트로 로컬
-  커밋해 단계별 롤백 지점을 남긴다. 체크포인트는 *격리·롤백 지점*이며 모두가 green은 아니다
-  (`implement` 체크포인트는 `verify` 전에 커밋됨). **"정상(green)" 보장은 per-commit이 아니라
+- **스테이지별 로컬 auto-commit은 ON**(소유자 동의) — 각 스테이지 전이 후 `[<feature_id>] <stage>: 요약`
+  형식으로 로컬 커밋해 단계별 롤백 지점을 남긴다. 체크포인트는 *격리·롤백 지점*이며 모두가 green은
+  아니다(`implement` 체크포인트는 `verify` 전에 커밋됨). **"정상(green)" 보장은 per-commit이 아니라
   `verify`의 `overall_pass` 게이트**이고, 롤백의 "마지막 정상 커밋"은 그 verify 통과 체크포인트다.
-- 시크릿·금지·정책위반 diff는 체크포인트에서 제외된다.
+- **명시 경로만 stage한다** — 이번 스텝의 산출물을 `git add -- <path>`로 하나씩, `git commit --only --
+  <paths>`로 그 목록만. `git add -A`/`.`/`-u`/`commit -a` 금지. 스텝 전부터 있던 변경과 예상 밖 변경은
+  unstaged로 두고 `history`/`next_action`에 기록한다. **reviewer가 보는 "diff"는 체크포인트
+  커밋(들) + 기록된 leftover**이지 워킹트리 전체가 아니다.
+- 시크릿·금지·참조전용 경로와 정책위반 `BLOCKED` 판정의 diff는 어떤 체크포인트에도 올리지 않는다.
 - `git push` / 배포는 **항상 수동**이며 파이프라인에서 차단된다(`settings.json` deny).
 
 ### 3.6 수동 사이클 ↔ 파이프라인 단계 매핑
 
-| 수동 사이클 (2장)   | 파이프라인 스테이지                        | 산출물                                              |
-| ------------------- | ------------------------------------------ | --------------------------------------------------- |
-| 기획 (GDD/PRD)      | `plan`                                     | `PLAN.md` (방향·범위·성공조건; 상위 `PROJECT.md`에서 파생) |
-| 설계 (Architecture) | `spec` → `tasks`                           | `SPEC.md`(what) + `DESIGN.md`·`TASKS.md`(how, 프로젝트 `ARCHITECTURE.md`와 정합) |
-| 구현                | `resource`(Impl #1) → `implement`(Impl #2) | 생성 자산+`RESOURCES.md`, 기능 코드·테스트 (impl-agent 작성) |
-| 검증                | `verify`                                   | `overall_pass` 판정 (reviewer)                      |
-| 커밋                | 스테이지별 auto-commit                     | 체크포인트 커밋 (green 보장은 `verify` 게이트)      |
-| 회고                | devlog                                     | `devlog.md`                                         |
+| 수동 사이클 (2장)   | 파이프라인 스테이지                        | 담당                                   | 산출물                                              |
+| ------------------- | ------------------------------------------ | -------------------------------------- | --------------------------------------------------- |
+| 기획 (PROJECT)      | `plan`                                     | `planner` + 사람(방향 승인)            | `PLAN.md` (방향·범위·성공조건; 상위 `PROJECT.md`에서 파생) |
+| 설계 (Architecture) | `spec` → `tasks`                           | `planner`(spec) → `architect`(tasks)   | `SPEC.md`(what) + `DESIGN.md`·`TASKS.md`(how, 프로젝트 `ARCHITECTURE.md`와 정합) |
+| 구현                | `resource`(Impl #1) → `implement`(Impl #2) | `implementer` → impl-agent             | 생성 자산+`RESOURCES.md`, 기능 코드·테스트 + `_impl.md` |
+| 검증                | `verify`                                   | `reviewer`                             | `overall_pass` 판정 + `_review.md`; 기능 단위 DoD(§3.3) |
+| 커밋                | 스테이지별 auto-commit                     | 컨덕터                                 | 체크포인트 커밋 (green 보장은 `verify` 게이트)      |
+| 회고                | devlog                                     | 컨덕터(DoD 항목)                       | `devlog.md` 1줄                                     |
+| 정리                | `/archive-features` (§3.7)                 | `architect` + 사람(apply)              | `ARCHITECTURE.md`·`DECISIONS.md` 갱신 + `archive/INDEX.md` |
+
+### 3.7 완료 기능 정리 (아카이브)
+
+- 끝난 기능의 폴더·Task Contract·리포트는 **history**다 — 그때의 delta를 기록할 뿐 지금의 시스템을
+  기술하지 않는다. 워킹트리에 남기면 루프가 매 틱 읽고 검색이 옛 delta를 돌려주는 노이즈가 된다. 현재
+  진실은 **`ARCHITECTURE.md`(구조) + `DECISIONS.md`(구속력 있는 결정)** 두 문서에만 있고, 나머지는 git이
+  보관한다.
+- `/archive-features`는 스테이지 상태기계 밖에서 사람이 트리거하며 **2단계**다: phase 1은 새 `architect`
+  1명이 아직 구속력 있는 지식을 두 문서에 **접어 넣고**(현재 상태로 고쳐 씀 — 기능마다 덧붙이지 않음)
+  요약을 `PENDING.json`에 쓴 뒤 사람 검토로 멈춘다; phase 2 `apply`가 사람의 승인이며, 자격을 **전부-
+  아니면-전무**로 재확인한 뒤 `git rm` + `archive/INDEX.md`에 tombstone(앵커 커밋 포함)을 남긴다.
+- 자격: `stage=done` + `status=passed`, 최근 완료 10개 제외, 그 경로에 미커밋 변경 없음. 아카이브된 id는
+  `depends`에서 완료로 집계되고 `/new-feature`에 예약된다. `INDEX.md`는 스크립트만 쓴다(손으로 추가한
+  행은 완료 없는 `depends` 충족이 된다). 복구는 앵커로 `git show` / `git checkout <anchor> -- <path>`.
 
 ---
 
 ## 4. 세션 운용 패턴
 
-| 상황              | 패턴                                                           |
-| ----------------- | -------------------------------------------------------------- |
-| 새 기능 시작      | Plan Mode → 설계안 검토 → 승인 후 구현                         |
-| 버그 수정         | 재현 조건 명시 → 원인 분석 요청 → 최소 수정                    |
-| 리팩토링          | 범위 명확히 한정 (전체 X, 모듈 단위 O)                         |
-| 막혔을 때         | 현재 코드 + 에러 + 시도한 것 함께 제공                         |
-| 2회 이상 실패     | 접근 변경 또는 Plan Mode 회귀 (같은 시도 반복 금지)            |
-| 정책 위반 발생    | 즉시 중단(재시도 금지) → 사람에게 보고                          |
-| 컨텍스트가 길어짐 | 현재 기능 마무리 후 세션 종료 → 새 세션에서 문서 참조로 재시작 |
+| 상황                    | 패턴                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| 새 기능 시작            | Plan Mode → 설계안 검토 → 승인 후 구현 (수정 허용 범위를 함께 명시)                    |
+| 버그 수정               | 재현 조건 명시 → 원인 분석 요청 → 최소 수정                                            |
+| 리팩토링                | 범위 명확히 한정 (전체 X, 모듈 단위 O)                                                 |
+| 막혔을 때               | 현재 코드 + 에러 + 시도한 것 함께 제공                                                 |
+| 2회 이상 실패           | 접근 변경 또는 Plan Mode 회귀 (같은 시도 반복 금지)                                    |
+| 정책 위반 발생          | 즉시 중단(재시도 금지) → 사람에게 보고                                                 |
+| 상위 문서 변경이 필요   | 코드를 먼저 고치지 않는다 → `PLAN → SPEC → DESIGN → TASKS` 순으로 문서 갱신 → 그 뒤 구현 (방향 변경은 사람 승인) |
+| 의존성·CI·lock 변경 필요 | 자율 진행 금지 → 변경 내용과 이유를 적어 사람 승인 후 진행                            |
+| 검증 차례               | 구현한 세션을 닫고 **다른 세션(가능하면 다른 모델)**에서 산출물 기준으로 판정          |
+| 끝난 기능이 쌓임        | `/archive-features`로 라이브 셋만 남기고 `ARCHITECTURE.md`·`DECISIONS.md`에 접어 넣기   |
+| 컨텍스트가 길어짐       | 현재 기능 마무리 후 세션 종료 → 새 세션에서 문서 참조로 재시작                         |
 
 ---
 
 ## 5. 컨텍스트 관리
 
-- 프로젝트 루트에 `CLAUDE.md` 작성: 코딩 컨벤션, 디렉토리 구조, 자주 쓰는 명령어
-- **환경 고정:** 런타임·언어 버전·패키지 lock 정보를 `CLAUDE.md`에 명시 → 세션 간 환경 불일치 방지
-- 세션 시작 시 `ARCHITECTURE.md`, `GDD.md` 혹은 `PRD.md` 참조 유도
-- 장기 프로젝트는 1~2주마다 `CLAUDE.md` 최신화
+- 프로젝트 루트에 `CLAUDE.md` 작성: 코딩 컨벤션, 디렉토리 구조, 자주 쓰는 명령어, 읽기 순서
+- **환경 고정:** 런타임·언어 버전·패키지 lock 정책은 `docs/ai-dev/project/PROJECT.md`의 **"Stack /
+  runtime" 슬롯**에 명시한다(템플릿 `CLAUDE.md`가 가리키는 자리) → 세션 간 환경 불일치 방지. `CLAUDE.md`는
+  그 슬롯을 읽으라고 가리킨다
+- 세션 시작 시 `PROJECT.md` → `ARCHITECTURE.md` + `DECISIONS.md` 순으로 참조 유도 — 이 셋이 **현재 진실**이고,
+  끝난 기능 폴더는 history다(§3.7)
+- **정본 문서는 고쳐 쓴다:** `CLAUDE.md`·`PROJECT.md`·`ARCHITECTURE.md`·`DECISIONS.md`는 현재 상태를
+  기술하며 기능·날짜별로 덧붙이지 않는다. 결정의 이력은 `devlog.md`(리포)·`HISTORY.md`(워크스페이스)로
+- **노이즈 제어:** 끝난 기능은 `/archive-features`로 아카이브해 워킹트리를 라이브 셋으로 유지한다
+- 장기 프로젝트는 1~2주마다 `CLAUDE.md`와 위 정본 문서가 실제와 맞는지 재확인한다 — drift-check는
+  공유 골격의 *구조*를 지키지 *내용의 신선도*는 지키지 않는다
 
 ---
 
@@ -193,9 +314,15 @@ plan → spec → tasks → resource → implement → verify
 - [ ] 빌드/실행 성공
 - [ ] 핵심 동작 수동 테스트 완료
 - [ ] 회귀 잦은 영역(상태 전이·영속성 등) 테스트 확인
-- [ ] 모든 성공·완료 조건에 테스트 1개 또는 수동테스트 노트 확보
+- [ ] 모든 성공·완료 조건에 테스트 1개 또는 수동테스트 노트 확보 — 그리고 **모든 조건이 동시에 성립**(누적
+      부분 통과 아님)
+- [ ] 테스트를 지우거나 skip해서 green을 만들지 않았음
+- [ ] 허용 범위 밖 변경 없음 (요청 시 명시한 파일·모듈 범위 / Task Contract `allowed_files`)
 - [ ] 시크릿/금지 파일 미포함 확인 (`.env`·키·인증서 미커밋, 의존성·lock 변경 시 승인)
-- [ ] `ARCHITECTURE.md` 갱신 (구조 변경 시)
-- [ ] 정상 동작 상태에서 커밋 완료 (`verify`의 `overall_pass` 게이트 통과)
+- [ ] 파생 산출물은 생성기로 만들었고 리포트에 출처가 있음 (손 편집 없음)
+- [ ] 구현 리포트 작성 (변경 파일 · 실행한 테스트 · 남은 리스크/가정)
+- [ ] `ARCHITECTURE.md`·`DECISIONS.md` 갱신 (구조·횡단 결정 변경 시 — 현재 상태로 고쳐 쓰기)
+- [ ] 구현한 세션이 아닌 쪽이 판정했고, 정상 동작 상태에서 커밋 완료 (`verify`의 `overall_pass` 게이트 통과)
+- [ ] 명시 경로로만 커밋했음 (`git add -A` 미사용)
 - [ ] `git push`/배포는 수동으로 별도 수행
 - [ ] devlog 1줄 기록
