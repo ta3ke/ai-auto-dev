@@ -572,6 +572,69 @@ unchanged (`OK=72` / unity `OK=45`, `FAIL=0`). The adopter's report also expecte
 `state-step` changes in polyglot — stale by review time (polyglot was clean). The adopter takes the fix
 through its own re-sync (doctrine); its reviewer confirms Korean-path changes by hand until then.
 
+### 2026-10-16 — `ai-dev-methodology.md` parity anchor raised `786b2c6` → `0a25cba` (Antigravity host landed).
+
+The reconciliation recipe (`git log 786b2c6..HEAD -- process.md security.md codex.md agy.md`) returned
+two commits, `c26dc11` and `95935ea` (the Antigravity adapter and its API-alignment review; `0a25cba`
+touched only the stage tools). Impact on §3: the host narrative was stale — §3.1 and §3.2 still recorded
+`agy` as "in progress, uncommitted" — so §3.1 now names three conductor hosts (Antigravity via the shared
+`auto-dev` skill) and the per-step host guard (`stop-check --host <claude|codex|agy>`); §3.2 lists
+`agy-native` beside `codex-native`, each native host's role-spawn mechanism (`spawn_agent` / static
+`.agents/agents/<role>/agent.md` + `invoke_subagent`, both reading the local `.claude/agents` body), the
+migratable codex↔agy takeover order (`--native`: stop-check → switch + history → re-check), the per-key
+merge of `config.agy` over `config.codex`, and the "no live run yet" boundary; §3.5 states that the
+`git push` deny is `settings.json` on the Claude host and instructions + the reviewer's `check-scope.py`
+scan on the native hosts (`security.md` header). No rule changed — hosts remain a plug-in class — so the
+KO summary and `process.md` stay at rule-level parity.
+
+### 2026-10-16 — parallel-portfolio design proposal + feasibility run on all three hosts (`auto-python-dev`, branch `feasibility-parallel`).
+
+The owner asked whether several features could be processed at once with several AI subagents in
+parallel, and for a design before implementation. Analysis: inside a feature nothing parallelizes
+(writer roles are sequential by design); across features the hosts are not the limit — the **tree**
+is: one `logs_dir` and one whole-tree verdict per repo, one working tree and index, the single-writer
+backlog/devlog, and the doctrines (one feature at a time, worktrees unused). The proposal
+(`auto-dev-template/docs/ai-dev/proposals/parallel-portfolio.md`, template `a64440d`, declared
+template-only in the manifest) introduces **stage classes** (doc stages `plan/spec/tasks` vs tree
+stages `resource/implement/verify`) and two isolation modes: **`tree-lock`** (default — doc stages
+concurrent, tree stages exclusive via a feature-owned lock; zero extra disk, serial implementation)
+and **`worktree`** (opt-in lanes under a hard `max_lanes` / `disk_budget_mb` with immediate removal,
+an integrate sub-step merge → full verify → ff-only CAS, a generated backlog block, `devlog.md`
+union merge; forbidden for Unity), plus a host-agnostic **portfolio dispatcher** (`tools/portfolio.py`
++ `.ps1`, registry-recorded PIDs only, `quiesce` for template-first edits / archive). The owner's
+disk concern drove the default: git worktrees share the object store (the derivatives check out at
+~2 MB), the cost is build output — so copies are opt-in and budgeted, never the default. Seven owner
+decisions are listed in §10. **Feasibility run (owner: "verify each AI can actually do it first"):**
+three tiny `WindowCounter` features, one per host — `feas_clear_001` (Claude `claude -p` via
+`orchestrate.ps1`), `feas_span_001` (Codex `exec … --loop`, `codex-native`), `feas_is_empty_001`
+(Antigravity `agy -p … --loop`, `agy-native`) — scaffolded sequentially by each host's `new-feature`,
+PLANs approved by owner commit, then the **doc stages run concurrently** on one working tree (3
+steps each, 9–15 min; nine checkpoints, each touching only its own feature's paths; tree clean; no
+`index.lock` failure; the Codex conductor recorded the others' in-flight edits as "concurrent
+portfolio changes … preserved for their owning conductor" — the predicted leftover noise, now
+evidence for the exclusion rule) and the **tree stages serially** (Claude 10.8 min, Codex 6.9 min,
+Antigravity 12.9 min), all three `done` with `overall_pass=true`; the integrated tree then verified
+green (unit 37/37, preflight READY, drift clean). Findings outside parallelism: (1) **`codex-cli
+0.162.1` has no `codex mcp-server`** — the external-MCP `impl_backend=codex` paused honestly
+(`blocked` + `human_gate`, options a/b/c in `next_action`, no silent fallback) and the Claude-host
+feature was switched to `impl_backend=claude` by an explicit owner commit (`20acb93`), the same
+choice as the `bounds_001` reference; adapting `mcp_impl_driver.py` to `codex app-server` or
+pinning the CLI is an open template-first item. (2) **First live `agy-native` run:** `agy` 1.4.0 has
+no `--cwd` (workspace = cwd), `--mode auto` is unavailable on this account, and headless runs
+auto-deny `write_file` until allowed (`permissions.allow`) or `--dangerously-skip-permissions` is
+passed (used for the run; the user's settings were not modified); the conductor's transcript shows
+`invoke_subagent` ×3 with the static `TypeName`/`Role`/`Workspace=inherit` spec and no
+`define_subagent` — `agy.md`'s "discovery of `.agents/agents/*`" item is confirmed (its `AGENTS.md`
+/ hooks / `/goal` items remain). (3) The headless Claude conductor reported its `PowerShell` tool
+calls held for approval under `bypassPermissions` and used `Bash` instead — completed, cause open.
+The branch is kept as the parallel-feasibility reference (24 commits); `main` untouched.
+**Owner decisions (same day, recorded in the proposal §10):** 1 `tree-lock` default · 2 `worktree`
+deferred · 3 DoD = green on the integrated tree · 4 generated backlog only with Phase 2 · 5
+methodology wording "default unused, lane mode an approved design with implementation deferred" ·
+6 Phase 1 E2E reference = three hosts concurrently · 7 Antigravity per-run
+`--dangerously-skip-permissions`, user settings untouched · 8 spike `codex app-server` then adapt the
+driver · root docs committed · `feasibility-parallel` kept, checkout back to `main`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

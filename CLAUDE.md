@@ -189,7 +189,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   cross-host execution (`codex-native` requires `--host codex`, `agy-native` requires `--host agy`,
   Claude skips both in portfolio mode); between the native hosts the guard is `migratable`, and
   `--native` takes a feature over only after the guard — stop-check first, switch, re-check. Spec:
-  `agy.md` (its "Unverified at the first live run" list is the honest boundary).
+  `agy.md` (its "Unverified at the first live run" list is the honest boundary; the 2026-10-16 run
+  confirmed the static-definition route — see "Verification baseline" / "Accepted gaps").
 
 **Housekeeping doctrines**
 - **Finished features are archived** with `/archive-features` (phase 1: one fresh architect folds
@@ -210,13 +211,27 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   self-tests green: check-gate 17, check-scope 15, state-step 25, dispatch 24, archive 32, verdict
   truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
-- **Claude and Codex conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
+- **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
   steps) and `window_counter_rate_001` (Codex host — `codex exec … '$auto-dev <id> --loop'`, typed role
-  spawns, independent reviewer PASS). These two features **stay as the E2E references** (archive
-  candidates only once ten newer features exist). The Codex MCP impl-agent transport
-  (`impl_backend=codex`, `run-impl-agent.ps1` → `mcp_impl_driver.py`) was verified separately; the
-  Antigravity (`agy-native`) adapter is self-test and preflight verified across all four derivatives.
+  spawns, independent reviewer PASS) on `main`; and, on branch **`feasibility-parallel`** (kept, 24
+  checkpoints), the three-host **parallel-portfolio feasibility run**: `feas_clear_001` (Claude,
+  `impl_backend=claude`), `feas_span_001` (Codex, `codex-native`) and `feas_is_empty_001` (Antigravity
+  `agy -p … --loop`, `agy-native` — the first live run; the static `.agents/agents/<role>` definitions
+  were discovered and invoked, no `define_subagent` fallback) ran their doc stages concurrently in one
+  tree and their tree stages serially, all `done` with `overall_pass=true`, integrated tree unit 37/37.
+  These features **stay as the E2E references** (archive candidates only once ten newer features
+  exist). The design that run supports is `auto-dev-template/docs/ai-dev/proposals/parallel-portfolio.md`
+  — **decided 2026-10-16**: `tree-lock` is the default mode (doc stages concurrent, tree stages
+  serial, zero extra disk), the `worktree` lane mode is deferred, the Phase 1 E2E reference is three
+  hosts concurrently; **Phase 1 is not implemented yet**, so nothing of it is in force.
+- **The external-MCP impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
+  `mcp_impl_driver.py`) is broken on the installed `codex-cli 0.162.1`**, which ships no `codex
+  mcp-server` subcommand (it has `app-server` / `exec-server`): the implement stage pauses honestly
+  (`blocked` + `human_gate`, no silent fallback). It was verified on an earlier CLI. Decided
+  2026-10-16: spike `codex app-server`, then adapt the driver template-first (pin the CLI only if the
+  spike fails); until then Claude-host features use `impl_backend=claude` by an explicit owner edit,
+  as both Claude references do.
 
 ## Accepted gaps (documented, not open work)
 
@@ -224,11 +239,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `UNITY_PATH` smoke test is optional and env-gated; the `TestResultsSaver` hook ships code-reviewed
   but **unexercised** and is the only mcp test-results route (restorable fallback in history if a real
   run disproves it). The verdict engine itself is exercisable without Unity.
-- **Not yet exercised live:** `/archive-features` phase 1 on real content; the `_impl.md` front-matter
-  requirement, `config.gates.spec_review`, and a live `agy-native` feature loop (all self-test-pinned).
-  For Antigravity, the host-side facts `agy.md` lists as unverified — workspace discovery of
-  `.agents/agents/*` and `AGENTS.md`, `define_subagent`→`invoke_subagent` in one session, the
-  `.agents/hooks.json` schema, `/goal` — are confirmed only by that first live run.
+- **Not yet exercised live:** `/archive-features` phase 1 on real content and `config.gates.spec_review`
+  (self-test-pinned). The `_impl.md` front-matter requirement and the `agy-native` loop were exercised
+  live on 2026-10-16 (the feasibility run above). Antigravity host facts confirmed by that run: static
+  `.agents/agents/*` discovery and invocation; headless `agy -p` on 1.4.0 — no `--cwd` (workspace =
+  cwd), `--mode auto` unavailable on this account, write tools auto-denied unless `permissions.allow`
+  rules exist or `--dangerously-skip-permissions` is passed (the run used the flag; user settings
+  untouched). Still unverified: `AGENTS.md` as always-on context, `define_subagent`→`invoke_subagent`
+  in one session (not needed), the `.agents/hooks.json` schema, `/goal`. Open on the Claude host: the
+  headless conductor reported `PowerShell` tool calls held for approval under `bypassPermissions` and
+  completed through `Bash`.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band

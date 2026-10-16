@@ -13,7 +13,9 @@
 4. **문서 = 컨텍스트** — 설계 문서가 곧 다음 세션의 프롬프트 재료. 정본 문서(`PROJECT.md`·`ARCHITECTURE.md`·
    `DECISIONS.md`·`CLAUDE.md`)는 **현재 상태로 고쳐 쓴다**(날짜별 누적 금지); 이력은 devlog/HISTORY에 둔다
 5. **커밋 자동화 허용** — auto commit 사용 가능. 단 **깨진 상태가 굳지 않도록** 커밋 게이트를 둔다 — **`verify`의
-   결정론적 `overall_pass` 판정**이 그 게이트다(§3.5). 커밋은 **명시 경로만** stage한다. worktree는 미사용.
+   결정론적 `overall_pass` 판정**이 그 게이트다(§3.5). 커밋은 **명시 경로만** stage한다. worktree는
+   **기본 미사용** — 예산을 둔 feature별 레인(worktree) 모드는 소유자 승인 설계로 열려 있으나 구현은
+   보류 상태다(템플릿 `docs/ai-dev/proposals/parallel-portfolio.md`, 2026-10-16 결정).
    **`git push`/배포는 항상 수동**
 6. **세션은 짧게, 자주 리셋** — 컨텍스트가 길어지면 품질이 떨어진다. 기능 1개 = 세션 1개
 7. **민감정보·금지 파일 보호** — `.env`·`*.key`·`*.pem` 등 시크릿은 읽기·출력·커밋 금지. 의존성·lock·CI 설정
@@ -89,7 +91,8 @@
   결정론적 `overall_pass` 판정**이 그 게이트다 — 스테이지 체크포인트는 격리 지점이고 green 보장은 verify다(§3.5)
 - **롤백 기준:** 구현이 망가지면 "마지막 정상 커밋"으로 되돌린다(파이프라인에선 그 지점이 `verify` 통과
   체크포인트). 따라서 롤백 대상 커밋은 항상 빌드/실행이 되는 상태여야 한다
-- worktree는 사용하지 않음. **`git push`/배포는 항상 수동**
+- worktree는 기본 미사용(예산을 둔 레인 모드는 승인된 설계, 구현 보류 — 원칙 5). **`git push`/배포는
+  항상 수동**
 
 ### Phase 6. 회고
 
@@ -115,11 +118,13 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`786b2c6`** (2026-10-16) 기준으로 대조 완료. 다음 대조는
-> `git -C auto-dev-template log 786b2c6..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
-> docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`agy.md`는 진행 중인 Antigravity
-> 호스트 어댑터 — 들어오면 §3.1·§3.2의 호스트 서술을 그 문서와 대조한다). `process.md`/`security.md` §3을 바꾸는 템플릿 커밋은 이 장에 미치는 영향
-> 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이 앵커를 올린다.
+> **정합 앵커:** `auto-dev-template` **`0a25cba`** (2026-10-16) 기준으로 대조 완료(`786b2c6` 이후의
+> `c26dc11`·`95935ea` — Antigravity 호스트 어댑터 — 를 반영). 다음 대조는
+> `git -C auto-dev-template log 0a25cba..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
+> 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
+> 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
+> 앵커를 올린다.
 
 ### 3.1 상태기계 (5 phase / 6 스테이지)
 
@@ -137,11 +142,14 @@ plan → spec → tasks → resource → implement → verify
 - 상위 변경은 **`PLAN → SPEC → DESIGN → TASKS` 순방향으로만** 흐른다. 상위 문서를 바꿔야 하면 코드를
   먼저 고치지 않고 이 순서로 문서부터 갱신한다. **사람 게이트는 방향(`PLAN`) 변경에만** 걸린다 —
   `spec`/`tasks`로의 회귀(demotion)는 자율이되, 같은 스테이지로의 2회째 회귀는 사람에게 올린다(§3.4).
-- **컨덕터 호스트는 복수**다 — 현재 Claude Code의 내장 `/loop`(`/loop /auto-dev <feature_id>`, 헤드리스는
-  `tools/orchestrate.ps1`)와 Codex(`$auto-dev <feature_id> --loop`); Antigravity(`agy`) 어댑터는 진행
-  중이다(템플릿에 미커밋). 새 기능 스캐폴딩은 `/new-feature` / `$new-feature`. **호스트가 늘어도 규칙은
-  늘지 않는다**: 스테이지 라우팅·역할·판정·커밋 규칙은 모든 호스트에서 동일하고, 호스트별 변형은
-  `config.<host>` 슬롯(`stage_roles`의 `spec`만 + `handoff.{resource,implement}`)에만 둔다(§3.2).
+- **컨덕터 호스트는 셋**이다 — Claude Code의 내장 `/loop`(`/loop /auto-dev <feature_id>`, 헤드리스는
+  `tools/orchestrate.ps1`), Codex(`$auto-dev <feature_id> --loop`), Antigravity(`agy` — 공유
+  `.agents/skills/auto-dev` 스킬, `Use the auto-dev skill on <feature_id> --loop`). 새 기능 스캐폴딩은
+  `/new-feature` / `$new-feature` / `new-feature` 스킬. **호스트가 늘어도 규칙은 늘지 않는다**: 스테이지
+  라우팅·역할·판정·커밋 규칙은 모든 호스트에서 동일하고, 호스트별 변형은 `config.<host>` 슬롯
+  (`stage_roles`의 `spec`만 + `handoff.{resource,implement}`)에만 둔다(§3.2). 어느 호스트가 어느 기능을
+  돌리는지는 **호스트 가드**가 정한다 — 매 스텝 `state-step.py stop-check <id> --host <claude|codex|agy>`가
+  먼저 돌고, 다른 호스트의 `*-native` 기능이면 정지한다(§3.2).
 - **상태의 단일 writer + 조정(reconcile).** `state.json`은 컨덕터만 쓴다(역할 에이전트는 결과를
   반환할 뿐). 매 스텝 시작 시 컨덕터는 `stage`를 디스크의 산출물과 대조해, 산출물이 비어 있는 가장
   앞 스테이지로 **되감은 뒤** 진행한다 — 중단된 실행이 산출물보다 앞선 상태로 남지 않게.
@@ -157,7 +165,8 @@ plan → spec → tasks → resource → implement → verify
   않는다**. 4개 서브에이전트로 동작한다: `planner` · `architect` · `implementer` · `reviewer`.
 - **스테이지 라우팅(모든 호스트 동일):** `plan`·`spec` → `planner` / `tasks` → `architect` /
   `resource`·`implement` → `implementer`(→ impl-agent에 위임) / `verify` → `reviewer`. 변형은 호스트
-  슬롯(`config.codex` / `config.agy`)의 `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다.
+  슬롯(`config.codex`, 그 위에 키별로 머지되는 `config.agy` — 생략한 키는 codex 값을 상속)의
+  `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다.
 - **구현 백엔드(`impl_backend`)는 세 부류:**
   - **`codex`(기본)** — 외부 구현 에이전트(impl-agent)를 **MCP 서버**로 구동한다
     (`config.impl_agent.cmd`=예: `codex mcp-server`; `tools/run-impl-agent.ps1` →
@@ -165,9 +174,16 @@ plan → spec → tasks → resource → implement → verify
     미배선이면(`impl_agent.cmd`가 비어 dry-run) 구현 단계는 **BLOCK**된다 — CC로의 silent fallback 없음.
     결정론을 위해 MCP 서버는 모델 매개 tool-use가 아니라 스크립트 드라이버로 구동한다.
   - **`claude`(명시적 opt-in)** — `implementer` 서브에이전트가 구현 단계 코드를 직접 작성한다.
-  - **`<host>-native`**(`codex-native`; `agy-native`는 진행 중) — 그 호스트의 네이티브 구현
-    서브에이전트가 리소스·코드를 직접 작성하고 외부 MCP 구현 에이전트를 쓰지 않는다. 네이티브 기능은 그
-    호스트만 실행한다 — Claude 호스트는 `*-native` 기능을 실행하지 않고 해당 호스트로 돌려보낸다.
+  - **`<host>-native`**(`codex-native` · `agy-native`) — 그 호스트의 네이티브 구현 서브에이전트가
+    리소스·코드를 직접 작성하고 외부 MCP 구현 에이전트를 쓰지 않는다(Codex는 `spawn_agent
+    agent_type=<role>`, Antigravity는 정적 `.agents/agents/<role>/agent.md` 정의를 `invoke_subagent`로 —
+    둘 다 역할 본문은 로컬 `.claude/agents/<role>.md`를 읽는다). 네이티브 기능은 그 호스트만 실행한다 —
+    Claude 호스트는 `*-native` 기능을 실행하지 않고 해당 호스트로 돌려보내며, 두 네이티브 호스트
+    사이의 가드만 `migratable`이라 사용자가 `--native`를 명시한 경우에 한해 stop-check → 백엔드 전환 +
+    history 기록 → 재검사 순으로 넘겨받는다. 세 호스트 모두 `auto-python-dev`에서 라이브 E2E로
+    검증됐다(Antigravity는 2026-10-16 `feas_is_empty_001` — 정적 역할 정의 발견·호출 확인; 남은
+    미검증 항목은 `agy.md` "Unverified at the first live run"). 단, 외부 MCP 백엔드 `codex`는
+    `codex-cli 0.162.1`에 `mcp-server`가 없어 현재 환경에서 정직하게 정지한다(루트 `CLAUDE.md` gaps).
 - **백엔드와 무관한 불변식 둘:** 리소스 생성은 `claude` 백엔드여도 외부 에이전트가(`*-native`에선 그
   호스트의 구현 서브에이전트가) 맡고, **검증은 항상 독립 `reviewer`**가 맡는다. 판정은 §3.3대로 산출물
   기반이라 transport와 무관하다.
@@ -211,7 +227,10 @@ plan → spec → tasks → resource → implement → verify
   `SPEC.md`의 모든 AC가 **동시에** 성립(누적 부분 통과가 아님), 최종 full `summarize-loop.py`가
   `overall_pass=true`, 전역 품질 기준(`PROJECT.md`) 충족, 산출물 존재
   (`PLAN`·`SPEC`·`DESIGN`·`TASKS`·`RESOURCES` + 각 task의 `_impl.md`/`_review.md`), devlog 1줄.
-  모두 성립할 때만 `stage=done` + `status=passed`.
+  모두 성립할 때만 `stage=done` + `status=passed`. 그 green은 **그 기능이 실릴 통합 트리**에서의
+  green이다 — 한 작업 트리에서 기능을 직렬로 돌리는 지금은 그 트리가 곧 통합 트리이고, 여러 기능이
+  동시에 진행돼도 트리 단계는 한 기능씩 배타적으로 돈다(2026-10-16 결정; 레인 모드가 생기면 머지 후
+  재검증이 이 문장을 채운다).
 
 ### 3.4 비가역 실패 = 재시도 불가
 
@@ -245,7 +264,9 @@ plan → spec → tasks → resource → implement → verify
   unstaged로 두고 `history`/`next_action`에 기록한다. **reviewer가 보는 "diff"는 체크포인트
   커밋(들) + 기록된 leftover**이지 워킹트리 전체가 아니다.
 - 시크릿·금지·참조전용 경로와 정책위반 `BLOCKED` 판정의 diff는 어떤 체크포인트에도 올리지 않는다.
-- `git push` / 배포는 **항상 수동**이며 파이프라인에서 차단된다(`settings.json` deny).
+- `git push` / 배포는 **항상 수동**이며 파이프라인에서 차단된다 — Claude 호스트는 `settings.json` deny로,
+  Codex·Antigravity 호스트는 그 deny가 미치지 않으므로 역할 지시 + reviewer의 `check-scope.py` diff/시크릿
+  검사로 강제한다(`security.md` 머리글).
 
 ### 3.6 수동 사이클 ↔ 파이프라인 단계 매핑
 
