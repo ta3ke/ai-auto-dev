@@ -807,6 +807,21 @@ driver self-tests green. Derivatives: python `43665e3`, nodejs `36ce5b6`, polygl
 `07cc90c` (Unity's `auto-dev.md` / `process.md` / `ADOPTION.md` / F9 schema mirrored by hand).
 Methodology anchor `324cae4` → `fe7f750` (no effect on its text).
 
+### 2026-10-17 — `impl_backend=codex` pipeline-level reference (`auto-python-dev`, branch `e2e-impl-codex`).
+
+Owner: "남은 일 바로 진행 GO" (recorded as the PLAN approval). `ic_extend_001` (`WindowCounter.extend`)
+scaffolded by hand with no per-feature `impl_backend`, so the config default `codex` + `impl_agent.cmd
+= "codex app-server"` applied; driven headless by `orchestrate.ps1` — the first run with its new
+`--permission-mode bypassPermissions`. Plan → spec → tasks → resource (clean-skip) → implement →
+verify → done in 6 steps, 18:43–19:01 UTC. The implementer subagent ran `run-impl-agent.ps1` through
+PowerShell (no denial — the bypass fix holds); the driver logged userAgent 0.163.0 and a completed turn
+in 99.7 s with no server request; the implement checkpoint `5e28a80` holds only
+`window_counter.py`, the new test file, `_impl.md` (front matter complete, AC-1..8 claimed) and the
+state; reviewer PASS (`0861344`), `overall_pass=true`, unit 27/27; re-checked independently (clean →
+runners → summarize, preflight READY, `check-scope` 0 hits). Branch kept as the reference; checkout
+back to `main`. Not seen: the "codex exec on a shared daemon" question (this path uses `app-server`
+over stdio, not `exec`).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

@@ -268,8 +268,12 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   a scratch clone of `auto-python-dev` (0.162.1: exit 0, only the contract's files + `_impl.md`) and
   one live driver turn after the CLI update (0.163.0 — the thread/turn/initialize shapes the driver
   uses are unchanged). All four derivatives' configs now say `impl_agent.cmd = "codex app-server"`
-  (2026-10-17); the adopters' still say `codex mcp-server`. No pipeline-level feature has run on this
-  backend yet. **Installed host CLIs (2026-10-17):** codex-cli 0.163.0 (npm, updated), Claude Code
+  (2026-10-17); the adopters' still say `codex mcp-server`. **Pipeline-level reference:**
+  `ic_extend_001` on `auto-python-dev` branch `e2e-impl-codex` (kept) — config default
+  `impl_backend=codex`, headless `orchestrate.ps1` (with the bypass flag), plan → done in 6 steps /
+  19 min; the implement step's Codex turn ran through `run-impl-agent.ps1` → `codex app-server`
+  (99.7 s, zero server requests), the checkpoint held only the contract's files + `_impl.md`, an
+  independent reviewer PASS, `overall_pass=true` (unit 27/27, re-checked), no denied tool call. **Installed host CLIs (2026-10-17):** codex-cli 0.163.0 (npm, updated), Claude Code
   2.1.299 and `agy` 1.4.0 — their updates (2.1.301 / `agy update`) were deferred by the owner because
   other sessions were running on the same binaries.
 
