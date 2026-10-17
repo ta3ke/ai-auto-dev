@@ -377,8 +377,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 ## Live adopters (outside this workspace)
 
-All three are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives
-in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to all three: the next sync also carries the
+Two live adopters, EGtoR and MyLifeDigitalTwin, both deriving from `auto-polyglot-dev`. (SaltParty —
+`C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` — is **discontinued**, owner 2026-10-17: no sync guidance
+is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a maintained derivative.)
+Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives
+in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to both: the next sync also carries the
 `codex app-server` driver (template `324cae4` — `mcp_impl_driver.py` / its test byte-identical, the
 contract bump and wording by enrich); each adopter's own config still names `codex mcp-server`, which
 codex-cli 0.162+ lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
@@ -456,11 +459,6 @@ and `preflight.ps1` (runs `test-quick-review.py`) by enrich. What the next sync 
   Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
   backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
   without FR ids / kind line / non-goals), not tool defects.
-- **SaltParty** — `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` (next anchor = unity HEAD). Two
-  both-changed decisions at the merge: keep its local mcp-json capture or follow hook-only; accept
-  `spec` → planner. Everything since 2026-07-02 rides along — the stage tools, the archive tooling, the
-  Antigravity adapter, the non-ASCII-path / LF fix (`0a25cba`; its docs are Korean), and portfolio
-  Phase 1 (`tree-lock` only — `worktree` lanes are forbidden for Unity).
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin` ← `auto-polyglot-dev`, synced at polyglot
   `dd8a893` (its third sync of 2026-10-16; ledger `docs/ai-dev/UPSTREAM.md`). Its register:
   `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, no `_selftest` /

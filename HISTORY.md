@@ -1078,6 +1078,14 @@ batch narrowing and the fast DoD exception, §3.6 rows for the decision and rele
 "빠른 모드" (Tier 0, the fast profile, the batch gate, F5/F6, Tier 2, `/pipeline-settings`), §4 and §6
 rows; alignment anchor `3511a0f` → `bb9d543`.
 
+### 2026-10-17 — SaltParty discontinued; dropped from the live adopters.
+
+The owner: "SaltParty는 개발중단되었다. 앞으로 신경쓰지마." Its last sync was `auto-unity-dev` `8aa78f3`
+(2026-07-07, its commit `5ed5614` — the mcp test results had already gone hook-only there, which the
+root `CLAUDE.md` still listed as an open decision). Removed from `CLAUDE.md` "Live adopters" (one line
+records the discontinuation) and from the fast-mode proposal's adopter rollout; `auto-unity-dev` stays a
+maintained derivative. Earlier entries that mention SaltParty are history and stay as written.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
