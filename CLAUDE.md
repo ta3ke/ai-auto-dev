@@ -165,7 +165,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_impl.md`) **open with YAML front matter** the tooling reads — the implementation gate requires the
   `_impl.md` block (`task`/`backend`/`changed`/…); the reviewer treats it as the implementer's claim.
 - The PLAN scaffold ships `decision: undecided`; the plan gate passes when `approved` is the first
-  token after `decision:` (bold and a trailing sign-off are fine; the scaffold's choice list is not).
+  token after `decision:` (bold and a trailing sign-off are fine; the scaffold's choice list is not) on the
+  decision line of the Direction-approval section's own body (gate token `section_approval`; a `###`
+  sub-section's bullets never count; the last line there decides; without that section, the document's
+  first decision line).
   `done` carries `status=passed` — or `status=closed` (+ `closed_reason`) when the owner closed the feature
   with `/decisions <id> close dropped|cancelled|superseded` (owner-only; a closed prerequisite never releases
   a dependent: `dependency-closed` is a human stop); terminal blocks carry `status=blocked`; **recoverable pauses**
@@ -263,8 +266,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 23, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
-  37, decisions 14, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
+  self-tests green: check-gate 24, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
+  37, decisions 15, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -400,8 +403,9 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**MyLifeDigitalTwin is synced to polyglot `cf0c962`** (2026-10-18, `0c7de7d`); **EGtoR to `c6f7ebc`**
-(2026-10-17, `f4ee7433`), its `cf0c962` sync in progress. Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
+**Both are synced to polyglot `cf0c962`** (2026-10-18 — MyLifeDigitalTwin `0c7de7d`, EGtoR `1c45fe81` +
+`34935717`). **Their next sync is polyglot `a2795fb`** (template `f2500a4`, 7 files: EGtoR requests ㉙ ㉚ ㉛
+below). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
 portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record and fast mode
 Phases 0–2 + Tier 2. The `cf0c962` sync (the prompts of 2026-10-18, delta `c6f7ebc..cf0c962`, 9 commits,
 33 files) carries: the backend / agent / Unity settings and `/new-feature
@@ -412,19 +416,24 @@ schemas (`models`, `impl_agent.model` / `effort`, `portfolio.priority`; state `s
 `closed_reason`), `codex.md`, `agy.md`, the shared skills. By enrich: `auto-dev.md`, `implementer.md`,
 `process.md`, `new-feature.md`, `pipeline-settings.md`, `decisions.md`, `orchestrate.ps1`, `preflight.ps1`.
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`. Its register at `c6f7ebc` (fourth sync): `fast` by default;
-  `strict_paths` = the defaults + 12 PascalCase domain paths; portfolio `tree-lock`, `max_parallel` 2 (the
-  backlog Stage column written only at `done`); `verify.task_require=["validation"]`, `batch_size` 3; the
-  source verify model (the conductor runs the sequence); compressed doc stages as a fast-only exception;
-  `impl_agent.cmd="codex app-server"` with `impl_backend=claude` (so its resource stage stays the external
-  agent's — ㉖ changes nothing there); the 24 `state.json` normalizations done. At the next sync its local
-  `test-decisions.py` edit is superseded by ㉒ (back to byte-identical); its PascalCase `strict_paths`
-  variants become redundant with ㉔ (optional cleanup); its local "insert the backlog row at the track
-  position" (`8597313a`) can give way to `config.portfolio.priority` (㉓); its dropped / cancelled features
-  can be closed with `/decisions <id> close` (㉘). Its requests ⑦-3 ⑧ ⑪ ⑬ were confirmed resolved on its own
-  data. Still open (this workspace's backlog): ㉕ an owner-accepted environment-caused red (Docker-less
-  integration makes every batch red — a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰
-  (⑮ — the gates cannot attribute the global logs to the task under review — is the next candidate).
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `cf0c962` (fifth sync, a full re-review on the owner's word:
+  its 45 engine documents switched to the donor's language — English, with its adaptations re-applied — and
+  its identity documents updated; `test-decisions.py` back to byte-identical). Register: `fast` by default;
+  `strict_paths` = defaults + its PascalCase domain paths; portfolio `tree-lock` ×2 with `priority`; the
+  backlog Stage column written only at `done`; `task_require=["validation"]`, `batch_size` 3; the source
+  verify model; compressed doc stages as a fast-only exception; `impl_agent.cmd="codex app-server"` with
+  `impl_backend=claude` (its resource stage stays the external agent's); models — conductor `opus`/high,
+  reviewer `xhigh`, impl-agent `gpt-6-astra`/high; the 24 `state.json` normalizations done. Gates at the sync:
+  preflight READY ×3 backends, 13 self-tests PASS, smoke verify (`--require validation`, the quick set)
+  `overall_pass=true`. Re-measured on its data: ⑱ ⑲ ⑳ ㉑ ㉒ ㉓ ㉔ ㉖ ㉗ resolved (⑦-3 ⑧ ⑪ ⑬ earlier). Its new
+  requests ㉙ (the ⑱ rule read a sub-section's other decision bullet — a done feature's plan gate PASS→FAIL),
+  ㉚ (close refused on a terminal block, so its two dropped / cancelled features could not be closed — ㉘) and
+  ㉛ (history status enum lacked `closed`) are fixed in template `f2500a4`; **at its next sync it should set
+  `gate_tokens.section_approval: ["방향성 승인"]`** (without it the plan gate falls back to the first decision
+  line, so a re-approval appended below a hold is not read) and then close
+  `self_consumption_reward_exclusion` / `cm_maker_article_content_type` with `/decisions <id> close`. Still
+  open: ㉕ (an owner-accepted environment-caused red — Docker-less integration makes every batch red; a
+  proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ (⑮, log attribution, is the next candidate).
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `cf0c962` (full re-review; 33 files updated
   from source, its `security.md` T2 / `reviewer.md` #6 adaptations dropped — engine docs now source wording;
   gates: check-gate verdicts unchanged, preflight READY ×3 backends, smoke verify `overall_pass=true`, unit

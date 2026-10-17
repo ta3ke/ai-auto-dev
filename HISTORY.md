@@ -1176,6 +1176,20 @@ priority=`); vendored ×4 (polyglot `0b1239c`, `cf0c962`). Self-tests: check-gat
 22, decisions 14, archive 37, settings 16; drift `OK=92` ×3 / unity `OK=65`; preflight READY ×4. Both adopters
 turned out synced at `c6f7ebc`, so their next-sync prompts were regenerated at polyglot `cf0c962`.
 
+### 2026-10-18 — both adopters synced to polyglot `cf0c962`; EGtoR's ㉙ ㉚ ㉛ fixed (template `f2500a4`), vendored ×4.
+
+MyLifeDigitalTwin (`0c7de7d`) and EGtoR (`1c45fe81` + `34935717`, a full re-review that moved its 45 engine
+documents to the donor's language) synced to `cf0c962`. EGtoR re-measured ⑱ ⑲ ⑳ ㉑ ㉒ ㉓ ㉔ ㉖ ㉗ as resolved on its
+data and reported three new defects, two of them introduced by this workspace's ⑱/㉘ round: ㉙ — "the last
+decision line decides" read a `### 추가 사람 결정` sub-section's own decision bullet inside the approval section
+and failed a done feature's plan gate (the ⑱ test had only covered two adjacent lines); ㉚ — `cmd_transition`
+refuses every transition from stage=blocked, so the owner could not close its two terminal-blocked features;
+㉛ — the history items' status enum lacked `closed`. The owner chose (multiple choice): the approval section's
+own body via a new gate token `section_approval` (default "approval"), the last line there deciding, the first
+decision line of the document when there is no such section; close allowed from a terminal block. Verified on a
+copy of EGtoR's `account_rbac_permission_inventory` PLAN (approved, with and without the token). check-gate 24,
+decisions 15, state-step 46; drift `OK=92` ×3 / unity `OK=65`; preflight READY ×4; polyglot `a2795fb`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
