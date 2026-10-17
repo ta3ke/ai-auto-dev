@@ -863,6 +863,38 @@ Observed, not changed: no repo's `.claude/settings.json` allows `python tools/st
 `check-gate`/`check-scope`), so an interactive non-bypass conductor is prompted for every stage-tool call
 — `dispatch` included; headless runs pass the bypass flag.
 
+### 2026-10-17 — fast mode re-reviewed and written up as a proposal (template `docs/ai-dev/proposals/fast-mode.md`).
+
+The owner asked for a "fast mode" — fewer strict reviews, verifications, device observations,
+subagent waits and advisor calls — designed, not implemented. A first draft built on eight adopter
+session logs ranked the levers wrong; the re-review measured EGtoR's 184 feature `state.json`
+histories (2,156 transitions) and re-counted the sessions' `AskUserQuestion` calls per call. What the
+data said: the roles' and conductor's own work is **9 %** of a feature's lead time (759 h of 8,785 h);
+46 % is queueing behind other features and 36 % is pausing while the loop works elsewhere; the loop
+was working 32 % of the calendar (56 % in the last six weeks) with 3–4 features open; a finished
+feature costs 12 steps / 4.8 own-step hours (28 min per step; `verify` median 25 min, p90 74 min;
+EGtoR `validation`+`unit` 4.5 min, `integration` the long pole and 2 h only on the WAN fallback). Of
+52 h of human waits in 83 widget calls, deploy/operations questions asked in the same session were
+19.3 h and "which feature next" 11.4 h — neither a pipeline stage; the "soft" design decisions were
+32 calls but 4.8 h, and MyLifeDigitalTwin's `CLAUDE.md` carries the owner's 2026-10-15 instruction
+to ask such decisions with options. Little's law (WIP × work ÷ utilization ≈ 4 × 4.8 h ÷ 0.56 ≈ 34 h)
+matches the measured lead times and ranks the levers: utilization (run unattended) first, work per
+feature second, WIP third. The proposal therefore has three tiers — Tier 0 never-block defaults
+(decision ledger `DECISIONS-PENDING.md` + `/decisions`, backlog-order next-work via the existing
+`portfolio.py plan`, `done` without confirmation, a release ledger outside the loop, `max_parallel`
+as an activation cap, no mid-loop housekeeping questions); Tier 1 the `fast` profile
+(approval-by-request with a planner `DEVIATION` field, recommended defaults on an `ASSUMPTIONS.md`
+record scoped to pipeline roles, `[manual]` ACs deferred to a `/qa-batch` with `QA-PENDING.md`,
+`config.verify.task_require` quick gates per task via the existing `summarize-loop.py --require` with
+the full gate at the DoD, a gate-failure ladder, computed escalation to `strict` on
+`config.strict_paths` / repeated failure, profile in `config.profile` + a PLAN.md `- Profile:` line
+read by `check-gate`, no state-schema change); Tier 2 deferred (doc-stage compression, risk-triggered
+review). Dropped: preflight caching, multi-stage headless steps, advisor limits. Six owner decisions
+are listed in the proposal's §9 (Tier 0 for every profile; re-scoping the ask-with-options rule;
+approval-by-request; `done` with pending QA; task gates `validation,unit`; EGtoR's portfolio
+adoption in its sync guidance). Measurement scripts: `proposals/fast-mode/measure/` (read-only,
+stdlib). Nothing is in force; the proposal is template-only in the manifest.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
