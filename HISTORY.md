@@ -1145,6 +1145,16 @@ Polyglot commits `c689621`, `6ead356`, `8d9ed70`, `9fde997`. Not live: an intera
 run with these set (each consumer was exercised alone). The adopter sync prompts handed out on 2026-10-17 pin
 polyglot `c6f7ebc` and carry none of this.
 
+### 2026-10-18 — adopter sync prompts re-pinned to polyglot `f4fdcdf`.
+
+Neither adopter sync had started (owner's choice in the widget), so the EGtoR and MyLifeDigitalTwin prompts
+were regenerated at polyglot `f4fdcdf` (delta `dd8a893..f4fdcdf`: 28 commits, the same 78 files): section A
+(anchor, delta, the optional two-pass split now ending at `f4fdcdf`) and section D gained the settings
+themes (D-9 backend / agent / Unity knobs, D-10 model and effort); EGtoR's F gained the Korean
+`orchestrate.ps1` / `new-feature.md` / `pipeline-settings.md` transplant items and the advice to leave
+`config.models` unset at the sync; MyLifeDigitalTwin's F gained the same advice. The superseded `c6f7ebc`
+pair is no longer to be run.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

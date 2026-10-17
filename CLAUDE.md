@@ -439,9 +439,9 @@ Tier 2** (template `bb9d543`): `quick-review.py` + test, `check-gate.py` / `chec
 schema's `fast_options` byte-identical (Unity: by hand into its F9 schema); `auto-dev.md` Tier 2 + the
 one-step exception, the architect's compressed run, the implementer's AC-tagged tests, the reviewer's
 triggered / DoD-wide review, `process.md` "Compressed doc stages" / "Risk-triggered review", `loop.md`
-and `preflight.ps1` (runs `test-quick-review.py`) by enrich. **After the 2026-10-17 sync prompts' anchor
-(polyglot `c6f7ebc`)** — so in the sync after the one they run now — come the backend / agent / Unity
-settings (template `844c7cb` + `793d4d6`, polyglot `7343c35` + `8944716`): `pipeline-settings.py` + test, the shared `new-feature`
+and `preflight.ps1` (runs `test-quick-review.py`) by enrich. **The sync prompts re-issued on 2026-10-18 pin
+polyglot `f4fdcdf`** (replacing the 2026-10-17 pair at `c6f7ebc`), so the sync they run also carries the
+backend / agent / Unity settings (template `844c7cb` + `793d4d6`, polyglot `7343c35` + `8944716`): `pipeline-settings.py` + test, the shared `new-feature`
 skill, `codex.md`, `agy.md` byte-identical; `new-feature.md` `--backend <impl_backend>` and
 `pipeline-settings.md` by enrich — and the model / effort settings (template `ac23147` + `8575bba` + `47bb1ef` +
 `f456f90`, polyglot `c689621` + `6ead356` + `8d9ed70` + `9fde997`): `pipeline-settings.py`, `portfolio.py`,
