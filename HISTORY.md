@@ -992,6 +992,15 @@ verify is a tamper-gate pause. Both have regression cases that fail on the old c
 typed into four vendor messages (`3e1f0a4` for `315c0c6`) was corrected by message-only amend before
 anything else touched them (local, unpushed).
 
+**Review after the E2E** (`fba670e`, vendored ×4): the DEVIATION branch, which the E2E never reached,
+was broken — under `fast` the approval line reads approved from birth, and both `portfolio.py`'s
+`plan_approved` (it overrode the human-gate skip) and the conductor's step-2 re-evaluation ("re-read
+the approval line") would have taken it for the owner's answer and bypassed the pause. Now
+`plan_approved` counts only under `strict` (a fast pause re-dispatches on `/decisions`' `resume`) and the
+latest `plan` ledger entry is the fast plan gate's human input (open → stop, accept → pass, revise →
+re-dispatch the planner, hold → stay). Regression case (fails on the old code); portfolio 16 → 17.
+Unit-tested only — no live DEVIATION run.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

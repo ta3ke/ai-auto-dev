@@ -241,7 +241,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 18, check-scope 15, state-step 43, portfolio 16, dispatch 24, archive
+  self-tests green: check-gate 18, check-scope 15, state-step 43, portfolio 17, dispatch 24, archive
   34, decisions 10, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -298,6 +298,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   commits. It surfaced two defects, fixed template-first (`315c0c6` escaped-pipe cell split in `reject`
   — the damaged row repaired in `258685b`; `faba067` the QA self-test read the live `QA-PENDING.md`).
   The rework feature's own `AC-9 [manual]` and assumptions A-1/A-2 are left pending for the owner.
+  Review then found the DEVIATION-pause path (never reached by this E2E) broken — the by-request
+  approval line was read as the owner's answer — fixed in `fba670e` (unit-tested only).
   Owner answers simulated by the operator session.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
@@ -369,7 +371,7 @@ byte-identical; the seeds `DECISIONS-PENDING.md` / `RELEASES.md`; `auto-dev.md` 
 `loop.md`, `process.md` "Decision ledger", `new-feature.md`, `decisions.md`, the planner / architect /
 implementer `OPTIONS:`/`RECOMMENDED:` fields and `preflight.ps1` (runs `test-decisions.py`) by enrich —
 plus the backlog-order fix (`d5caa79`: the dispatcher ranked only backticked ids). And **fast mode
-Phase 1** (template `057464a` + `315c0c6` + `faba067`): `check-gate.py` / `decisions.py` /
+Phase 1** (template `057464a` + `315c0c6` + `faba067` + `fba670e`): `check-gate.py` / `decisions.py` /
 `archive-features.py` / `state-step.py` + tests, the shared `new-feature` / `auto-dev` / `qa-batch`
 skills, `_TEMPLATE/ASSUMPTIONS.md` and the config schema's `profile` byte-identical (a Unity-derived
 adopter adds `profile` to its F9 schema variant and the PLAN `- Profile:` / SPEC `[manual]` lines to
