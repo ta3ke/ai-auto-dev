@@ -400,11 +400,11 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both synced to polyglot `c6f7ebc` on 2026-10-17** (EGtoR `f4ee7433`, MyLifeDigitalTwin `a054429`):
-everything since `dd8a893` is in — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
+**MyLifeDigitalTwin is synced to polyglot `cf0c962`** (2026-10-18, `0c7de7d`); **EGtoR to `c6f7ebc`**
+(2026-10-17, `f4ee7433`), its `cf0c962` sync in progress. Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
 portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record and fast mode
-Phases 0–2 + Tier 2. **Their next sync** — the prompts of 2026-10-18 pinned at polyglot `cf0c962`, delta
-`c6f7ebc..cf0c962` (9 commits, 33 files) — carries: the backend / agent / Unity settings and `/new-feature
+Phases 0–2 + Tier 2. The `cf0c962` sync (the prompts of 2026-10-18, delta `c6f7ebc..cf0c962`, 9 commits,
+33 files) carries: the backend / agent / Unity settings and `/new-feature
 --backend` (template `844c7cb` + `793d4d6`); the model / effort settings (`ac23147`, `8575bba`, `47bb1ef`,
 `f456f90`, `7fca37c`); EGtoR's requests ⑱ ⑲ ⑳ ㉑ ㉒ ㉔ ㉗ (`92b41d9`), ㉖ the resource rule (`63653f1`), ㉘ the
 owner close and ㉓ the dispatcher priority (`71457d5`). Byte-identical: the tools and their tests, both
@@ -425,11 +425,16 @@ schemas (`models`, `impl_agent.model` / `effort`, `portfolio.priority`; state `s
   data. Still open (this workspace's backlog): ㉕ an owner-accepted environment-caused red (Docker-less
   integration makes every batch red — a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰
   (⑮ — the gates cannot attribute the global logs to the task under review — is the next candidate).
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`. Register: `impl_backend: "claude"`,
-  `projects[]` = workspace · api (off) · shared · android, English template headings (the default gate
-  tokens), Korean feature docs and `project/*`, the drift-check skipped as WARN (no template repo there);
-  after its `c6f7ebc` sync it set `mode=fast`, `parallel=3`, `batch=5`, `batch-idle=true` (`d01d8d0`). Its
-  next sync is the same delta; nothing adopter-specific is pending beyond its register.
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `cf0c962` (full re-review; 33 files updated
+  from source, its `security.md` T2 / `reviewer.md` #6 adaptations dropped — engine docs now source wording;
+  gates: check-gate verdicts unchanged, preflight READY ×3 backends, smoke verify `overall_pass=true`, unit
+  331/331). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android,
+  English template headings (the default gate tokens), Korean feature docs and `project/*`, the drift-check
+  skipped as WARN. Settings: `fast`, portfolio `tree-lock` ×3 with `priority: [email_login]`,
+  `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high, architect and
+  reviewer `effort: high`, impl-agent `gpt-6-astra`/medium (`codex app-server` wired, so its resource stage
+  stays the external agent's). Note: implementer `inherit` + conductor `opus` = the reviewer's model, so its
+  reviewer independence is heightened scrutiny only (the settings tool warns of it; the owner's call there).
 
 ## Routing rule (read this first)
 
