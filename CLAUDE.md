@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-17):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=82 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=55 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=90 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=63 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -104,7 +104,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 **Verdict and verification**
 - **The verdict is `overall_pass`** from the final full `summarize-loop.py` call — never an exit
-  code, never a single runner's per-stage summary. `clean-logs` runs FIRST (the no-stale-pass guarantee
+  code, never a single runner's per-stage summary. (The one sanctioned narrowing: a `fast` feature's
+  verify covers `check-gate`'s `verify_plan.this_verify` via `--require`, and the full set then runs in
+  the batch gate — `process.md` "Batch gate".) `clean-logs` runs FIRST (the no-stale-pass guarantee
   rests on it); a missing artifact / `ran=false` is not a pass. Parsers are **shape-strict** (a string
   `"false"` success, a non-object report, a non-boolean check → unreadable, never a pass, never a crash).
 - **A results file authored by any agent is verdict forging — no exceptions.** Verdict producers are
@@ -116,7 +118,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   decision ("hook-only"); a hook failure reads honestly as `ran=false`.
 - **`verify` runs `tools/preflight.ps1` as a tamper gate** before any verdict is read: verdict-engine
   truth table, MCP-driver self-test, frozen-set drift-check, encoding guard, and the dispatch /
-  check-gate / check-scope / state-step self-tests — all hard (polyglot adds its merge-junit test).
+  check-gate / check-scope / state-step / portfolio / decisions / batch-gate self-tests — all hard
+  (polyglot adds its merge-junit test).
 - **Reviewer independence is structural only when the reviewer's model differs from the
   implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` and `agy-native`
   share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
@@ -124,7 +127,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
-- **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles"; Phase 2 (F4–F6) waits for the owner.
+- **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles".
+- **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require`; `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -236,13 +240,14 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **Korean chat replies, English repository documents** (`.claude/loop.md` is intentionally Korean and
   marked so). `*.ps1` files are UTF-8 with BOM + CRLF (enforced by the encoding guard).
 
-## Verification baseline (as of 2026-10-16)
+## Verification baseline (as of 2026-10-17)
 
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 18, check-scope 15, state-step 43, portfolio 17, dispatch 24, archive
-  34, decisions 10, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
+  self-tests green: check-gate 20, check-scope 15, state-step 44, portfolio 18, dispatch 24, archive
+  35, decisions 11, batch-gate 8, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 6
+  (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
@@ -301,6 +306,21 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   Review then found the DEVIATION-pause path (never reached by this E2E) broken — the by-request
   approval line was read as the owner's answer — fixed in `fba670e` (unit-tested only).
   Owner answers simulated by the operator session.
+- **Fast mode Phase 2 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase2`**
+  (kept; 44 commits): the settings were applied through `/pipeline-settings` itself (preset
+  `solo-fast`, then `task-gate=validation batch=2 impl=claude` — the repository's `require` is
+  `validation,unit`, so without a smaller quick set nothing would batch; that is the derivatives'
+  default state). `fb_is_empty_001` and `fb_clear_001` reached `done` on `--require validation` with
+  `gate-pending` RELEASES rows; the dispatcher launched the batch gate at 2 (tree lock `_batch_gate`,
+  `fb_redact_001`'s doc stages running alongside) → PASS `f58be91`, rows `ready`. `fb_redact_001`
+  (`app/src/security/redact.py`) escalated to strict and took its own full gate. An operator-injected
+  `rate()` defect (`ac01f9d`, labelled) let `fb_span_001` pass its quick gate (its reviewer also spotted
+  the defect and proved it pre-existing, but demoted the feature for a real spec defect first); the
+  idle batch went red twice → FAIL `53f123e` → `batch_fix_20261017_1` (fast + `- Escalate:` → strict,
+  full gate unit 52/52) fixed it and credited the batch (`64118e6`). Re-checked: `overall_pass=true` on
+  the full gate, unit 52/52, preflight READY, drift `OK=90 FAIL=0`. The previous session ended mid-run;
+  the dispatcher re-launched the dead lock holder first as designed. Unit-tested only: `stuck`, F5
+  (a)/(b)/(c) live, the Codex/agy skills, the interactive `/loop` batch run, Unity's mirror.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
   0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
@@ -379,7 +399,17 @@ its own scaffolds by hand); the seed `QA-PENDING.md`; `auto-dev.md` "Profiles", 
 "Profiles", the roles' "Profile `fast`" sections and `OPTIONS`/`DEVIATION`/`ASSUMPTIONS` fields,
 `new-feature.md` `--profile`, `decisions.md` reject, `qa-batch.md`, `archive-features.md` by enrich.
 A translated scaffold keeps `/decisions`' plan answer valid only with `config.gate_tokens` set, and
-needs `gate_tokens.profile_prefix` / `manual_tag` if it translates those markers. What the next
+needs `gate_tokens.profile_prefix` / `manual_tag` / `escalate_prefix` if it translates those markers.
+And **fast mode Phase 2** (template `a5507ef` + `7bb67ab`): `batch-gate.py` / `pipeline-settings.py` /
+`check-gate.py` / `state-step.py` / `portfolio.py` / `decisions.py` / `archive-features.py` + tests,
+`portfolio.ps1`, the `gate-batch` / `pipeline-settings` / `auto-dev` skills and the config schema's
+`verify.*` / `strict_paths` byte-identical (Unity: by hand into its F9 schema; it batches only with a
+configured `verify.full_sequence`); the seed `GATE-PENDING.md`; `auto-dev.md` "Profiles" F4–F6,
+`process.md` "Batch gate" + the DoD exception, the reviewer's fast rules and `pre-existing` class,
+`loop.md`, `gate-batch.md`, `pipeline-settings.md`, `preflight.ps1` (runs `test-batch-gate.py`) and the
+"omit `--require`" exceptions in the reviewer / final-verify / AGENTS by enrich. Batching only bites
+where `task_require` is smaller than `require` — **EGtoR's case**: its `integration` suite (~3,700
+tests on PostgreSQL, the long pole) would leave every task verify and run once per batch. What the next
 sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its

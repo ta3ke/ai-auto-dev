@@ -1001,6 +1001,52 @@ latest `plan` ledger entry is the fast plan gate's human input (open → stop, a
 re-dispatch the planner, hold → stay). Regression case (fails on the old code); portfolio 16 → 17.
 Unit-tested only — no live DEVIATION run.
 
+### 2026-10-17 — fast mode Phase 2: the batch gate (F4 redirected by the owner), F5, F6, `/pipeline-settings` (template `a5507ef` + `7bb67ab`), vendored ×4, E2E reference.
+
+On "이어서 진행". Mid-implementation the owner added three requirements — the full gate after every
+implementation step is what slows real use; gather several features and run them together; a command
+to set mode, subagents, parallelism and gate handling — and asked for decisions as multiple choice from
+now on (memory updated). Eight multiple-choice decisions, all the recommended option (proposal §9,
+Phase 2 table): batch only the post-implementation full gate; due at 3 pending or idle; one clean retry
+then one fix feature, a second red batch stops; RELEASES `gate-pending` → `ready`; `strict_paths`
+default auth/payment/migrations/security; a pre-existing defect becomes a bug feature the feature waits
+on; the tamper gate unchanged; `/pipeline-settings`, refused while live.
+
+**Built:** `check-gate` `profile_effective` / `escalations` (F6, monotonic) and `verify_plan` with the
+`verify.gate_coverage` guard and the `pre-existing` class (20); `tools/batch-gate.py` (+ test 8, hard in
+preflight) and the seed `GATE-PENDING.md`; the dispatcher runs a due batch before new tree-stage
+launches and when idle, sweeps `_batch_gate` only when its process is gone, ends on `stuck` (18);
+`decisions.py spawn` (mechanical registration, `--full-gate`) (11); `state-step --depends-add` with a
+second-`pre-existing` loop guard and `GATE-PENDING.md` in the done outputs (44); archive holds
+gate-pending features (35); `tools/pipeline-settings.py` (+ test 6, not in preflight) with
+`/pipeline-settings` (multiple-choice offer without arguments) and `/gate-batch`; schema `verify.*` /
+`strict_paths`. Drift `OK=90` ×3 / unity `OK=63` (eight newly compared paths).
+
+**Review before vendoring caught** two holes on the batch gate's failure path: the fix feature, itself
+`fast`, would have verified on the quick set its failure lies outside of (it now escalates through a
+PLAN `- Escalate:` line written by `spawn --full-gate` and its GATE-PENDING `failed →` row, and credits
+the batch at `done`); and F5(c) could spawn bug features forever (a second `pre-existing` pause is
+refused → a `review` entry). It also asked to align the wording that said "omit `--require`" (reviewer,
+final-verify, AGENTS, process.md), to run the batch gate in the background from `/loop` (10-minute
+foreground cap), and to warn on a `mode=` change about in-flight features without a PLAN Profile line.
+Kept out: a preflight cache (the owner's "gate" was the full gate; a cache in gitignored `.pipeline/`
+would be forgeable) — preflight measured at ~70 s per verify, a candidate for later.
+
+**E2E reference** — `auto-python-dev` branch `e2e-fast-phase2` (kept, 44 commits), settings applied
+through `/pipeline-settings` (preset `solo-fast`, then `task-gate=validation batch=2 impl=claude`):
+two fast features done on the quick gate → the batch fired at 2 → PASS `f58be91`, RELEASES `ready`;
+`fb_redact_001` (`app/src/security/`) escalated and took its own full gate; an operator-injected `rate()`
+defect (`ac01f9d`) let `fb_span_001` through its quick gate (its reviewer proved the defect pre-existing
+but demoted the feature for a real AC-3/FR-2 contradiction first — CLASSIFY is single-valued), the
+idle batch went red on both attempts → FAIL `53f123e` → `batch_fix_20261017_1` (escalated, full gate,
+unit 52/52) → `done` with the credit `64118e6`. The previous session ended while the fix feature's
+verify ran; the next dispatcher run re-launched the dead lock holder first, as designed. Re-checked:
+`overall_pass=true` (full gate), unit 52/52, preflight READY, drift `OK=90 FAIL=0`. Found and fixed
+template-first: a demotion note the conductor had already tagged was tagged twice (`7bb67ab`).
+Side observation: `test-mcp-impl-driver.py` fails only when run as `python -X utf8` (tasklist's Korean
+cp949 message cannot be decoded by the reader thread → `stdout=None`); preflight runs it without the
+flag and passes — pre-existing, invocation-specific.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
