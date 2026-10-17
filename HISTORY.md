@@ -943,6 +943,14 @@ rule); the headless conductor ran the spec planner in the background and waited 
 dispatch record. `DECISIONS-PENDING.md` is refreshed only by `/decisions`, so between owner sessions it
 can lag the per-feature files — `/decisions` and `portfolio.py status` are the live views.
 
+**Follow-up after review** (`a5b02ab`, vendored ×4): at `max_parallel` ≥ 2 a plan step already running
+did not count toward the activation cap, so it and another approved plan could both leave `plan` past
+it — the E2E at `max_parallel: 1` could not show it (the global limit masked it; the E2E predates the fix
+and its behaviour is unchanged by it). Regression case added (fails on the old count); `test-decisions.py`
+now runs its CLI case with `sys.executable` (preflight runs it under `$PythonPath`). Re-checked after the
+vendor: drift `OK=79` ×3 / unity `OK=52 EXC=16 WARN=11`, FAIL=0; preflight READY ×3 (+ python with
+`-ImplBackendOverride agy-native`), unity "READY only for an 'mcp' backend run" (no `UNITY_PATH`).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

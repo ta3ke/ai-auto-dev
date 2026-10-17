@@ -122,16 +122,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
-**Fast mode — Tier 0 is in force (Phase 0, template `4896645` + `d5caa79`)**
-- **The loop never asks.** No conductor asks a human mid-flight (no question widget, no chat question,
-  no "close it?", no deploy or housekeeping question): every stop that waits on a human is one entry in
-  the feature's decision ledger (`docs/ai-dev/features/<id>/decisions.json`, `tools/decisions.py`, with
-  the role's `OPTIONS:`/`RECOMMENDED:`) and pauses only that feature; the loop moves on in backlog order,
-  the owner answers with `/decisions` (Codex/agy: the `decisions` skill), and the answered entry is the
-  next step's gate input. `done` is never confirmed; each `done` appends a `RELEASES.md` row; deploys
-  stay the owner's. `max_parallel` is also the WIP cap (features waiting on a human hold no slot).
-  Spec: `process.md` "Decision ledger (the loop never asks)"; Phase 1/2 (`fast` profile) start on the
-  owner's word — proposal `auto-dev-template/docs/ai-dev/proposals/fast-mode.md` §6/§9.
+**Fast mode — Tier 0 (in force, template `4896645` + `d5caa79` + `a5b02ab`)**
+- **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)"; Phase 1/2 wait for the owner (proposal `fast-mode.md` §6/§9).
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -291,7 +283,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   fz_reset_001 1` committed only the ledger + index and marked the resume; the next `run` re-dispatched
   it, the planner recorded the answer in SPEC (OD-1 ← D2), `done` (exit 0). Integrated tree
   `overall_pass=true`, unit 37/37, preflight READY, drift `OK=79 FAIL=0`; 21 commits. The owner's
-  answers were simulated by the operator session.
+  answers were simulated by the operator session. (It predates `a5b02ab` — a running plan step now holds
+  its cap slot — which changes nothing at `max_parallel: 1`.)
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
   0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
@@ -356,7 +349,7 @@ mechanism behind the report); the `FINAL_ANSWER` re-wait of `fe7f750` closes it.
 also makes its conductor run the full gate and its reviewer re-run suites (2–3 runs a task, a full
 gate ~2 h): the reviewer's reuse-or-regenerate rule of `3511a0f` is the both-changed decision there.
 The tools are inert without a record, so taking them before the prose changes nothing. And it carries
-**fast mode Phase 0** (template `4896645` + `d5caa79`): `decisions.py` / `state-step.py` /
+**fast mode Phase 0** (template `4896645` + `d5caa79` + `a5b02ab`): `decisions.py` / `state-step.py` /
 `portfolio.py` + their tests, `codex.md`, `agy.md`, `.agents/skills/{auto-dev,decisions}`
 byte-identical; the seeds `DECISIONS-PENDING.md` / `RELEASES.md`; `auto-dev.md` "The loop never asks",
 `loop.md`, `process.md` "Decision ledger", `new-feature.md`, `decisions.md`, the planner / architect /
