@@ -1155,6 +1155,27 @@ themes (D-9 backend / agent / Unity knobs, D-10 model and effort); EGtoR's F gai
 `config.models` unset at the sync; MyLifeDigitalTwin's F gained the same advice. The superseded `c6f7ebc`
 pair is no longer to be run.
 
+### 2026-10-18 — EGtoR's sync requests reviewed with the owner; ⑱–㉘ (except ㉕) fixed template-first, vendored ×4.
+
+EGtoR synced to polyglot `c6f7ebc` (2026-10-17, `f4ee7433`) and filed requests ⑳–㉘ plus a re-measurement
+(⑦-3 ⑧ ⑪ ⑬ resolved). Each item was checked against the template before anything changed: all nine were real,
+and two were wider than filed — ㉑ also made the dispatcher skip a translated dependency pause as "paused"
+forever once its prerequisite finished, and ㉒ concerned five self-tests that read the live `_TEMPLATE`
+(four passed vacuously on a translated scaffold; `test-decisions` failed it — reproduced on an EGtoR-like
+Korean scaffold: old FAIL, new PASS). ㉖ was a contradiction inside the template (owner_for and the schema vs
+`auto-dev.md`, `process.md`, `implementer.md`, the preflight message and the settings warning). The owner chose
+in two multiple-choice rounds: fix ㉑ ㉒+⑲ ⑳ ㉔, unify ㉖ on "the implementer runs the generators when no agent
+is wired", add ⑱ and ㉗, design ㉘ (stage=done + status=closed, a closed prerequisite never releases a
+dependent, owner-only `/decisions <id> close`) and ㉓ (feature-id globs); ㉕ and ⑮ wait for proposals.
+
+Commits: template `92b41d9` (the `[depends→]` tag + `dependency_pause` / `unmet_depends`, self-tests under the
+live gate_tokens, header-driven backlog row, case-insensitive strict paths, last decision line, sign-off
+tokens), `63653f1` (the resource rule), `71457d5` (owner close, `dependency-closed`, archive / dispatcher
+handling, schema `status=closed` + `closed_reason`, `config.portfolio.priority`, `/pipeline-settings
+priority=`); vendored ×4 (polyglot `0b1239c`, `cf0c962`). Self-tests: check-gate 23, state-step 46, portfolio
+22, decisions 14, archive 37, settings 16; drift `OK=92` ×3 / unity `OK=65`; preflight READY ×4. Both adopters
+turned out synced at `c6f7ebc`, so their next-sync prompts were regenerated at polyglot `cf0c962`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

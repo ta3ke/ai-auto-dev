@@ -144,8 +144,13 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   "Mechanized halves" / "Failure classification and demotion" and `auto-dev.md` steps 4–6; this file
   does not restate them. Two rules are doctrine: a `deterministic` hit is §3 evidence and every
   `candidate` is the reviewer's call; the only texts the tools read back are the protocol tokens
-  (`config.gate_tokens`) and the history tags `[demote→<stage>]` / `[reconcile→<stage>]` — every
-  other text they write is a replaceable default.
+  (`config.gate_tokens`) and the history tags `[demote→<stage>]` / `[reconcile→<stage>]` /
+  `[depends→<id>]` / `[pre-existing→<id>]` / `[closed→<reason>]` — every other text they write is a
+  replaceable default (a translated conductor's dependency pause is recognized by its tag, never its words).
+- **The resource stage is the external agent's whenever one is wired** (always under `impl_backend=codex`);
+  under `impl_backend=claude` with no agent wired (`impl_agent.cmd` empty, non-Unity) the `implementer`
+  subagent writes and runs the generator scripts itself, with the same evidence (the generator in the change
+  set + the `_impl.md` note, checked by the reviewer). Unity's asset generation is always the external agent's.
 - **One role in flight per feature; the conductor waits and never does a role's work.** The conductor
   brackets every hand-off with `state-step.py dispatch start --role <role>` / `dispatch end` (template
   `3511a0f`; the record `.pipeline/portfolio/dispatch/<id>.json` is kept in every mode). While it
@@ -161,7 +166,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `_impl.md` block (`task`/`backend`/`changed`/…); the reviewer treats it as the implementer's claim.
 - The PLAN scaffold ships `decision: undecided`; the plan gate passes when `approved` is the first
   token after `decision:` (bold and a trailing sign-off are fine; the scaffold's choice list is not).
-  `done` always carries `status=passed`; terminal blocks carry `status=blocked`; **recoverable pauses**
+  `done` carries `status=passed` — or `status=closed` (+ `closed_reason`) when the owner closed the feature
+  with `/decisions <id> close dropped|cancelled|superseded` (owner-only; a closed prerequisite never releases
+  a dependent: `dependency-closed` is a human stop); terminal blocks carry `status=blocked`; **recoverable pauses**
   (`status=blocked`, stage kept, usually `human_gate=true`) are re-evaluated by the next step —
   `.claude/loop.md` and `orchestrate.ps1` never treat them as terminal before a step has run.
 - `max_iterations` precedence is `state.json`: `state-step transition` copies the Task Contract's
@@ -256,8 +263,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 21, check-scope 15, state-step 44, portfolio 19, dispatch 26, archive
-  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 15
+  self-tests green: check-gate 23, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
+  37, decisions 14, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -390,103 +397,39 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 Two live adopters, EGtoR and MyLifeDigitalTwin, both deriving from `auto-polyglot-dev`. (SaltParty —
 `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` — is **discontinued**, owner 2026-10-17: no sync guidance
 is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a maintained derivative.)
-Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives
-in each adopter's `docs/ai-dev/UPSTREAM.md`. Common to both: the next sync also carries the
-`codex app-server` driver (template `324cae4` — `mcp_impl_driver.py` / its test byte-identical, the
-contract bump and wording by enrich); each adopter's own config still names `codex mcp-server`, which
-codex-cli 0.162+ lacks, so switching its `impl_agent.cmd` is that adopter's decision at the sync.
-It also carries the host alignment of template `fe7f750` — above all the command-argument fix
-(`$1` → `$0` in `.claude/commands/*`: on current Claude Code `$1` is the *second* argument, so an
-adopter's `/new-feature <id> "<goal>"` takes the goal as the id) and `orchestrate.ps1`'s
-`--permission-mode bypassPermissions`. And it carries the role dispatch record of template `3511a0f`
-(the answer to the owner's "the conductor does not wait for its subagent" report, which EGtoR's logs
-never reproduced): `state-step.py` / `portfolio.py` / their tests, `codex.md`, `agy.md` and the
-shared skill byte-identical; `auto-dev.md`, `loop.md`, `process.md` "Role dispatch", `reviewer.md`
-and `orchestrate.ps1` by enrich. **For EGtoR the most urgent piece is older:** its `codex.md`
-(anchor `dd8a893`) says only "Then `wait_agent`" — on current Codex the v2 `wait_agent` returns no
-content and can wake early, which a Codex conductor can read as a finished role (the plausible
-mechanism behind the report); the `FINAL_ANSWER` re-wait of `fe7f750` closes it. EGtoR's register
-also makes its conductor run the full gate and its reviewer re-run suites (2–3 runs a task, a full
-gate ~2 h): the reviewer's reuse-or-regenerate rule of `3511a0f` is the both-changed decision there.
-The tools are inert without a record, so taking them before the prose changes nothing. And it carries
-**fast mode Phase 0** (template `4896645` + `d5caa79` + `a5b02ab`): `decisions.py` / `state-step.py` /
-`portfolio.py` + their tests, `codex.md`, `agy.md`, `.agents/skills/{auto-dev,decisions}`
-byte-identical; the seeds `DECISIONS-PENDING.md` / `RELEASES.md`; `auto-dev.md` "The loop never asks",
-`loop.md`, `process.md` "Decision ledger", `new-feature.md`, `decisions.md`, the planner / architect /
-implementer `OPTIONS:`/`RECOMMENDED:` fields and `preflight.ps1` (runs `test-decisions.py`) by enrich —
-plus the backlog-order fix (`d5caa79`: the dispatcher ranked only backticked ids). And **fast mode
-Phase 1** (template `057464a` + `315c0c6` + `faba067` + `fba670e`): `check-gate.py` / `decisions.py` /
-`archive-features.py` / `state-step.py` + tests, the shared `new-feature` / `auto-dev` / `qa-batch`
-skills, `_TEMPLATE/ASSUMPTIONS.md` and the config schema's `profile` byte-identical (a Unity-derived
-adopter adds `profile` to its F9 schema variant and the PLAN `- Profile:` / SPEC `[manual]` lines to
-its own scaffolds by hand); the seed `QA-PENDING.md`; `auto-dev.md` "Profiles", `process.md`
-"Profiles", the roles' "Profile `fast`" sections and `OPTIONS`/`DEVIATION`/`ASSUMPTIONS` fields,
-`new-feature.md` `--profile`, `decisions.md` reject, `qa-batch.md`, `archive-features.md` by enrich.
-A translated scaffold keeps `/decisions`' plan answer valid only with `config.gate_tokens` set, and
-needs `gate_tokens.profile_prefix` / `manual_tag` / `escalate_prefix` if it translates those markers.
-And **fast mode Phase 2** (template `a5507ef` + `7bb67ab`): `batch-gate.py` / `pipeline-settings.py` /
-`check-gate.py` / `state-step.py` / `portfolio.py` / `decisions.py` / `archive-features.py` + tests,
-`portfolio.ps1`, the `gate-batch` / `pipeline-settings` / `auto-dev` skills and the config schema's
-`verify.*` / `strict_paths` byte-identical (Unity: by hand into its F9 schema; it batches only with a
-configured `verify.full_sequence`); the seed `GATE-PENDING.md`; `auto-dev.md` "Profiles" F4–F6,
-`process.md` "Batch gate" + the DoD exception, the reviewer's fast rules and `pre-existing` class,
-`loop.md`, `gate-batch.md`, `pipeline-settings.md`, `preflight.ps1` (runs `test-batch-gate.py`) and the
-"omit `--require`" exceptions in the reviewer / final-verify / AGENTS by enrich. Batching only bites
-where `task_require` is smaller than `require` — **EGtoR's case**: its `integration` suite (~3,700
-tests on PostgreSQL, the long pole) would leave every task verify and run once per batch. And **fast mode
-Tier 2** (template `bb9d543`): `quick-review.py` + test, `check-gate.py` / `check-scope.py` /
-`codex-dispatch.py` / `pipeline-settings.py` + tests, `codex.md`, `agy.md`, the auto-dev skill and the
-schema's `fast_options` byte-identical (Unity: by hand into its F9 schema); `auto-dev.md` Tier 2 + the
-one-step exception, the architect's compressed run, the implementer's AC-tagged tests, the reviewer's
-triggered / DoD-wide review, `process.md` "Compressed doc stages" / "Risk-triggered review", `loop.md`
-and `preflight.ps1` (runs `test-quick-review.py`) by enrich. **The sync prompts re-issued on 2026-10-18 pin
-polyglot `f4fdcdf`** (replacing the 2026-10-17 pair at `c6f7ebc`), so the sync they run also carries the
-backend / agent / Unity settings (template `844c7cb` + `793d4d6`, polyglot `7343c35` + `8944716`): `pipeline-settings.py` + test, the shared `new-feature`
-skill, `codex.md`, `agy.md` byte-identical; `new-feature.md` `--backend <impl_backend>` and
-`pipeline-settings.md` by enrich — and the model / effort settings (template `ac23147` + `8575bba` + `47bb1ef` +
-`f456f90`, polyglot `c689621` + `6ead356` + `8d9ed70` + `9fde997`): `pipeline-settings.py`, `portfolio.py`,
-`codex-dispatch.py`, `mcp_impl_driver.py`, `run-impl-agent.ps1` + their tests, the config schema (`models`,
-`impl_agent.model` / `effort`), `codex.md`, `agy.md` and the shared `auto-dev` skill byte-identical;
-`orchestrate.ps1` (EGtoR's is a Korean adaptation — transplant by meaning) and `pipeline-settings.md` by enrich. What the next sync of each must carry:
+Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
+adopter's `docs/ai-dev/UPSTREAM.md`.
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
-  third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,
-  `config.gate_tokens` set for its Korean scaffold, `_impl.md`/`_review.md` front matter, the Codex
-  adapter declared through `config.codex.handoff`, the archive tooling — all in; its register pins
-  planner=plan·spec, the reviewer-runs-the-verify-sequence model, build scripts gated by the reviewer,
-  and "the REWORK budget follows the tool"). Its next sync carries polyglot HEAD: the 2026-10-16
-  stage-tool fixes (next-task budget, kept `iteration`, replaceable overflow/guard texts, the
-  conductor-path contract skip, T4 deletions, `_pipeline-config.ps1` as a producer — its donor requests
-  ⑦-3/⑧/⑪/⑬), the first-token approval wording in the PLAN scaffold / `auto-dev.md` /
-  `new-feature.md`, and the Antigravity (`agy-native`) host adapter (`docs/ai-dev/agy.md`, the static
-  `.agents/agents/<role>/agent.md` definitions, shared `.agents/skills/*`, `codex-dispatch.py` /
-  `state-step.py` / `preflight.ps1` / schema updates, `codex.md`'s host guard — its Codex conductor
-  must then pass `stop-check --host codex`, or its own `codex-native` features stop on the guard), and
-  the non-ASCII-path / LF fix of the stage tools (`0a25cba` — `core.quotePath=false` in the three
-  `git()` helpers, LF writes; `summarize-loop.py` is check-only, so its one-line `newline` change
-  travels by semantic enrich — the fix matters to its Korean-named documents), and portfolio Phase 1
-  (`tree-lock`: `state-step.py` lock verbs + `tools/portfolio.*` byte-identical, the `auto-dev.md` /
-  `loop.md` / skill lock points and `process.md` "Portfolio parallelism" by enrich — **trap:** its
-  conductor rewrites the `PROJECT.md` backlog Stage column on every transition, where the template
-  writes that file only at `done` under the lock; with concurrent doc stages that becomes an unlocked
-  shared-file write, so its register must either confine the column update to `done` or keep portfolio
-  mode off). **Owner decision 2026-10-17 (fast mode #6): this sync adopts `config.portfolio`
-  (`tree-lock`, `max_parallel` 1–2 — the activation cap)** once that Stage-column rewrite is confined
-  to `done`; with it the never-ask rule makes its loop advance to the next feature on every pause.
-  Still open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
-  Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
-  backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
-  without FR ids / kind line / non-goals), not tool defects.
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin` ← `auto-polyglot-dev`, synced at polyglot
-  `dd8a893` (its third sync of 2026-10-16; ledger `docs/ai-dev/UPSTREAM.md`). Its register:
-  `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, no `_selftest` /
-  sample projects, English template headings (the default gate tokens pass; `gates.spec_review` off),
-  Korean feature docs and `project/*`, the drift-check skipped as WARN (no template repo there). It is
-  the **donor** of the non-ASCII-path / LF fix (`email_login` t05 — three Korean-named documents; its
-  patch applied verbatim as `0a25cba`, with regression tests added upstream). Its next sync carries
-  polyglot HEAD: that fix, the 2026-10-16 stage-tool fixes and first-token wording, and the Antigravity
-  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Its 2026-10-15 rule "what a human must decide is asked with options" survives Phase 0 — the ledger still carries options and a recommendation, `/decisions` asks them — but no longer in the middle of a loop; under the `fast` profile its *pipeline roles* default on the record instead (fast-mode #2, in force since Phase 1) while interactive sessions keep the rule — adopting `fast` there is its own decision at the sync. Until then its reviewer confirms
-  Korean-path changes by hand.
+**Both synced to polyglot `c6f7ebc` on 2026-10-17** (EGtoR `f4ee7433`, MyLifeDigitalTwin `a054429`):
+everything since `dd8a893` is in — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
+portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record and fast mode
+Phases 0–2 + Tier 2. **Their next sync** — the prompts of 2026-10-18 pinned at polyglot `cf0c962`, delta
+`c6f7ebc..cf0c962` (9 commits, 33 files) — carries: the backend / agent / Unity settings and `/new-feature
+--backend` (template `844c7cb` + `793d4d6`); the model / effort settings (`ac23147`, `8575bba`, `47bb1ef`,
+`f456f90`, `7fca37c`); EGtoR's requests ⑱ ⑲ ⑳ ㉑ ㉒ ㉔ ㉗ (`92b41d9`), ㉖ the resource rule (`63653f1`), ㉘ the
+owner close and ㉓ the dispatcher priority (`71457d5`). Byte-identical: the tools and their tests, both
+schemas (`models`, `impl_agent.model` / `effort`, `portfolio.priority`; state `status=closed` +
+`closed_reason`), `codex.md`, `agy.md`, the shared skills. By enrich: `auto-dev.md`, `implementer.md`,
+`process.md`, `new-feature.md`, `pipeline-settings.md`, `decisions.md`, `orchestrate.ps1`, `preflight.ps1`.
+
+- **EGtoR** — `C:\bck\works\EGtoR\sources`. Its register at `c6f7ebc` (fourth sync): `fast` by default;
+  `strict_paths` = the defaults + 12 PascalCase domain paths; portfolio `tree-lock`, `max_parallel` 2 (the
+  backlog Stage column written only at `done`); `verify.task_require=["validation"]`, `batch_size` 3; the
+  source verify model (the conductor runs the sequence); compressed doc stages as a fast-only exception;
+  `impl_agent.cmd="codex app-server"` with `impl_backend=claude` (so its resource stage stays the external
+  agent's — ㉖ changes nothing there); the 24 `state.json` normalizations done. At the next sync its local
+  `test-decisions.py` edit is superseded by ㉒ (back to byte-identical); its PascalCase `strict_paths`
+  variants become redundant with ㉔ (optional cleanup); its local "insert the backlog row at the track
+  position" (`8597313a`) can give way to `config.portfolio.priority` (㉓); its dropped / cancelled features
+  can be closed with `/decisions <id> close` (㉘). Its requests ⑦-3 ⑧ ⑪ ⑬ were confirmed resolved on its own
+  data. Still open (this workspace's backlog): ㉕ an owner-accepted environment-caused red (Docker-less
+  integration makes every batch red — a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰
+  (⑮ — the gates cannot attribute the global logs to the task under review — is the next candidate).
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`. Register: `impl_backend: "claude"`,
+  `projects[]` = workspace · api (off) · shared · android, English template headings (the default gate
+  tokens), Korean feature docs and `project/*`, the drift-check skipped as WARN (no template repo there);
+  after its `c6f7ebc` sync it set `mode=fast`, `parallel=3`, `batch=5`, `batch-idle=true` (`d01d8d0`). Its
+  next sync is the same delta; nothing adopter-specific is pending beyond its register.
 
 ## Routing rule (read this first)
 
