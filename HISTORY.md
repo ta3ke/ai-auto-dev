@@ -1047,6 +1047,37 @@ Side observation: `test-mcp-impl-driver.py` fails only when run as `python -X ut
 cp949 message cannot be decoded by the reader thread → `stdout=None`); preflight runs it without the
 flag and passes — pre-existing, invocation-specific.
 
+### 2026-10-17 — fast mode Tier 2 (D compressed doc stages, E risk-triggered review) under `fast` (template `bb9d543`), vendored ×4, E2E reference; methodology updated.
+
+The owner said Phase 3 runs on their own after the EGtoR sync ("필요시 요청하겠다"), then asked for Tier 2 and
+the methodology update without waiting for that measurement. Four multiple-choice decisions, all the
+recommended option (proposal §9, Tier 2 table): both D and E; D keeps the existing documents (one
+architect run, the doc gates chained in one step — no lite BRIEF, no new gate rules or scaffold); E calls
+the reviewer only on triggers and always at the last task; `fast` only.
+
+**Built:** `check-gate` `tier2` (effective fast only, `config.fast_options`) and `verify.review_kind` (a
+mechanical review stands only for a non-last fast task) (21); `tools/quick-review.py` (+ test 4, hard in
+preflight) — green summary covering `this_verify`, check-scope clean, the `_impl.md` claims, each covered
+AC id in a test the task changed → a `reviewer: mechanical` PASS record, any trigger → the reviewer; it and
+`batch-gate.py` added to check-scope's verdict producers; `codex-dispatch` `compressed_doc_stages` /
+`quick_review` (25); schema `fast_options`; `/pipeline-settings` knobs `compress-docs` / `risk-review`.
+Prose: `auto-dev.md` Tier 2 + the one-step exception, the architect's compressed run, AC-tagged tests,
+the reviewer's triggered and DoD-wide review, `process.md` "Compressed doc stages" / "Risk-triggered
+review", `loop.md`, `codex.md` / `agy.md` / the skill. Drift `OK=92` ×3 / unity `OK=65`.
+
+**E2E reference** — `auto-python-dev` branch `e2e-fast-tier2` (kept): `ft_pair_001` (fast, two tasks, no
+shared resource), 21:42–22:12 local: the compressed plan step (one architect run → SPEC, DESIGN, TASKS,
+two contracts, RESOURCES clean-skip; three transitions in one step, checkpoint `d1abf90`, ~10 min), the
+resource step with no role run (`032e85b`), t01 on the mechanical review (`187124f`, ~2 min, no reviewer),
+t02 with the reviewer over both checkpoints (`28a935d`). Re-checked `overall_pass=true`, unit 28/28,
+preflight READY, drift `OK=92 FAIL=0`. No defect surfaced.
+
+**Methodology** (`ai-dev-methodology.md`, Korean): principle 9 "the loop never asks" and the fast-mode
+nuance of principle 8; §3.1 plan gate (ledger / approval by request), §3.2 routing exception, §3.3 the
+batch narrowing and the fast DoD exception, §3.6 rows for the decision and release ledgers, a new §3.9
+"빠른 모드" (Tier 0, the fast profile, the batch gate, F5/F6, Tier 2, `/pipeline-settings`), §4 and §6
+rows; alignment anchor `3511a0f` → `bb9d543`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

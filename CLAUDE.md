@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-17):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=90 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=63 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=92 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=65 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -118,7 +118,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   decision ("hook-only"); a hook failure reads honestly as `ran=false`.
 - **`verify` runs `tools/preflight.ps1` as a tamper gate** before any verdict is read: verdict-engine
   truth table, MCP-driver self-test, frozen-set drift-check, encoding guard, and the dispatch /
-  check-gate / check-scope / state-step / portfolio / decisions / batch-gate self-tests — all hard
+  check-gate / check-scope / state-step / portfolio / decisions / batch-gate / quick-review self-tests — all hard
   (polyglot adds its merge-junit test).
 - **Reviewer independence is structural only when the reviewer's model differs from the
   implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` and `agy-native`
@@ -129,6 +129,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
 - **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles".
 - **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require`; `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
+- **Tier 2 under `fast` only** (`config.fast_options`, default on): the plan step goes to the architect, which writes every doc-stage artifact in one run, and the conductor chains the plan → spec → tasks gates in one step (the one exception to "one stage step per invocation"); a non-last task is reviewed mechanically by `tools/quick-review.py` unless a trigger fires, and the last task always gets the reviewer over every task (`check-gate` `verify.review_kind`). Strict and escalated features keep the canonical routing and a reviewer per task. Spec: `process.md` "Compressed doc stages" / "Risk-triggered review".
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -245,8 +246,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 20, check-scope 15, state-step 44, portfolio 18, dispatch 24, archive
-  35, decisions 11, batch-gate 8, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 6
+  self-tests green: check-gate 21, check-scope 15, state-step 44, portfolio 18, dispatch 25, archive
+  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 6
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -321,6 +322,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   the full gate, unit 52/52, preflight READY, drift `OK=90 FAIL=0`. The previous session ended mid-run;
   the dispatcher re-launched the dead lock holder first as designed. Unit-tested only: `stuck`, F5
   (a)/(b)/(c) live, the Codex/agy skills, the interactive `/loop` batch run, Unity's mirror.
+- **Fast mode Tier 2 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-tier2`** (kept;
+  settings through `/pipeline-settings`: preset `solo-fast`, `impl=claude`): `ft_pair_001` (fast, two
+  tasks, no shared resource) — one architect run wrote SPEC / DESIGN / TASKS / both contracts / the
+  RESOURCES clean-skip record, and the conductor chained plan → spec → tasks in one step (`d1abf90`,
+  ~10 min); the resource step ran no role (`032e85b`); t01 passed on `tools/quick-review.py`'s mechanical
+  review (`187124f`, ~2 min, no reviewer — the conductor log says so); t02, the last task, got the
+  reviewer over both checkpoints (`28a935d`, "the first model review of t01's checkpoint"). Plan → done in
+  ~29 min / 6 steps; re-checked `overall_pass=true`, unit 28/28, preflight READY, drift `OK=92 FAIL=0`.
+  Unit-tested only: a compressed chain that stops at a failing gate, quick-review's triggers live, the
+  Codex/agy routing fields live.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
   0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
@@ -409,8 +420,13 @@ configured `verify.full_sequence`); the seed `GATE-PENDING.md`; `auto-dev.md` "P
 `loop.md`, `gate-batch.md`, `pipeline-settings.md`, `preflight.ps1` (runs `test-batch-gate.py`) and the
 "omit `--require`" exceptions in the reviewer / final-verify / AGENTS by enrich. Batching only bites
 where `task_require` is smaller than `require` — **EGtoR's case**: its `integration` suite (~3,700
-tests on PostgreSQL, the long pole) would leave every task verify and run once per batch. What the next
-sync of each must carry:
+tests on PostgreSQL, the long pole) would leave every task verify and run once per batch. And **fast mode
+Tier 2** (template `bb9d543`): `quick-review.py` + test, `check-gate.py` / `check-scope.py` /
+`codex-dispatch.py` / `pipeline-settings.py` + tests, `codex.md`, `agy.md`, the auto-dev skill and the
+schema's `fast_options` byte-identical (Unity: by hand into its F9 schema); `auto-dev.md` Tier 2 + the
+one-step exception, the architect's compressed run, the implementer's AC-tagged tests, the reviewer's
+triggered / DoD-wide review, `process.md` "Compressed doc stages" / "Risk-triggered review", `loop.md`
+and `preflight.ps1` (runs `test-quick-review.py`) by enrich. What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,

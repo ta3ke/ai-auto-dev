@@ -21,7 +21,11 @@
 7. **민감정보·금지 파일 보호** — `.env`·`*.key`·`*.pem` 등 시크릿은 읽기·출력·커밋 금지. 의존성·lock·CI 설정
    변경은 사람 승인 후 진행
 8. **쓰는 자와 판정하는 자를 분리** — 구현한 세션·모델이 자기 결과를 판정하지 않는다. 판정은 요약이나
-   주장이 아니라 **산출물**(테스트 결과·diff·검증 리포트)로 내린다
+   주장이 아니라 **산출물**(테스트 결과·diff·검증 리포트)로 내린다. (`fast` 프로파일에서는 마지막이 아닌
+   task를 결정론적 도구가 먼저 걸러 트리거가 있을 때만 reviewer를 부르고, 기능의 DoD 리뷰는 항상 reviewer가
+   맡는다 — §3.9)
+9. **루프는 묻지 않는다** — 진행 중인 루프는 사람에게 질문하지 않는다. 사람이 정할 일은 결정 장부에 남기고
+   그 기능만 멈춘 채 다음 기능으로 넘어간다. 질문 하나가 열린 채 자리를 비우면 전체가 멈추기 때문이다(§3.9)
 
 ---
 
@@ -118,12 +122,12 @@
 > 루트(= 템플릿 리포와 별개의 자체 git 리포)에 있어 템플릿의 drift-check 거버넌스 **밖**이므로,
 > 둘의 정합은 자동 검사 없이 **수동으로** 지킨다.
 >
-> **정합 앵커:** `auto-dev-template` **`3511a0f`** (2026-10-17) 기준으로 대조 완료(`0a25cba` 이후의
-> `5f977f8`·`1e2bf6f` — 포트폴리오 병렬 1단계 `tree-lock` — 와 `f0fb8cc` — E2E 후속: 잠금 보유 기능의 사람
-> 대기, 기동별 로그, worktree 보류 설계의 `process.md` 흡수 — 와 `324cae4` — 구현 에이전트 전송의
-> `codex app-server` 전환 — 와 `3511a0f` — 역할 디스패치 기록·컨덕터 대기 규칙 — 를 원칙 5·§3.1·§3.2·§3.8에
-> 반영; `fe7f750`의 호스트 정렬은 이 장의 서술에 영향 없음). 다음 대조는
-> `git -C auto-dev-template log 3511a0f..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
+> **정합 앵커:** `auto-dev-template` **`bb9d543`** (2026-10-17) 기준으로 대조 완료. `3511a0f`(역할 디스패치 기록)
+> 이후의 빠른 모드 전체 — Phase 0 `4896645`·`d5caa79`·`a5b02ab`(묻지 않는 루프·결정 장부·릴리스 장부·WIP
+> 상한), Phase 1 `057464a`·`315c0c6`·`faba067`·`fba670e`(`fast` 프로파일·가정·`[manual]` QA 배치), Phase 2
+> `a5507ef`·`7bb67ab`(배치 게이트·strict 승격·실패 사다리·`/pipeline-settings`), Tier 2 `bb9d543`(문서 단계
+> 압축·위험 기반 리뷰) — 를 원칙 8·9·§3.1·§3.2·§3.3·§3.6·§3.9·§4·§6에 반영했다. 다음 대조는
+> `git -C auto-dev-template log bb9d543..HEAD -- docs/ai-dev/process.md docs/ai-dev/security.md
 > docs/ai-dev/codex.md docs/ai-dev/agy.md`로 그 뒤의 변경만 보면 된다(`codex.md`·`agy.md`는 각 호스트
 > 어댑터 규격 — §3.1·§3.2의 호스트 서술은 이 둘과 대조한다). `process.md`/`security.md` §3을 바꾸는
 > 템플릿 커밋은 이 장에 미치는 영향 유무를 `HISTORY.md`(워크스페이스)에 한 줄 남기고, 반영했으면 이
@@ -157,7 +161,9 @@ plan → spec → tasks → resource → implement → verify
   반환할 뿐). 매 스텝 시작 시 컨덕터는 `stage`를 디스크의 산출물과 대조해, 산출물이 비어 있는 가장
   앞 스테이지로 **되감은 뒤** 진행한다 — 중단된 실행이 산출물보다 앞선 상태로 남지 않게.
 - **`depends`**: 선행 기능이 모두 `done`(또는 아카이브됨, §3.7)일 때만 기능을 시작한다.
-- `plan` 게이트는 `PLAN.md`의 `decision:` 뒤 첫 토큰이 `approved`일 때 통과한다(사람 승인).
+- `plan` 게이트는 `PLAN.md`의 `decision:` 뒤 첫 토큰이 `approved`일 때 통과한다(사람 승인 — 승인 요청은
+  결정 장부 항목이고 소유자는 `/decisions`로 답한다). `fast` 프로파일에서는 요청 자체가 승인이고
+  planner의 `DEVIATION: none`이 함께 필요하다(§3.9).
 - **회복 가능한 정지**(`status=blocked` + `stage` 유지 + 보통 `human_gate=true`)는 사람이 해소하면
   같은 스테이지를 재시도한다. 종료 상태는 `done`(`status=passed`)과 종결 `blocked`뿐이다.
 - `implement` 스테이지명은 실행 계층에 따라 달라진다(Unity 파생은 `unity`).
@@ -172,7 +178,9 @@ plan → spec → tasks → resource → implement → verify
 - **스테이지 라우팅(모든 호스트 동일):** `plan`·`spec` → `planner` / `tasks` → `architect` /
   `resource`·`implement` → `implementer`(→ impl-agent에 위임) / `verify` → `reviewer`. 변형은 호스트
   슬롯(`config.codex`, 그 위에 키별로 머지되는 `config.agy` — 생략한 키는 codex 값을 상속)의
-  `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다.
+  `stage_roles`가 `spec`의 담당만 바꿀 수 있고, 그 외는 고정이다. 유일한 예외는 `fast` 프로파일의 문서
+  단계 압축(Tier 2 D)으로, `plan` 스텝을 `architect` 한 번에 맡겨 `plan`·`spec`·`tasks` 산출물을 함께
+  쓰게 한다(§3.9).
 - **구현 백엔드(`impl_backend`)는 세 부류:**
   - **`codex`(기본)** — 외부 구현 에이전트(impl-agent)를 **stdio JSON-RPC 서버**로 구동한다
     (`config.impl_agent.cmd`=예: `codex app-server`, 구버전 CLI나 다른 에이전트는 MCP 서버;
@@ -221,7 +229,9 @@ plan → spec → tasks → resource → implement → verify
 
 - 통과 여부는 loop-summary JSON에 기록되는 **`overall_pass`** 하나로 결정된다.
   **종료 코드(exit code)가 아니다.** 어느 러너의 per-stage 요약도 아니고, **`clean-logs`를 먼저 돌린 뒤
-  최종 full `summarize-loop.py` 호출**이 만든 값이다(stale pass 방지는 이 순서에 기댄다).
+  최종 full `summarize-loop.py` 호출**이 만든 값이다(stale pass 방지는 이 순서에 기댄다). 허용된 유일한
+  축소는 `fast` 기능의 빠른 게이트다 — 그 verify는 `check-gate`의 `verify_plan.this_verify`만 `--require`로
+  확인하고, 전체 스위트는 배치 게이트가 여러 기능에 한 번 돌린다(§3.9).
 - 산출물 누락 또는 `ran=false`는 **통과가 아니다** — "돌지 않았다"는 "통과"와 다르다. **필수 스위트**(기본
   `validation,unit`)에 **테스트가 0개면 실패**다(테스트 없는 조용한 통과 금지); `integration`은 기본
   선택이며 `config.require`로 필수화한다. 파서는 shape-strict다 — 문자열 `"false"`, 비객체 리포트,
@@ -244,7 +254,8 @@ plan → spec → tasks → resource → implement → verify
   `SPEC.md`의 모든 AC가 **동시에** 성립(누적 부분 통과가 아님), 최종 full `summarize-loop.py`가
   `overall_pass=true`, 전역 품질 기준(`PROJECT.md`) 충족, 산출물 존재
   (`PLAN`·`SPEC`·`DESIGN`·`TASKS`·`RESOURCES` + 각 task의 `_impl.md`/`_review.md`), devlog 1줄.
-  모두 성립할 때만 `stage=done` + `status=passed`. 그 green은 **그 기능이 실릴 통합 트리**에서의
+  모두 성립할 때만 `stage=done` + `status=passed`. **예외 — `fast` + 배치:** DoD도 빠른 게이트로 확인하고
+  기능은 `GATE-PENDING.md`에서 배치 게이트의 전체 판정을 기다린다(그동안 배포 불가, §3.9). 그 green은 **그 기능이 실릴 통합 트리**에서의
   green이다 — 한 작업 트리에서 기능을 직렬로 돌리는 지금은 그 트리가 곧 통합 트리이고, 여러 기능이
   동시에 진행돼도 트리 단계는 한 기능씩 배타적으로 돈다(2026-10-16 결정; 레인 모드가 생기면 머지 후
   재검증이 이 문장을 채운다).
@@ -296,6 +307,8 @@ plan → spec → tasks → resource → implement → verify
 | 커밋                | 스테이지별 auto-commit                     | 컨덕터                                 | 체크포인트 커밋 (green 보장은 `verify` 게이트)      |
 | 회고                | devlog                                     | 컨덕터(DoD 항목)                       | `devlog.md` 1줄                                     |
 | 정리                | `/archive-features` (§3.7)                 | `architect` + 사람(apply)              | `ARCHITECTURE.md`·`DECISIONS.md` 갱신 + `archive/INDEX.md` |
+| 사람 결정           | 결정 장부 (§3.9)                           | 소유자 (`/decisions`)                  | 기능별 `decisions.json` + 색인 `DECISIONS-PENDING.md` |
+| 배포                | 릴리스 장부 (§3.9)                         | 소유자 (별도 세션)                     | `RELEASES.md` 행 (`gate-pending` → `ready`)        |
 
 ### 3.7 완료 기능 정리 (아카이브)
 
@@ -342,6 +355,53 @@ plan → spec → tasks → resource → implement → verify
 - **DoD는 "그 기능이 실릴 통합 트리에서 green"**(§3.3) — 트리 스테이지가 직렬이라 각 기능의 verify는 앞서
   끝난 기능들이 이미 들어간 트리 위에서 돈다.
 
+### 3.9 빠른 모드 (fast mode)
+
+리드타임 실측(템플릿 `docs/ai-dev/proposals/fast-mode.md` §2)에서 역할·컨덕터가 실제로 일한 시간은 리드타임의
+9%였고, 나머지는 대기·정지였다. 그래서 속도의 첫 레버는 **사람이 없을 때도 루프가 돌게 하는 것**이고, 그다음이
+기능당 작업량(검증 빈도)이다. 빠른 모드는 판정 규칙(`overall_pass`·clean-first·위조 금지)·명시 경로 커밋·
+`forbidden_files`·정책 위반 재시도 불가·역할 한 번에 하나·컨덕터는 역할 산출물을 만들지 않는다는 불변식을
+그대로 두고 다음을 바꾼다.
+
+- **Tier 0 — 모든 프로파일의 기본값(루프는 묻지 않는다).** 사람을 기다리는 정지는 그 기능의 **결정 장부**
+  (`docs/ai-dev/features/<id>/decisions.json`, `tools/decisions.py`) 항목 하나 — 질문·역할이 낸 선택지·권장안·
+  막는 것 — 가 되고 그 기능만 멈춘다. 루프는 백로그 순서로 다음 기능으로 넘어가고, 소유자는 돌아와
+  `/decisions`(Codex/agy: `decisions` 스킬)로 답한다. 답이 기록된 항목이 다음 스텝의 게이트 입력이다. `done`은
+  확인받지 않고, `done`마다 `RELEASES.md`에 한 줄을 남기며 배포는 소유자의 별도 세션 몫이다. 다음 작업·하우스키핑도
+  묻지 않는다. 포트폴리오 모드의 `max_parallel`은 활성화 상한(WIP)도 겸한다 — 사람을 기다리는 기능은 자리를
+  차지하지 않는다.
+- **`fast` 프로파일.** `strict`(기본값)는 위 절들 그대로다. `config.profile` 또는 기능 `PLAN.md`의
+  `- Profile:` 줄로 고르고 `check-gate`가 하나의 값으로 판정한다(`profile` / `profile_effective`).
+  `fast`에서는 ① 요청 자체가 방향 승인이고 planner의 `DEVIATION`만 정지 사유다(F1), ② 하드게이트가 아닌
+  역할 결정은 권장안을 적용하고 `ASSUMPTIONS.md`에 기록한다 — 소유자는 `/decisions <id> reject A-n`으로
+  거부하고 거부는 rework 기능이 된다(F2), ③ 사람만 확인할 수 있는 `[manual]` AC는 `done`을 막지 않고
+  `QA-PENDING.md`에서 `/qa-batch`를 기다린다(F3). 하드게이트(시크릿·의존성·배포·파괴적 데이터 변경·요청 밖의
+  방향 변경·요청이 소유자에게 남긴 결정)는 프로파일과 무관하게 멈춘다. 대화형 설계 세션은 파이프라인 역할이
+  아니므로 "선택지로 묻는다" 규칙이 그대로 유효하다.
+- **배치 게이트(F4, 소유자 재지정).** 구현 직후의 전체 게이트가 실사용에서 가장 잦은 지연이라, `fast`에서는
+  매 verify(DoD 포함)가 빠른 세트 `config.verify.task_require`만 돌리고 전체 `config.require`는
+  `tools/batch-gate.py`가 **여러 기능에 한 번** 통합 트리 위에서 돌린다 — 대기 `batch_size`(기본 3)개이거나
+  더 진행할 기능이 없을 때. 실패하면 한 번 재시도(통과하면 flaky)하고, 그래도 실패하면 수정 기능 하나를
+  만든다(그 기능은 전체 게이트로 승격돼 수정을 증명한다). 연속 두 번 실패하면 자동 실행을 멈추고 소유자의
+  `/gate-batch`를 기다린다. 대기 중인 기능은 `RELEASES.md`에서 `gate-pending`(배포 불가)이고 통과하면 `ready`가
+  된다. 빠른 세트가 전체 세트보다 작을 때만 효과가 있다(예: 무거운 integration 스위트).
+- **strict 승격(F6)과 실패 사다리(F5).** `config.strict_paths`(기본 auth·payment·migrations·security)를
+  건드리는 계약, 두 번 실패한 task, 거부된 가정, 배치 수정 기능은 `fast`라도 strict로 돈다(단조 — 되돌아가지
+  않는다). 붉은 게이트는 묻지 않고 처리한다 — 깨끗한 재실행으로 통과하면 flaky, 환경 문제는 장부 항목,
+  기능의 기준 커밋에서도 재현되는 범위 밖 결함은 버그 기능을 만들고 그 기능을 기다린다(같은 기능에서 두 번째면
+  사람에게).
+- **Tier 2 — `fast`에서만.** (D) **문서 단계 압축**: `plan` 스텝에서 `architect` 한 번이 `PLAN`·`SPEC`·`DESIGN`·
+  `TASKS`·계약(공유 리소스가 없으면 `RESOURCES` 생략 기록까지)을 기존 양식대로 쓰고, 컨덕터가 세 문서 게이트를
+  한 스텝에 연달아 통과시킨다 — 게이트 규칙과 스캐폴드는 그대로다. (E) **위험 기반 리뷰**: 마지막이 아닌
+  task는 `tools/quick-review.py`가 빠른 게이트 green·`check-scope` 위반 0·`_impl.md`의 AC 주장·이번 task가
+  바꾼 테스트의 AC id를 확인해 트리거가 없으면 기계적 리뷰 기록을 남기고, 트리거가 있으면 reviewer를 부른다.
+  **마지막 task는 항상 reviewer**가 모든 task를 검토하는 기능 단위 리뷰를 한다. 둘 다 `config.fast_options`로
+  끌 수 있다.
+- **설정은 `/pipeline-settings`.** 모드·구현 담당과 역할별 모델·spec 담당·병렬 개수와 호스트 상한·게이트
+  방식(전체/빠른 스위트·배치 크기·idle 실행·strict 경로)·Tier 2 스위치를 이름 있는 노브와 프리셋(`solo-fast`·
+  `team-fast`·`strict`)으로 바꾼다. 로컬 스키마로 검증하고, reviewer와 implementer가 같은 모델이면 독립성 경고를
+  내며, 파이프라인이 도는 중에는 거부하고, 바뀐 경로만 커밋한다.
+
 ---
 
 ## 4. 세션 운용 패턴
@@ -359,6 +419,8 @@ plan → spec → tasks → resource → implement → verify
 | 검증 차례               | 구현한 세션을 닫고 **다른 세션(가능하면 다른 모델)**에서 산출물 기준으로 판정          |
 | 끝난 기능이 쌓임        | `/archive-features`로 라이브 셋만 남기고 `ARCHITECTURE.md`·`DECISIONS.md`에 접어 넣기   |
 | 컨텍스트가 길어짐       | 현재 기능 마무리 후 세션 종료 → 새 세션에서 문서 참조로 재시작                         |
+| 돌아와서 루프 상태 확인 | `/decisions`(열린 결정·가정·QA 대기) + `portfolio.py status` + `/gate-batch` — 답은 선택지로 기록 |
+| 운용 방식을 바꿀 때     | `/pipeline-settings` (프리셋 또는 노브) — 루프가 멈춘 상태에서                          |
 
 ---
 
@@ -395,3 +457,5 @@ plan → spec → tasks → resource → implement → verify
 - [ ] 명시 경로로만 커밋했음 (`git add -A` 미사용)
 - [ ] `git push`/배포는 수동으로 별도 수행
 - [ ] devlog 1줄 기록
+- [ ] (`fast`) 가정은 `ASSUMPTIONS.md`에, 미확인 `[manual]` AC는 `QA-PENDING.md`에, 전체 게이트 대기는
+      `GATE-PENDING.md`에 남아 있음 — 셋 다 비기 전에는 배포하지 않는다
