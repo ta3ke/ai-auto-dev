@@ -247,7 +247,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green: check-gate 21, check-scope 15, state-step 44, portfolio 18, dispatch 25, archive
-  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 6
+  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 10
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -429,7 +429,11 @@ Tier 2** (template `bb9d543`): `quick-review.py` + test, `check-gate.py` / `chec
 schema's `fast_options` byte-identical (Unity: by hand into its F9 schema); `auto-dev.md` Tier 2 + the
 one-step exception, the architect's compressed run, the implementer's AC-tagged tests, the reviewer's
 triggered / DoD-wide review, `process.md` "Compressed doc stages" / "Risk-triggered review", `loop.md`
-and `preflight.ps1` (runs `test-quick-review.py`) by enrich. What the next sync of each must carry:
+and `preflight.ps1` (runs `test-quick-review.py`) by enrich. **After the 2026-10-17 sync prompts' anchor
+(polyglot `c6f7ebc`)** — so in the sync after the one they run now — come the backend / agent / Unity
+settings (template `844c7cb` + `793d4d6`, polyglot `7343c35` + `8944716`): `pipeline-settings.py` + test, the shared `new-feature`
+skill, `codex.md`, `agy.md` byte-identical; `new-feature.md` `--backend <impl_backend>` and
+`pipeline-settings.md` by enrich. What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,

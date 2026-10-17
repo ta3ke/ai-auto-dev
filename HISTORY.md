@@ -1086,6 +1086,28 @@ root `CLAUDE.md` still listed as an open decision). Removed from `CLAUDE.md` "Li
 records the discontinuation) and from the fast-mode proposal's adopter rollout; `auto-unity-dev` stays a
 maintained derivative. Earlier entries that mention SaltParty are history and stay as written.
 
+### 2026-10-17 — settings: backend, agent and Unity knobs; `/new-feature --backend` (template `844c7cb`), vendored ×4.
+
+Asked whether the settings command can pick the driver / backend (codex, agy, claude): it could set the
+project default (`impl=`) only. The owner took all three proposed additions: `/pipeline-settings
+agent-cmd` / `agent-timeout` (`impl_agent.cmd` / `timeout` — warns on an unwired agent under `impl=codex`
+/ `claude` and on the dead `codex mcp-server`) and `unity-backend` (accepted only where
+`tools/run-unity-tests.ps1` exists: the template schema declares `unity_backend` for superset parity, so
+schema presence cannot tell a Unity stack); `impl=` now names the unfinished features without their own
+`state.impl_backend` that change host; `/new-feature --backend <impl_backend>` writes the feature's own
+transport (owner by host under `fast`; the report says which host runs it and warns about a disabled
+host or an empty agent command) — Unity's command already took a per-feature `cli`/`mcp` token and said
+"`impl_backend` is not taken here", now replaced. The shared `new-feature` skill accepts `--backend` and
+its stale `$1` became `$0`. Settings self-test 6 → 10, built so every derivative gets the same result; the live run surfaced a Phase 2 defect —
+"batch has no effect under mode strict" printed on every set under the default strict mode (the default batch
+size counted as set) — fixed in `793d4d6` (warns only when batch is set; the new case fails on the old code).
+Drift `OK=92` ×3 / unity `OK=65`, preflight READY ×4, the settings test green ×4. Live: a headless
+`/new-feature lb_probe_001 … --profile fast --backend codex-native` on a scratch clone of
+`auto-python-dev` wrote `impl_backend=codex-native`, `owner=codex`, `human_gate=false` (checkpoint `e4b2a88` in the
+clone), its report named the Codex host and the dispatcher, and `portfolio.py status` (after `parallel=1`) routed it
+to host `codex`; the settings CLI there printed the `codex mcp-server` warning and refused `unity-backend`. The two adopter
+sync prompts handed out the same day pin polyglot `c6f7ebc` and do not carry this.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
