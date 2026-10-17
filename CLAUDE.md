@@ -72,9 +72,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-10-16):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=75 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=48 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-10-17):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=79 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=52 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -121,6 +121,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` and `agy-native`
   share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
+
+**Fast mode — Tier 0 is in force (Phase 0, template `4896645` + `d5caa79`)**
+- **The loop never asks.** No conductor asks a human mid-flight (no question widget, no chat question,
+  no "close it?", no deploy or housekeeping question): every stop that waits on a human is one entry in
+  the feature's decision ledger (`docs/ai-dev/features/<id>/decisions.json`, `tools/decisions.py`, with
+  the role's `OPTIONS:`/`RECOMMENDED:`) and pauses only that feature; the loop moves on in backlog order,
+  the owner answers with `/decisions` (Codex/agy: the `decisions` skill), and the answered entry is the
+  next step's gate input. `done` is never confirmed; each `done` appends a `RELEASES.md` row; deploys
+  stay the owner's. `max_parallel` is also the WIP cap (features waiting on a human hold no slot).
+  Spec: `process.md` "Decision ledger (the loop never asks)"; Phase 1/2 (`fast` profile) start on the
+  owner's word — proposal `auto-dev-template/docs/ai-dev/proposals/fast-mode.md` §6/§9.
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -237,8 +248,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 15, state-step 42, portfolio 15, dispatch 24, archive
-  32, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
+  self-tests green: check-gate 17, check-scope 15, state-step 43, portfolio 16, dispatch 24, archive
+  32, decisions 8, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
@@ -270,6 +281,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `pf_*` features are the Phase 1 references alongside the `feas_*` ones. Its follow-ups landed as
   template `f0fb8cc` (vendored ×4): a lock holder that itself waits on a human (`plan.lock_stuck`) ends
   `run` with exit 2 instead of polling, one conductor log pair per launch, no CLIXML on stderr.
+- **Fast mode Phase 0 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase0`**
+  (kept; config `portfolio` = `tree-lock`, `max_parallel: 1`, `impl_backend=claude`): both features
+  registered by `/new-feature` (each wrote its `plan` ledger entry) and approved through `/decisions`;
+  one `portfolio.ps1 run` activated `fz_reset_001` alone (`fz_is_empty_001` waited `activation-cap`),
+  whose planner escalated an owner-reserved choice at `spec` → ledger entry D2 in its own checkpoint, the
+  step ended without a question, the pause freed the slot and the dispatcher took `fz_is_empty_001` to
+  `done` (release row in the done checkpoint) and ended (exit 2, "decisions pending"); `/decisions
+  fz_reset_001 1` committed only the ledger + index and marked the resume; the next `run` re-dispatched
+  it, the planner recorded the answer in SPEC (OD-1 ← D2), `done` (exit 0). Integrated tree
+  `overall_pass=true`, unit 37/37, preflight READY, drift `OK=79 FAIL=0`; 21 commits. The owner's
+  answers were simulated by the operator session.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
   0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
@@ -333,7 +355,14 @@ content and can wake early, which a Codex conductor can read as a finished role 
 mechanism behind the report); the `FINAL_ANSWER` re-wait of `fe7f750` closes it. EGtoR's register
 also makes its conductor run the full gate and its reviewer re-run suites (2–3 runs a task, a full
 gate ~2 h): the reviewer's reuse-or-regenerate rule of `3511a0f` is the both-changed decision there.
-The tools are inert without a record, so taking them before the prose changes nothing. What the next
+The tools are inert without a record, so taking them before the prose changes nothing. And it carries
+**fast mode Phase 0** (template `4896645` + `d5caa79`): `decisions.py` / `state-step.py` /
+`portfolio.py` + their tests, `codex.md`, `agy.md`, `.agents/skills/{auto-dev,decisions}`
+byte-identical; the seeds `DECISIONS-PENDING.md` / `RELEASES.md`; `auto-dev.md` "The loop never asks",
+`loop.md`, `process.md` "Decision ledger", `new-feature.md`, `decisions.md`, the planner / architect /
+implementer `OPTIONS:`/`RECOMMENDED:` fields and `preflight.ps1` (runs `test-decisions.py`) by enrich —
+plus the backlog-order fix (`d5caa79`: the dispatcher ranked only backticked ids). A translated
+scaffold keeps `/decisions`' plan answer valid only with `config.gate_tokens` set. What the next
 sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
@@ -357,8 +386,10 @@ sync of each must carry:
   conductor rewrites the `PROJECT.md` backlog Stage column on every transition, where the template
   writes that file only at `done` under the lock; with concurrent doc stages that becomes an unlocked
   shared-file write, so its register must either confine the column update to `done` or keep portfolio
-  mode off). Still
-  open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
+  mode off). **Owner decision 2026-10-17 (fast mode #6): this sync adopts `config.portfolio`
+  (`tree-lock`, `max_parallel` 1–2 — the activation cap)** once that Stage-column rewrite is confined
+  to `done`; with it the never-ask rule makes its loop advance to the next feature on every pause.
+  Still open on its side: 24 `state.json` normalizations by hand (22 off-enum `status`, 2 `done`/`pending`).
   Its remaining donor requests ⑨ ⑩ ⑫ ⑭–⑲ (`UPSTREAM.md`, third-sync entry) are this workspace's
   backlog, not sync items. Its remaining gate FAILs on historical docs are scaffold drift (old SPECs
   without FR ids / kind line / non-goals), not tool defects.
@@ -375,7 +406,7 @@ sync of each must carry:
   the **donor** of the non-ASCII-path / LF fix (`email_login` t05 — three Korean-named documents; its
   patch applied verbatim as `0a25cba`, with regression tests added upstream). Its next sync carries
   polyglot HEAD: that fix, the 2026-10-16 stage-tool fixes and first-token wording, and the Antigravity
-  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Until then its reviewer confirms
+  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Its 2026-10-15 rule "what a human must decide is asked with options" survives Phase 0 — the ledger still carries options and a recommendation, `/decisions` asks them — but no longer in the middle of a loop; whether its *pipeline roles* may instead default on the record is fast-mode #2 (Phase 1, answered yes, not yet built). Until then its reviewer confirms
   Korean-path changes by hand.
 
 ## Routing rule (read this first)

@@ -895,6 +895,54 @@ approval-by-request; `done` with pending QA; task gates `validation,unit`; EGtoR
 adoption in its sync guidance). Measurement scripts: `proposals/fast-mode/measure/` (read-only,
 stdlib). Nothing is in force; the proposal is template-only in the manifest.
 
+### 2026-10-17 — fast mode Phase 0 (Tier 0) implemented template-first (`4896645` + `d5caa79`), vendored ×4, E2E reference.
+
+The owner started the implementation with the six proposal decisions left blank, defined as "take the
+recommended value" — all six are yes (recorded in the proposal §9; only #1 and #6 act in Phase 0).
+Scope was Phase 0 only. **Built:** the decision ledger — `tools/decisions.py` (+ test, 8 cases, run hard
+by preflight) keeps one open entry per feature in `docs/ai-dev/features/<id>/decisions.json`
+(`add` / `resolve` by the conductor and `/new-feature`, `answer` by the owner's new `/decisions`
+command and its Codex/agy skill, `list` / `render` of the `DECISIONS-PENDING.md` index); the release
+ledger `RELEASES.md` (a row at every `done`, under the lock — `state-step.py commit-list` now expects it,
+state-step test 42 → 43); `max_parallel` as the WIP activation cap in `portfolio.py plan` (portfolio
+test 15 → 16); "The loop never asks" on every host (`auto-dev.md`, `loop.md`, `codex.md`, `agy.md`, the
+shared skill, `process.md` "Decision ledger (the loop never asks)", `conventions.md` §3) and the roles'
+`OPTIONS:` / `RECOMMENDED:` return fields. Drift baseline moved to `OK=79` (python / nodejs / polyglot)
+and `OK=52 EXC=16 WARN=11` (unity) — four newly compared paths, FAIL=0 throughout.
+
+**Departures from the proposal's §5, and why** (recorded in the proposal): (1) a project-level ledger
+written by every pausing conductor would be an unlocked shared file under concurrent doc stages — the
+EGtoR backlog-Stage-column trap again — so entries live in each feature's folder (its checkpoint
+commits them; `path_owner` keeps other features' entries out) and the project file is an index only
+`/decisions` writes; (2) §5 said `state-step.py` stays unchanged, but the release row would otherwise
+be a leftover at `done`; (3) D0-5 read literally (at most N past `plan`) contradicted D0-2 and the
+planned E2E — a feature paused on a human would hold the only slot at `max_parallel: 1` and idle the
+loop — so gated / paused / stalled / budget / host-unavailable features hold no slot and the cap is a
+wait; (4) the conductor must not invent a role's options, hence the new role fields; (5) `/new-feature`
+writes the `plan` entry because the dispatcher never launches an unapproved plan. Rejected on the way: a
+ledger mutex with its own commits (more machinery than per-feature files); `/decisions` writing SPEC
+or DESIGN rows (role work — the answer travels in the next dispatch message instead).
+
+**Defect found while preparing the E2E** (`d5caa79`, vendored ×4): `portfolio.py`'s backlog rank
+matched only a backticked id, while `/new-feature` writes the id cell bare — the dispatcher had been
+ordering by id, so "next work is the backlog order" did not hold. Regression case added.
+
+**E2E reference** — `auto-python-dev` branch `e2e-fast-phase0` (kept; `config.portfolio` tree-lock,
+`max_parallel: 1`, `impl_backend=claude`), 2026-10-17 05:20–05:42 UTC: `/new-feature` ×2 (each wrote its
+plan entry), `/decisions … approved` ×2; `portfolio.ps1 run` launched only `fz_reset_001`
+(`fz_is_empty_001`: `activation-cap`); its planner escalated the owner-reserved `reset()` return type at
+`spec` with two options and no recommendation → D2 in checkpoint `3b62782`, no question asked,
+`orchestrate.ps1` HUMAN_GATE; the dispatcher then ran `fz_is_empty_001` plan → done (`ea7647a`: backlog
+row, devlog, RELEASES row) and exited 2 naming D2. `/decisions fz_reset_001 1` committed only the ledger
+and the index (`277c842`) and set `resume`; the second run resumed the feature, the planner recorded the
+answer in SPEC (OD-1 ← D2, `a5f896e`), done at `39e2c2b`, exit 0. Re-checked by hand: `overall_pass=true`,
+unit 37/37, preflight READY, drift `OK=79 FAIL=0`, no live conductor, no dispatch record. The owner's
+answers were simulated by the operator session. Side observations: a headless `/new-feature` session
+rewrote `PROJECT.md` from CRLF to LF (content change one row; host editing behaviour, not a pipeline
+rule); the headless conductor ran the spec planner in the background and waited for it under the
+dispatch record. `DECISIONS-PENDING.md` is refreshed only by `/decisions`, so between owner sessions it
+can lag the per-feature files — `/decisions` and `portfolio.py status` are the live views.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
