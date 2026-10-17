@@ -951,6 +951,47 @@ now runs its CLI case with `sys.executable` (preflight runs it under `$PythonPat
 vendor: drift `OK=79` ×3 / unity `OK=52 EXC=16 WARN=11`, FAIL=0; preflight READY ×3 (+ python with
 `-ImplBackendOverride agy-native`), unity "READY only for an 'mcp' backend run" (no `UNITY_PATH`).
 
+### 2026-10-17 — fast mode Phase 1 (the `fast` profile: F1 · F2 · F3 + F7) implemented template-first (`057464a`), vendored ×4, E2E reference.
+
+On the owner's "진행". **Built:** profiles — `config.profile` (schema; Unity's F9 variant by hand) and a
+PLAN.md `- Profile:` line (scaffold placeholder, `/new-feature --profile`), resolved by `check-gate`
+into `profile` / `profile_source` on every stage, plus `manual_ac_ids` at spec/tasks (check-gate test
+17 → 18); F1 approval by request (`/new-feature --profile fast` writes the approval line, no plan
+ledger entry, `human_gate=false`; the plan step's planner returns `DEVIATION`, the fast plan gate needs
+`none`); F2 `_TEMPLATE/ASSUMPTIONS.md` written by planner/architect for non-hard-gate decisions, checked
+by the reviewer at the DoD, rejected through `/decisions <id> reject A-n` (`decisions.py reject` → an
+answered `assumption` entry + the rework feature to register); F3 `AC-n [manual]` deferrable under
+`fast`, `decisions.py qa-add` at done (fast only) into the seed `QA-PENDING.md` (now in `commit-list`'s
+done outputs), `/qa-batch` + skill (`qa-record`: SPEC annotation, `qa` entry, bug feature on fail),
+`archive-features.py` holding features with pending QA and reading `ASSUMPTIONS.md` for promotion
+(archive 32 → 34). decisions 8 → 10. Drift `OK=82` ×3 / unity `OK=55` — three newly compared paths.
+
+**Review before vendoring caught:** the shared Codex/agy `new-feature` skill hard-coded the strict gate
+(`human_gate=true`, "do not approve") — made profile-conditional; the SPEC scaffold's `[manual]` hint
+sat on its own AC-2 line, so a planner keeping the hint would have deferred a test-verifiable AC —
+moved to an id-free blockquote (and both readers skip blockquotes; a test pins the scaffold yields no
+manual AC); `/decisions` lacked Write/Edit for registering a rework feature; `reject` now refuses while a
+role is in flight and `qa-add` is a no-op under `strict`.
+
+**E2E reference** — `auto-python-dev` branch `e2e-fast-phase1` (kept), 2026-10-17 06:30–06:58 UTC: one
+fast feature `fq_describe_001` created by request (`profile_source=PLAN.md`), planner `DEVIATION: none` +
+A-1 (output wording) in its plan checkpoint `b380f01`, `AC-8 [manual]`, review "deferred to the QA batch"
+and A-1 checked against the goal, `done` at `3284741` with the `QA-PENDING.md` row; `/qa-batch … AC-8
+pass` committed three paths (`dfe5c1f`); `/decisions … reject A-1` (`273dec7`) and the rework feature
+`fq_describe_001_rework_a1` registered fast (`03c2718`) and taken to `done` by the dispatcher
+(`d85478a`, the owner's sentence wording). Re-checked: `overall_pass=true`, unit 27/27, preflight READY,
+drift `OK=82 FAIL=0`, no live conductor. Owner answers simulated by the operator session.
+
+**Two defects the E2E surfaced** (fixed template-first, vendored ×4, cherry-picked onto the branch):
+(1) `315c0c6` — the fast-profile table reader and `reject`'s cell rewrite split on the planner's
+escaped `\|`, so `reject` overwrote "How to reverse" instead of "Status" and returned a truncated
+rework goal (the registering session noticed and rewrote the goal); the damaged row was restored from
+`273dec7^` in `258685b`. (2) `faba067` — the QA self-test seeded itself from the repository's live
+`QA-PENDING.md`; once the rework feature left a pending row, preflight read NOT READY — which at
+verify is a tamper-gate pause. Both have regression cases that fail on the old code. A wrong hash
+typed into four vendor messages (`3e1f0a4` for `315c0c6`) was corrected by message-only amend before
+anything else touched them (local, unpushed).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

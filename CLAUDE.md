@@ -73,8 +73,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-10-17):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=79 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=52 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=82 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=55 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -122,8 +122,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
-**Fast mode — Tier 0 (in force, template `4896645` + `d5caa79` + `a5b02ab`)**
-- **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)"; Phase 1/2 wait for the owner (proposal `fast-mode.md` §6/§9).
+**Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
+- **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
+- **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles"; Phase 2 (F4–F6) waits for the owner.
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -240,8 +241,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 17, check-scope 15, state-step 43, portfolio 16, dispatch 24, archive
-  32, decisions 8, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
+  self-tests green: check-gate 18, check-scope 15, state-step 43, portfolio 16, dispatch 24, archive
+  34, decisions 10, verdict truth table 10 (16 on the NUnit engine). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
@@ -285,6 +286,19 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `overall_pass=true`, unit 37/37, preflight READY, drift `OK=79 FAIL=0`; 21 commits. The owner's
   answers were simulated by the operator session. (It predates `a5b02ab` — a running plan step now holds
   its cap slot — which changes nothing at `max_parallel: 1`.)
+- **Fast mode Phase 1 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase1`**
+  (kept; `config.portfolio` `max_parallel: 1`, `impl_backend=claude`, `config.profile` unset):
+  `/new-feature fq_describe_001 … --profile fast` (approved by request, `profile_source=PLAN.md`, no
+  ledger entry); the plan step dispatched the planner → `DEVIATION: none` + assumption A-1 in its
+  checkpoint; SPEC tagged `AC-8 [manual]`; the review deferred it and checked A-1 against the goal;
+  `done` with the `QA-PENDING.md` row in the done checkpoint; `/qa-batch fq_describe_001 AC-8 pass`
+  committed only its three paths; `/decisions fq_describe_001 reject A-1` registered
+  `fq_describe_001_rework_a1` (fast, `depends=[]`), which the dispatcher took to `done` with the owner's
+  wording. Integrated tree `overall_pass=true`, unit 27/27, preflight READY, drift `OK=82 FAIL=0`; 19
+  commits. It surfaced two defects, fixed template-first (`315c0c6` escaped-pipe cell split in `reject`
+  — the damaged row repaired in `258685b`; `faba067` the QA self-test read the live `QA-PENDING.md`).
+  The rework feature's own `AC-9 [manual]` and assumptions A-1/A-2 are left pending for the owner.
+  Owner answers simulated by the operator session.
 - **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
   `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
   0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
@@ -354,8 +368,16 @@ The tools are inert without a record, so taking them before the prose changes no
 byte-identical; the seeds `DECISIONS-PENDING.md` / `RELEASES.md`; `auto-dev.md` "The loop never asks",
 `loop.md`, `process.md` "Decision ledger", `new-feature.md`, `decisions.md`, the planner / architect /
 implementer `OPTIONS:`/`RECOMMENDED:` fields and `preflight.ps1` (runs `test-decisions.py`) by enrich —
-plus the backlog-order fix (`d5caa79`: the dispatcher ranked only backticked ids). A translated
-scaffold keeps `/decisions`' plan answer valid only with `config.gate_tokens` set. What the next
+plus the backlog-order fix (`d5caa79`: the dispatcher ranked only backticked ids). And **fast mode
+Phase 1** (template `057464a` + `315c0c6` + `faba067`): `check-gate.py` / `decisions.py` /
+`archive-features.py` / `state-step.py` + tests, the shared `new-feature` / `auto-dev` / `qa-batch`
+skills, `_TEMPLATE/ASSUMPTIONS.md` and the config schema's `profile` byte-identical (a Unity-derived
+adopter adds `profile` to its F9 schema variant and the PLAN `- Profile:` / SPEC `[manual]` lines to
+its own scaffolds by hand); the seed `QA-PENDING.md`; `auto-dev.md` "Profiles", `process.md`
+"Profiles", the roles' "Profile `fast`" sections and `OPTIONS`/`DEVIATION`/`ASSUMPTIONS` fields,
+`new-feature.md` `--profile`, `decisions.md` reject, `qa-batch.md`, `archive-features.md` by enrich.
+A translated scaffold keeps `/decisions`' plan answer valid only with `config.gate_tokens` set, and
+needs `gate_tokens.profile_prefix` / `manual_tag` if it translates those markers. What the next
 sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
@@ -399,7 +421,7 @@ sync of each must carry:
   the **donor** of the non-ASCII-path / LF fix (`email_login` t05 — three Korean-named documents; its
   patch applied verbatim as `0a25cba`, with regression tests added upstream). Its next sync carries
   polyglot HEAD: that fix, the 2026-10-16 stage-tool fixes and first-token wording, and the Antigravity
-  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Its 2026-10-15 rule "what a human must decide is asked with options" survives Phase 0 — the ledger still carries options and a recommendation, `/decisions` asks them — but no longer in the middle of a loop; whether its *pipeline roles* may instead default on the record is fast-mode #2 (Phase 1, answered yes, not yet built). Until then its reviewer confirms
+  adapter + `codex.md` host guard, and portfolio Phase 1 (the same list as EGtoR's). Its 2026-10-15 rule "what a human must decide is asked with options" survives Phase 0 — the ledger still carries options and a recommendation, `/decisions` asks them — but no longer in the middle of a loop; under the `fast` profile its *pipeline roles* default on the record instead (fast-mode #2, in force since Phase 1) while interactive sessions keep the rule — adopting `fast` there is its own decision at the sync. Until then its reviewer confirms
   Korean-path changes by hand.
 
 ## Routing rule (read this first)
