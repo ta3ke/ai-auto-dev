@@ -1108,6 +1108,43 @@ clone), its report named the Codex host and the dispatcher, and `portfolio.py st
 to host `codex`; the settings CLI there printed the `codex mcp-server` warning and refused `unity-backend`. The two adopter
 sync prompts handed out the same day pin polyglot `c6f7ebc` and do not carry this.
 
+### 2026-10-18 — model and effort settings for every host and role (template `ac23147`, `8575bba`, `47bb1ef`, `f456f90`), vendored ×4.
+
+Asked whether host settings can carry model and effort, the owner took all four options offered: the
+conductors per host, Claude role effort, the external impl-agent, and Codex / agy role models. The last
+was built differently from the widget's wording (no manifest slot on the vendored role files): spawn-time
+overrides from a new top-level `config.models`, kept out of `config.codex` / `config.agy` because agy
+merges per key over codex. Four slices, each template-first, self-tested, vendored ×4 and verified live
+before it was committed:
+
+1. Claude — `effort.<role>` writes the role's `effort:` front matter line (every other key kept);
+   `conductor.claude.*` → `orchestrate.ps1` passes `--model` / `--effort` as separate arguments
+   (DRY-RUN checked; a live `claude -p --model sonnet --effort low` answered on claude-sonnet-5-5).
+   Reviewer independence now resolves `inherit` through the conductor model (setting the conductor to the
+   reviewer's model was a silent loss before); `CLAUDE_CODE_EFFORT_LEVEL` is warned about.
+2. impl-agent — `agent-model` / `agent-effort` → `run-impl-agent.ps1` → `mcp_impl_driver.py --model /
+   --effort`, app-server only (thread/start `model` + `config.model_reasoning_effort`, turn/start
+   `effort`; the MCP path logs them as ignored, its tool's argument names unverified). A first live turn
+   showed the turn-level effort is not echoed, so a no-turn probe confirmed thread/start's config is
+   accepted and echoed; the second live turn (codex-cli 0.163.0, `gpt-6-astra`, low) logged
+   `reasoningEffort: low` and completed.
+3. Codex — `conductor.codex.*` → the dispatcher's default launch gets `-m` / `-c model_reasoning_effort`
+   through a new `{model_args}` slot (shape-checked, never spliced raw; a custom host cmd without the slot
+   is warned about); `role.codex.<role>.*` → codex-dispatch adds `model` / `reasoning_effort` to the spawn.
+   Live: `codex exec -m gpt-6-astra -c model_reasoning_effort=low` ran at low and its `spawn_agent` with both
+   overrides returned the child's answer.
+4. agy — `conductor.agy.*` → `--model` / `--effort` in the dispatcher launch (live: accepted; an unknown id
+   exits 1 with the model list). Per role, a live probe found `invoke_subagent` **does** take `Model`, as a
+   tier enum `inherit|flash_lite|flash|pro` (a model id is rejected with a validation error, no hang;
+   `Model="flash"` ran) — correcting this file's and `agy.md`'s "no Model argument". `role.agy.<role>.model`
+   takes a tier; per-role effort does not exist and is refused.
+
+Self-tests: settings 10 → 15, portfolio 18 → 19, dispatch 25 → 26, the driver test extended (fails on the old
+driver). Drift `OK=92` ×3 / unity `OK=65`, preflight READY ×4 (also with `-ImplBackendOverride agy-native`).
+Polyglot commits `c689621`, `6ead356`, `8d9ed70`, `9fde997`. Not live: an interactive `/loop` or a full dispatcher
+run with these set (each consumer was exercised alone). The adopter sync prompts handed out on 2026-10-17 pin
+polyglot `c6f7ebc` and carry none of this.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

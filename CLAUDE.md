@@ -121,8 +121,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   check-gate / check-scope / state-step / portfolio / decisions / batch-gate / quick-review self-tests — all hard
   (polyglot adds its merge-junit test).
 - **Reviewer independence is structural only when the reviewer's model differs from the
-  implementer's** (template pins reviewer `opus`, implementer `inherit`; `codex-native` and `agy-native`
-  share one model, so heightened scrutiny is the only guard). `config.gates.spec_review` (off by default)
+  implementer's** (template pins reviewer `opus`, implementer `inherit` — an `inherit` role runs on the
+  conductor's model, which `/pipeline-settings` resolves before it compares; `codex-native` and `agy-native` share
+  one model unless `role.codex|agy.<role>.*` sets the two apart, so heightened scrutiny is the default guard there). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
@@ -180,6 +181,14 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `git commit --only -- <paths>`; never `git add -A`/`-u`/`.` or `commit -a`. Leftovers stay unstaged
   and are recorded in `history`/`next_action`; **the reviewer's "diff" is the checkpoint commit(s) +
   recorded leftovers**, never the raw working tree. Unity keeps its `.meta` carve-out.
+- **Models and effort are owner settings, never edits to vendored role files** (`/pipeline-settings`): Claude roles
+  in the `.claude/agents/*.md` front matter (`model.<role>`, `effort.<role>`); the conductors in
+  `config.models.<claude|codex|agy>.conductor` — headless launches only (`orchestrate.ps1` passes `--model` /
+  `--effort`; the dispatcher's `{model_args}` slot gives codex `-m` / `-c model_reasoning_effort`, agy `--model` /
+  `--effort`), a hand-started session runs on what its owner opened; Codex roles as `spawn_agent` `model` /
+  `reasoning_effort` and agy roles as `invoke_subagent` tiers from `config.models.<host>.roles` (codex-dispatch);
+  the external impl-agent in `impl_agent.model` / `effort` (app-server protocol only). `config.models` stays out
+  of `config.codex` / `config.agy` (agy merges per key over codex; model ids do not cross hosts).
 - **`git push` / deploy are never automated.** Every repo denies both `Bash(...)` and
   `PowerShell(...)` push forms; the prefix deny cannot catch `git -C … push` (moot — no remotes).
 - `.claude/settings.json` uses current permission semantics: file rules are `Read(path)` /
@@ -204,7 +213,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   and invokes the **static** role definitions `.agents/agents/<role>/agent.md` (copy-verbatim thin
   stubs over the local `.claude/agents/<role>.md` body; per-role `tools` allowlists from the documented
   names, `subagent: true`, `model: inherit`) with `invoke_subagent` `{TypeName, Role, Prompt,
-  Workspace="inherit"}` — no `Model` argument. `define_subagent` (required `description`,
+  Workspace="inherit"}` — `Model` only when `config.models.agy.roles.<role>.model` names a tier (its enum is
+  `inherit|flash_lite|flash|pro`, not model ids — verified on 1.4.0, which rejects anything else). `define_subagent` (required `description`,
   `enable_subagent_tools=false`) is the fallback only when the host does not discover them (a
   dynamically defined subagent is reported rejected in the same session). `config.agy` merges per key
   over `config.codex`. Mutual host guards in `state-step.py stop-check --host claude|codex|agy` prevent
@@ -246,8 +256,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 21, check-scope 15, state-step 44, portfolio 18, dispatch 25, archive
-  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 10
+  self-tests green: check-gate 21, check-scope 15, state-step 44, portfolio 19, dispatch 26, archive
+  35, decisions 11, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 15
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -433,7 +443,11 @@ and `preflight.ps1` (runs `test-quick-review.py`) by enrich. **After the 2026-10
 (polyglot `c6f7ebc`)** — so in the sync after the one they run now — come the backend / agent / Unity
 settings (template `844c7cb` + `793d4d6`, polyglot `7343c35` + `8944716`): `pipeline-settings.py` + test, the shared `new-feature`
 skill, `codex.md`, `agy.md` byte-identical; `new-feature.md` `--backend <impl_backend>` and
-`pipeline-settings.md` by enrich. What the next sync of each must carry:
+`pipeline-settings.md` by enrich — and the model / effort settings (template `ac23147` + `8575bba` + `47bb1ef` +
+`f456f90`, polyglot `c689621` + `6ead356` + `8d9ed70` + `9fde997`): `pipeline-settings.py`, `portfolio.py`,
+`codex-dispatch.py`, `mcp_impl_driver.py`, `run-impl-agent.ps1` + their tests, the config schema (`models`,
+`impl_agent.model` / `effort`), `codex.md`, `agy.md` and the shared `auto-dev` skill byte-identical;
+`orchestrate.ps1` (EGtoR's is a Korean adaptation — transplant by meaning) and `pipeline-settings.md` by enrich. What the next sync of each must carry:
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources` ← `auto-polyglot-dev`, synced at polyglot `dd8a893` (its
   third sync of 2026-10-16: the three stage tools + self-tests adopted byte-identical,
