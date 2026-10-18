@@ -1230,6 +1230,20 @@ derived from the temp dir's length (`2f6eff6`; passed under the default and the 
 anchor: polyglot `2f6eff6`. At EGtoR's sync both ㉜ files are both-changed: source's `aggregate-tests.ps1`, its
 own `merge-junit.py` TRX adaptation kept.
 
+### 2026-10-19 — both adopters synced to polyglot `2f6eff6`; EGtoR's ㉜ ㉝ resolved on its data.
+
+The prompts opened with a truncation guard (the last line is an end marker; without it, change nothing) after
+MyLifeDigitalTwin's previous paste was cut. MyLifeDigitalTwin (`dde37bc`): the 5 files from source, no conflict;
+preflight READY ×3 backends — closing the gap left by the cut `a2795fb` prompt — `test-merge-junit` 8 cases, smoke
+`overall_pass=true` (unit 469/469 merged through the list file, none left); it then brought its root docs current
+(`bdaece3`). EGtoR (`525c8f8c`): all 5 files both-changed — the convention sentences adapted into its English docs
+(「방향성 승인」 / `결정:`), source's `try/finally` block and docstring taken over its TRX adaptation, source's two
+list-file cases added to its adapted test as cases 8 and 9 (9 cases; case 9 used 535 files), the ㉜ register entry
+marked converged. ㉜ re-measured without the unit runner (owner: free memory 5.8 GB, under its 7 GB Android build
+bar; it had first chosen to run it at 7.4 GB): a 36,552-char list of its 20 real result files, repeated, through
+the aggregator's merge block → 9,223 cases as by argv, no list file left after a success or a forced failure. ㉝: the
+convention present, last sync's PLAN carry consistent with it, plan gate ok. Preflight READY ×3. No sync pending.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
