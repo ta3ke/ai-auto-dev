@@ -1209,6 +1209,21 @@ and ㉜ (found earlier the same day as a local engine fix: `aggregate-tests.ps1`
 argv, over Windows' ~32K command line, so unit read `ran=false`; EGtoR added `merge-junit.py --inputs-from` and
 proposes it upstream — polyglot carries the same latent defect).
 
+### 2026-10-18 — EGtoR's ㉜ ㉝ answered with the owner: ㉝ as a convention (template `317d845`, mirrored ×4), ㉜ in polyglot (`6167625`).
+
+The owner chose (multiple choice): ㉝ — keep the ㉙ rule and state the convention, no new heuristic (every change
+to a document-reading rule so far produced the next regression: ⑱ → ㉙ → ㉝; a re-approval in a sub-section fails
+closed, never a false pass; `/decisions` already records in the body). `process.md` (the gate-tokens paragraph) and
+`planner.md` ("The human gate": the human's decision slot for a re-approval goes in the section's own body) in the
+template, mirrored by hand into the four derivatives (Unity's long-line variant). The rejected alternative —
+reading "a sub-section that holds only decision lines" — would have re-opened ㉙, whose sub-section held one.
+㉜ — take EGtoR's interface as is: `merge-junit.py --inputs-from <list file>` (one path or glob per line, blanks
+ignored, BOM accepted, merged after the positional inputs) and `aggregate-tests.ps1` writing the list into the logs
+dir and removing it in a `finally` (EGtoR's removes it only on success). Polyglot-owned files (not in the template
+manifest), so no vendoring. Reproduced first: 260 positional paths → `WinError 206`. test-merge-junit 8 cases
+(+ the list file, + 260 files / >32K chars of paths); polyglot smoke `overall_pass=true`, no list file left; drift
+`OK=92` ×3 / unity `OK=65`; preflight READY ×4. Next adopter anchor: polyglot `6167625`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

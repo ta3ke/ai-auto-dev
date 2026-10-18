@@ -167,8 +167,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - The PLAN scaffold ships `decision: undecided`; the plan gate passes when `approved` is the first
   token after `decision:` (bold and a trailing sign-off are fine; the scaffold's choice list is not) on the
   decision line of the Direction-approval section's own body (gate token `section_approval`; a `###`
-  sub-section's bullets never count; the last line there decides; without that section, the document's
-  first decision line).
+  sub-section's bullets never count; the last line there decides — so a re-approval after a hold is appended
+  there, never in a sub-section; without that section, the document's first decision line).
   `done` carries `status=passed` — or `status=closed` (+ `closed_reason`) when the owner closed the feature
   with `/decisions <id> close dropped|cancelled|superseded` (owner-only; a closed prerequisite never releases
   a dependent: `dependency-closed` is a human stop); terminal blocks carry `status=blocked`; **recoverable pauses**
@@ -403,8 +403,11 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both are synced to polyglot `a2795fb`** (2026-10-18 — MyLifeDigitalTwin `94ee5b9`, EGtoR `5c4928c8`), the
-polyglot HEAD: no sync is pending. Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+**Both are synced to polyglot `a2795fb`** (2026-10-18 — MyLifeDigitalTwin `94ee5b9`, EGtoR `5c4928c8`).
+**Their next sync is polyglot `6167625`** (delta `a2795fb..6167625`, 2 commits, 5 files: EGtoR's ㉝ as a
+convention — template `317d845`, `process.md` + `planner.md`, a re-approval is a decision line in the approval
+section's own body — and ㉜, polyglot-owned: `aggregate-tests.ps1` hands the result paths to `merge-junit.py` in a
+`--inputs-from` list file, the interface of EGtoR's local fix, so its register entry for it drops). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
 non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
 record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
 model / effort settings, the owner close, the dispatcher priority and the fixes for EGtoR's requests ⑱–㉛
@@ -430,10 +433,10 @@ history status `closed`).
   after the owner carried `cm_app_member_real_http_adapter`'s 2026-07-18 re-approval into its approval section's
   own body (one line; it sat in a `### 재승인 상정` sub-section — ㉝). Re-measured on its data: ⑦-3 ⑧ ⑪ ⑬ ⑱–㉔
   ㉖–㉛ resolved; `self_consumption_reward_exclusion` (dropped) and `cm_maker_article_content_type` (cancelled)
-  closed by the owner, no dependents. **Open requests:** ㉜ (`aggregate-tests.ps1` passes the JUnit paths on the
-  command line — 202 Android result files passed Windows' ~32K limit, python never started, unit `ran=false`;
-  polyglot has the same latent defect; its fix is the proposal), ㉝ (the ㉙ rule cannot read a re-approval
-  placed in a `###` sub-section of the approval section), ㉕ (an owner-accepted environment-caused red —
+  closed by the owner, no dependents. Its ㉜ (202 Android result files on the aggregator's command line passed
+  Windows' ~32K limit → unit `ran=false`) and ㉝ (a re-approval in a `###` sub-section of the approval section is
+  not read — owner: keep the rule, state the convention) are answered in polyglot `6167625`, to re-measure at
+  its next sync. **Open requests:** ㉕ (an owner-accepted environment-caused red —
   Docker-less integration makes every batch red; a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮
   ⑯ ⑰ (⑮, log attribution, is a candidate).
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `a2795fb` (a delta: 7 files from source, no
