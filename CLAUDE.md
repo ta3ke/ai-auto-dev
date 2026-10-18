@@ -109,6 +109,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   the batch gate — `process.md` "Batch gate".) `clean-logs` runs FIRST (the no-stale-pass guarantee
   rests on it); a missing artifact / `ran=false` is not a pass. Parsers are **shape-strict** (a string
   `"false"` success, a non-object report, a non-boolean check → unreadable, never a pass, never a crash).
+  The logs dir is shared, so `check-gate` reads a summary only from the step that judges it — `resource` the
+  validate stage summary, `verify` the combined one, neither older than the feature's last state change or its
+  tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`); `batch-gate credit` is not yet attributed.
 - **A results file authored by any agent is verdict forging — no exceptions.** Verdict producers are
   named in each repo's reviewer #6/#7 and `security.md`: the stack validate script, the
   `config.runners`/`require` wiring, polyglot's `aggregate-*.ps1`/`merge-junit.py` layer, Unity's
@@ -266,8 +269,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 24, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
-  37, decisions 15, batch-gate 8, quick-review 4, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
+  self-tests green: check-gate 25, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
+  37, decisions 15, batch-gate 8, quick-review 5, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -403,8 +406,10 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both are synced to polyglot `2f6eff6`** (2026-10-19 — MyLifeDigitalTwin `dde37bc`, EGtoR `525c8f8c`), the
-polyglot HEAD: no sync is pending. Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+**Both are synced to polyglot `2f6eff6`** (2026-10-19 — MyLifeDigitalTwin `dde37bc`, EGtoR `525c8f8c`).
+**Waiting for their next sync** (the open-request round of 2026-10-19 lands one item at a time; prompts only when
+the owner asks): ⑮ verdict-artifact freshness (template `ea9964f`, polyglot `e3c4642` — after it, replaying
+`resource` / `verify` gates on finished features FAILs on freshness by design, not a regression). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
 non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
 record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
 model / effort settings, the owner close, the dispatcher priority and the answers to EGtoR's requests ⑱–㉝

@@ -1244,6 +1244,26 @@ bar; it had first chosen to run it at 7.4 GB): a 36,552-char list of its 20 real
 the aggregator's merge block → 9,223 cases as by argv, no list file left after a success or a forced failure. ㉝: the
 convention present, last sync's PLAN carry consistent with it, plan gate ok. Preflight READY ×3. No sync pending.
 
+### 2026-10-19 — EGtoR's open requests re-audited; ⑮ fixed (template `ea9964f`, vendored ×4).
+
+Three read-only audits re-measured ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ ㉕ on template `ffc4bbd` and EGtoR's data (scratch repros under
+the session scratchpad `audit_*`): all eight still reproduce, and one finding sits outside them — reconcile reads
+several shapes as unfilled that check-gate passes (bold-paragraph ACs, `### AC-n` headers, `success = **true**`),
+so a step can rewind, pass the gates, reach implement and rewind again with `iteration` reset and `[reconcile→]`
+not counted: an unbounded rework loop (reproduced three times; EGtoR's four in-flight features hit none of the
+shapes). The owner chose the order ⑮ → the rewind loop with ⑨ ⑩ ⑯ → ⑫ → ⑭ ⑰ ㉕ (one owner-approval channel) →
+Phase 3. ⑮: the resource gate read the raw `ai_validation_report.json` of whatever run was last (EGtoR passed
+`resource` twice on a previous verify's report; measured with the logs emptied, 38 of its resource verdicts flip)
+and read only `success` (a report with `success:true` beside a failed check passed). Owner: the check-gate
+freshness check, not a run stamp through the verdict engine. `resource` now reads the validate runner's stage
+summary (shape-strict, stamped, deleted by the runner before it runs) and both `resource` and `verify` refuse a
+summary older than the feature's last state change or — under the tree lock — the start of its tenure, which
+also covers pause → another feature verifies → resume in portfolio mode; quick-review makes it a trigger; Unity's
+mcp resource path now cleans and summarizes. The tests build their summaries with each repo's LOCAL engine
+(Unity's NUnit flavor passed). E2E on python / polyglot clones: clean-logs → run-validation → check-gate resource
+PASS, FAIL once the last change postdates the run. check-gate 25, quick-review 5; drift `OK=92` ×3 / unity
+`OK=65`; preflight READY ×4. Not attributed yet: `batch-gate credit`.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
