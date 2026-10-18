@@ -1209,7 +1209,7 @@ and ㉜ (found earlier the same day as a local engine fix: `aggregate-tests.ps1`
 argv, over Windows' ~32K command line, so unit read `ran=false`; EGtoR added `merge-junit.py --inputs-from` and
 proposes it upstream — polyglot carries the same latent defect).
 
-### 2026-10-18 — EGtoR's ㉜ ㉝ answered with the owner: ㉝ as a convention (template `317d845`, mirrored ×4), ㉜ in polyglot (`6167625`).
+### 2026-10-18 — EGtoR's ㉜ ㉝ answered with the owner: ㉝ as a convention (template `317d845` + `ffc4bbd`, mirrored ×4), ㉜ in polyglot (`6167625` + `2f6eff6`).
 
 The owner chose (multiple choice): ㉝ — keep the ㉙ rule and state the convention, no new heuristic (every change
 to a document-reading rule so far produced the next regression: ⑱ → ㉙ → ㉝; a re-approval in a sub-section fails
@@ -1222,7 +1222,13 @@ ignored, BOM accepted, merged after the positional inputs) and `aggregate-tests.
 dir and removing it in a `finally` (EGtoR's removes it only on success). Polyglot-owned files (not in the template
 manifest), so no vendoring. Reproduced first: 260 positional paths → `WinError 206`. test-merge-junit 8 cases
 (+ the list file, + 260 files / >32K chars of paths); polyglot smoke `overall_pass=true`, no list file left; drift
-`OK=92` ×3 / unity `OK=65`; preflight READY ×4. Next adopter anchor: polyglot `6167625`.
+`OK=92` ×3 / unity `OK=65`; preflight READY ×4. A review pass before any prompt went out fixed two slips:
+the convention first said `/decisions` *appends* a re-approval — it overwrites the body's last decision line in
+place (`ffc4bbd`); and test case 8's 80-char file names would pass MAX_PATH under a long session TEMP (a Claude
+scratchpad ≈ 105 chars → ≈ 280-char paths) and block every verify's preflight — now short names and a file count
+derived from the temp dir's length (`2f6eff6`; passed under the default and the scratchpad TEMP). Next adopter
+anchor: polyglot `2f6eff6`. At EGtoR's sync both ㉜ files are both-changed: source's `aggregate-tests.ps1`, its
+own `merge-junit.py` TRX adaptation kept.
 
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 

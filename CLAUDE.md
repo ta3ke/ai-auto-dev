@@ -404,10 +404,12 @@ Both are synced by a session opened **in the adopter** (doctrine above); the per
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
 **Both are synced to polyglot `a2795fb`** (2026-10-18 — MyLifeDigitalTwin `94ee5b9`, EGtoR `5c4928c8`).
-**Their next sync is polyglot `6167625`** (delta `a2795fb..6167625`, 2 commits, 5 files: EGtoR's ㉝ as a
-convention — template `317d845`, `process.md` + `planner.md`, a re-approval is a decision line in the approval
+**Their next sync is polyglot `2f6eff6`** (delta `a2795fb..2f6eff6`, 4 commits, 5 files: EGtoR's ㉝ as a
+convention — template `317d845` + `ffc4bbd`, `process.md` + `planner.md`, a re-approval goes in the approval
 section's own body — and ㉜, polyglot-owned: `aggregate-tests.ps1` hands the result paths to `merge-junit.py` in a
-`--inputs-from` list file, the interface of EGtoR's local fix, so its register entry for it drops). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+`--inputs-from` list file, the interface of EGtoR's local fix; for EGtoR both files are both-changed — take
+source's `aggregate-tests.ps1` (it removes the list file in a `finally`, EGtoR's only on success) and keep its
+TRX adaptation in `merge-junit.py`, where only `--inputs-from` converges). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
 non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
 record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
 model / effort settings, the owner close, the dispatcher priority and the fixes for EGtoR's requests ⑱–㉛
@@ -435,7 +437,7 @@ history status `closed`).
   ㉖–㉛ resolved; `self_consumption_reward_exclusion` (dropped) and `cm_maker_article_content_type` (cancelled)
   closed by the owner, no dependents. Its ㉜ (202 Android result files on the aggregator's command line passed
   Windows' ~32K limit → unit `ran=false`) and ㉝ (a re-approval in a `###` sub-section of the approval section is
-  not read — owner: keep the rule, state the convention) are answered in polyglot `6167625`, to re-measure at
+  not read — owner: keep the rule, state the convention) are answered in polyglot `2f6eff6`, to re-measure at
   its next sync. **Open requests:** ㉕ (an owner-accepted environment-caused red —
   Docker-less integration makes every batch red; a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮
   ⑯ ⑰ (⑮, log attribution, is a candidate).
