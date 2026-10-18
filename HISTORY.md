@@ -1264,6 +1264,26 @@ mcp resource path now cleans and summarizes. The tests build their summaries wit
 PASS, FAIL once the last change postdates the run. check-gate 25, quick-review 5; drift `OK=92` ×3 / unity
 `OK=65`; preflight READY ×4. Not attributed yet: `batch-gate credit`.
 
+### 2026-10-19 — the reconcile rewind loop closed; EGtoR's ⑨ ⑩ ⑯ fixed (template `e2711ff`, vendored ×4).
+
+Owner choices (multiple choice): the loop guard plus ⑨ as an undecidable hold; reconcile reads what the gate reads;
+the check-gate shape patches ⑩e, ⑯c, ⑩b and ⑩c with the italic-note bug; ⑩d as prose, ⑯a deferred. reconcile now holds
+— a recoverable pause written once, `[reconcile-hold→<stage>]`, its `review` ledger entry by the conductor — instead
+of a second rewind to the same stage or a rewind past a DESIGN.md whose headers match no trace token. Unlike the
+demotion-loop guard it is not terminal: the owner fixes the artifact (or the tokens) and the next step runs on, or
+chooses the rewind with `transition --outcome demote`. The readers moved into state-step.py and check-gate uses them:
+one AC id (`AC-12`, prefixed `AC-A1`, sub-clauses `AC-6a` / `AC-7①` read as the parent — also in
+`covers_acceptance`; the owner accepted losing sub-clause precision), one AC-row reader (bullets, table rows, bold
+paragraphs, headers), the first trace section that holds rows, one placeholder test (a trailing italic note no
+longer swallows a cell between two notes), one clean-skip record (+ `## <verdict_prefix> clean skip`, new token
+`verdict_prefix`, default `Verdict:`; a header that merely mentions clean skip never counts — EGtoR has five such
+"falsification" headers); `success = **true**` reads as recorded. check-gate's acceptance check also looks at bold and
+header rows. The new tests fail on the old tools. Re-measured on EGtoR's 247 features (read-only, with
+`verdict_prefix: "판정:"` assumed): every changed verdict is a recovery except one TASKS mapping on a feature that
+uses only prefixed ids — invisible before, so the mapping passed vacuously; its RESULT was FAIL either way; the four
+in-flight features reconcile as before. check-gate 26, state-step 48; drift `OK=92` ×3 / unity `OK=65`; preflight
+READY ×4.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

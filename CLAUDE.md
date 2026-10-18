@@ -148,8 +148,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   does not restate them. Two rules are doctrine: a `deterministic` hit is §3 evidence and every
   `candidate` is the reviewer's call; the only texts the tools read back are the protocol tokens
   (`config.gate_tokens`) and the history tags `[demote→<stage>]` / `[reconcile→<stage>]` /
-  `[depends→<id>]` / `[pre-existing→<id>]` / `[closed→<reason>]` — every other text they write is a
-  replaceable default (a translated conductor's dependency pause is recognized by its tag, never its words).
+  `[reconcile-hold→<stage>]` / `[depends→<id>]` / `[pre-existing→<id>]` / `[closed→<reason>]` — every other text
+  they write is a replaceable default (a translated conductor's dependency pause is recognized by its tag, never its
+  words). reconcile and check-gate share their artifact readers (state-step.py), and reconcile never rewinds twice to
+  the same stage — the second time, or before an undecidable DESIGN header, it holds the feature for a human.
 - **The resource stage is the external agent's whenever one is wired** (always under `impl_backend=codex`);
   under `impl_backend=claude` with no agent wired (`impl_agent.cmd` empty, non-Unity) the `implementer`
   subagent writes and runs the generator scripts itself, with the same evidence (the generator in the change
@@ -269,7 +271,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 25, check-scope 15, state-step 46, portfolio 22, dispatch 26, archive
+  self-tests green: check-gate 26, check-scope 15, state-step 48, portfolio 22, dispatch 26, archive
   37, decisions 15, batch-gate 8, quick-review 5, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -409,7 +411,9 @@ adopter's `docs/ai-dev/UPSTREAM.md`.
 **Both are synced to polyglot `2f6eff6`** (2026-10-19 — MyLifeDigitalTwin `dde37bc`, EGtoR `525c8f8c`).
 **Waiting for their next sync** (the open-request round of 2026-10-19 lands one item at a time; prompts only when
 the owner asks): ⑮ verdict-artifact freshness (template `ea9964f`, polyglot `e3c4642` — after it, replaying
-`resource` / `verify` gates on finished features FAILs on freshness by design, not a regression). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+`resource` / `verify` gates on finished features FAILs on freshness by design, not a regression); the reconcile
+rewind-loop guard and ⑨ ⑩ ⑯ (template `e2711ff`, polyglot `795fc8c` — shared AC readers, sub-clause / prefixed ids;
+EGtoR should set `gate_tokens.verdict_prefix: "판정:"` for its `## 판정: clean skip` headers). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
 non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
 record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
 model / effort settings, the owner close, the dispatcher priority and the answers to EGtoR's requests ⑱–㉝
