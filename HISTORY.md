@@ -1284,6 +1284,19 @@ uses only prefixed ids — invisible before, so the mapping passed vacuously; it
 in-flight features reconcile as before. check-gate 26, state-step 48; drift `OK=92` ×3 / unity `OK=65`; preflight
 READY ×4.
 
+### 2026-10-19 — EGtoR's ⑫: no human gate left behind, and the owner's reopen (template `66cabdd`, vendored ×4).
+
+The audit found ⑫ half-resolved — resuming and waiting for an observation were already expressible (the ledger and
+`escalate --next-action`) — but a feature resumed from an escalation that then failed its gate or was demoted kept
+`human_gate=true` (only `pass` and `rework` cleared it), so stop-check and the dispatcher stopped on a human with no
+question. And the only way out of a terminal block was `close`: the standard options table said "the owner resets
+the state by hand", and EGtoR's conductor did hand-write a `state.json` (`bf89de8a`). Owner choices: a fail inside the
+budget and a demotion to any stage but `plan` clear the gate; a new owner-only `/decisions <id> reopen <stage>`
+(`decisions.py reopen` → `transition --outcome reopen`, `[reopen→<stage>]`) ends a terminal block, refused anywhere
+else, keeping the history so the demotion-loop guard still counts; the options table gained the reopen / close
+answers and an outside-observation row. state-step 50, decisions 16; drift `OK=92` ×3 / unity `OK=65`; preflight
+READY ×4.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
