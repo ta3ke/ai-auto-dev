@@ -360,7 +360,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   a scratch clone of `auto-python-dev` (0.162.1: exit 0, only the contract's files + `_impl.md`) and
   one live driver turn after the CLI update (0.163.0 — the thread/turn/initialize shapes the driver
   uses are unchanged). All four derivatives' configs now say `impl_agent.cmd = "codex app-server"`
-  (2026-10-17); the adopters' still say `codex mcp-server`. **Pipeline-level reference:**
+  (2026-10-17), and both live adopters' too. **Pipeline-level reference:**
   `ic_extend_001` on `auto-python-dev` branch `e2e-impl-codex` (kept) — config default
   `impl_backend=codex`, headless `orchestrate.ps1` (with the bypass flag), plan → done in 6 steps /
   19 min; the implement step's Codex turn ran through `run-impl-agent.ps1` → `codex app-server`
@@ -403,42 +403,45 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both are synced to polyglot `cf0c962`** (2026-10-18 — MyLifeDigitalTwin `0c7de7d`, EGtoR `1c45fe81` +
-`34935717`). **Their next sync is polyglot `a2795fb`** (template `f2500a4`, 7 files: EGtoR requests ㉙ ㉚ ㉛
-below). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix,
-portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record and fast mode
-Phases 0–2 + Tier 2. The `cf0c962` sync (the prompts of 2026-10-18, delta `c6f7ebc..cf0c962`, 9 commits,
-33 files) carries: the backend / agent / Unity settings and `/new-feature
---backend` (template `844c7cb` + `793d4d6`); the model / effort settings (`ac23147`, `8575bba`, `47bb1ef`,
-`f456f90`, `7fca37c`); EGtoR's requests ⑱ ⑲ ⑳ ㉑ ㉒ ㉔ ㉗ (`92b41d9`), ㉖ the resource rule (`63653f1`), ㉘ the
-owner close and ㉓ the dispatcher priority (`71457d5`). Byte-identical: the tools and their tests, both
-schemas (`models`, `impl_agent.model` / `effort`, `portfolio.priority`; state `status=closed` +
-`closed_reason`), `codex.md`, `agy.md`, the shared skills. By enrich: `auto-dev.md`, `implementer.md`,
-`process.md`, `new-feature.md`, `pipeline-settings.md`, `decisions.md`, `orchestrate.ps1`, `preflight.ps1`.
+**Both are synced to polyglot `a2795fb`** (2026-10-18 — MyLifeDigitalTwin `94ee5b9`, EGtoR `5c4928c8`), the
+polyglot HEAD: no sync is pending. Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
+record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
+model / effort settings, the owner close, the dispatcher priority and the fixes for EGtoR's requests ⑱–㉛
+(except ㉕). Their last two syncs: `cf0c962` (delta `c6f7ebc..cf0c962`, 9 commits, 33 files — byte-identical:
+the tools and their tests, both schemas, `codex.md`, `agy.md`, the shared skills; by enrich: `auto-dev.md`,
+`implementer.md`, `process.md`, `new-feature.md`, `pipeline-settings.md`, `decisions.md`, `orchestrate.ps1`,
+`preflight.ps1`) and `a2795fb` (template `f2500a4`, 1 commit, 7 files, all byte-identical: the approval
+section's own decision line with gate token `section_approval`, the owner close of a terminal block, the
+history status `closed`).
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `cf0c962` (fifth sync, a full re-review on the owner's word:
-  its 45 engine documents switched to the donor's language — English, with its adaptations re-applied — and
-  its identity documents updated; `test-decisions.py` back to byte-identical). Register: `fast` by default;
-  `strict_paths` = defaults + its PascalCase domain paths; portfolio `tree-lock` ×2 with `priority`; the
-  backlog Stage column written only at `done`; `task_require=["validation"]`, `batch_size` 3; the source
-  verify model; compressed doc stages as a fast-only exception; `impl_agent.cmd="codex app-server"` with
-  `impl_backend=claude` (its resource stage stays the external agent's); models — conductor `opus`/high,
-  reviewer `xhigh`, impl-agent `gpt-6-astra`/high; the 24 `state.json` normalizations done. Gates at the sync:
-  preflight READY ×3 backends, 13 self-tests PASS, smoke verify (`--require validation`, the quick set)
-  `overall_pass=true`. Re-measured on its data: ⑱ ⑲ ⑳ ㉑ ㉒ ㉓ ㉔ ㉖ ㉗ resolved (⑦-3 ⑧ ⑪ ⑬ earlier). Its new
-  requests ㉙ (the ⑱ rule read a sub-section's other decision bullet — a done feature's plan gate PASS→FAIL),
-  ㉚ (close refused on a terminal block, so its two dropped / cancelled features could not be closed — ㉘) and
-  ㉛ (history status enum lacked `closed`) are fixed in template `f2500a4`; **at its next sync it should set
-  `gate_tokens.section_approval: ["방향성 승인"]`** (without it the plan gate falls back to the first decision
-  line, so a re-approval appended below a hold is not read) and then close
-  `self_consumption_reward_exclusion` / `cm_maker_article_content_type` with `/decisions <id> close`. Still
-  open: ㉕ (an owner-accepted environment-caused red — Docker-less integration makes every batch red; a
-  proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ (⑮, log attribution, is the next candidate).
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `cf0c962` (full re-review; 33 files updated
-  from source, its `security.md` T2 / `reviewer.md` #6 adaptations dropped — engine docs now source wording;
-  gates: check-gate verdicts unchanged, preflight READY ×3 backends, smoke verify `overall_pass=true`, unit
-  331/331). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android,
-  English template headings (the default gate tokens), Korean feature docs and `project/*`, the drift-check
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `a2795fb` (sixth sync, a delta; the fifth, at `cf0c962`, was a
+  full re-review on the owner's word that switched its 45 engine documents to the donor's language — English,
+  with its adaptations re-applied). Register: `fast` by default; `strict_paths` = defaults + its PascalCase
+  domain paths; portfolio `tree-lock` ×2 with `priority`; the backlog Stage column written only at `done`;
+  `task_require=["validation"]`, `batch_size` 3; the source verify model; compressed doc stages as a fast-only
+  exception; translated gate tokens incl. `section_approval: ["방향성 승인"]`; `impl_agent.cmd="codex
+  app-server"` with `impl_backend=claude` (its resource stage stays the external agent's); its local
+  `merge-junit.py --inputs-from` + `aggregate-tests.ps1` list-file fix (㉜); models — conductor `opus`/high,
+  reviewer `xhigh`, impl-agent `gpt-6-astra`/high. Gates at the `a2795fb` sync: preflight READY ×3 backends,
+  self-tests PASS, `test-summarize-loop` PASS; the smoke verify was skipped by the owner (free memory below its
+  Android build bar; the delta touched no product code). Plan-gate replay over 247 features: only
+  `account_rbac_permission_inventory` FAIL→PASS (㉙), the ⑱ re-approvals PASS, three earlier FAILs unchanged —
+  after the owner carried `cm_app_member_real_http_adapter`'s 2026-07-18 re-approval into its approval section's
+  own body (one line; it sat in a `### 재승인 상정` sub-section — ㉝). Re-measured on its data: ⑦-3 ⑧ ⑪ ⑬ ⑱–㉔
+  ㉖–㉛ resolved; `self_consumption_reward_exclusion` (dropped) and `cm_maker_article_content_type` (cancelled)
+  closed by the owner, no dependents. **Open requests:** ㉜ (`aggregate-tests.ps1` passes the JUnit paths on the
+  command line — 202 Android result files passed Windows' ~32K limit, python never started, unit `ran=false`;
+  polyglot has the same latent defect; its fix is the proposal), ㉝ (the ㉙ rule cannot read a re-approval
+  placed in a `###` sub-section of the approval section), ㉕ (an owner-accepted environment-caused red —
+  Docker-less integration makes every batch red; a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮
+  ⑯ ⑰ (⑮, log attribution, is a candidate).
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `a2795fb` (a delta: 7 files from source, no
+  conflict; the `cf0c962` sync was a full re-review that dropped its `security.md` T2 / `reviewer.md` #6
+  adaptations — engine docs are source wording). Gates at the sync: plan-gate replay 14 features × 4 stages
+  identical, preflight READY, 13 self-tests PASS, smoke verify `overall_pass=true` (unit 469/469). Register:
+  `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English template headings
+  (the default gate tokens, `section_approval` included), Korean feature docs and `project/*`, the drift-check
   skipped as WARN. Settings: `fast`, portfolio `tree-lock` ×3 with `priority: [email_login]`,
   `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high, architect and
   reviewer `effort: high`, impl-agent `gpt-6-astra`/medium (`codex app-server` wired, so its resource stage

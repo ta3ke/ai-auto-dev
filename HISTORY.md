@@ -1190,6 +1190,25 @@ decision line of the document when there is no such section; close allowed from 
 copy of EGtoR's `account_rbac_permission_inventory` PLAN (approved, with and without the token). check-gate 24,
 decisions 15, state-step 46; drift `OK=92` ×3 / unity `OK=65`; preflight READY ×4; polyglot `a2795fb`.
 
+### 2026-10-18 — both adopters synced to polyglot `a2795fb`; EGtoR's ㉙ ㉚ ㉛ resolved on its data, new requests ㉜ ㉝.
+
+MyLifeDigitalTwin (`94ee5b9`): 7 files from source, no conflict, default gate tokens; its plan-gate replay
+(14 features × 4 stages, old vs new `check-gate.py`) was byte-identical; preflight READY, 13 self-tests, smoke
+`overall_pass=true` (unit 469/469). (Its pasted prompt was cut at E.2, so the ×3-backend preflight was not run;
+the delta is backend-independent.) EGtoR (`5c4928c8`): the tools byte-identical, the state schema already carried
+the change, `gate_tokens.section_approval: ["방향성 승인"]` added by owner decision. Its replay over 247 features
+found one unexpected change and stopped before committing: `cm_app_member_real_http_adapter` (done) kept its ⑱
+re-approval in a `### 재승인 상정` sub-section, which the ㉙ rule excludes, so its plan gate went PASS→FAIL even
+with the token; the owner carried the existing re-approval into the approval section's own body (one line, in
+the sync commit). After that the only change was `account_rbac_permission_inventory` FAIL→PASS (㉙). ㉚ verified
+on a scratch copy, then the owner closed `self_consumption_reward_exclusion` (dropped, `b42a7c25`) and
+`cm_maker_article_content_type` (cancelled, `614a851f`); ㉛ checked against the closed states. The smoke verify was
+skipped by the owner (free memory under its Android build bar). New requests: ㉝ (a re-approval in an
+approval-section sub-section is not read — the ㉙ fix's own edge, again a real document shape the fixture missed)
+and ㉜ (found earlier the same day as a local engine fix: `aggregate-tests.ps1` passed 202 Android JUnit paths on
+argv, over Windows' ~32K command line, so unit read `ran=false`; EGtoR added `merge-junit.py --inputs-from` and
+proposes it upstream — polyglot carries the same latent defect).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
