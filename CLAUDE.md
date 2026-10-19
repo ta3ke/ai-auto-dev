@@ -419,58 +419,43 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both are synced to polyglot `2f6eff6`** (2026-10-19 — MyLifeDigitalTwin `dde37bc`, EGtoR `525c8f8c`).
-**Waiting for their next sync** (the open-request round of 2026-10-19 lands one item at a time; prompts only when
-the owner asks): ⑮ verdict-artifact freshness (template `ea9964f`, polyglot `e3c4642` — after it, replaying
-`resource` / `verify` gates on finished features FAILs on freshness by design, not a regression); the reconcile
-rewind-loop guard and ⑨ ⑩ ⑯ (template `e2711ff`, polyglot `795fc8c` — shared AC readers, sub-clause / prefixed ids;
-EGtoR should set `gate_tokens.verdict_prefix: "판정:"` for its `## 판정: clean skip` headers); ⑫ (template
-`66cabdd`, polyglot `bf26fa4` — a resumed pause leaves no human gate; the owner's `/decisions reopen`; EGtoR's
-hand-edited terminal-block exits end); ⑭ ⑰ ㉕ (template `11fa348`, polyglot `38f81fe` — `gated_committed`,
-`/decisions approve`, owner-accepted environment failures; EGtoR can then declare its Docker-less rule and drop
-its prose overrule of red verdicts). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
-non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
-record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
-model / effort settings, the owner close, the dispatcher priority and the answers to EGtoR's requests ⑱–㉝
-(except ㉕). Recent syncs: `cf0c962` (delta `c6f7ebc..cf0c962`, 9 commits, 33 files — byte-identical: the tools
-and their tests, both schemas, `codex.md`, `agy.md`, the shared skills; by enrich: `auto-dev.md`,
-`implementer.md`, `process.md`, `new-feature.md`, `pipeline-settings.md`, `decisions.md`, `orchestrate.ps1`,
-`preflight.ps1`); `a2795fb` (template `f2500a4`, 1 commit, 7 files: the approval section's own decision line with
-gate token `section_approval`, the owner close of a terminal block, the history status `closed`); `2f6eff6`
-(4 commits, 5 files: the re-approval convention in `process.md` + `planner.md` — template `317d845` + `ffc4bbd` —
-and the aggregator's `--inputs-from` list file, polyglot `6167625` + `2f6eff6`).
+**Both are synced to polyglot `38f81fe`** (2026-10-19 — MyLifeDigitalTwin `3153660`, EGtoR `89ab7e3d`): the whole
+open-request round of 2026-10-19 — ⑮ verdict-artifact freshness, the reconcile rewind-loop guard with ⑨ ⑩ ⑯, ⑫
+(`/decisions reopen`), ⑭ ⑰ ㉕ (`gated_committed`, `/decisions approve`, owner-accepted environment failures).
+**Waiting for their next sync:** ㉞ (template `f79bb8f`, polyglot `6ffce58` — test-only: the local-scaffold
+reconcile test judges a translated scaffold under its own tokens; EGtoR's local edit of `test-state-step.py` then
+goes). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio
+Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2,
+the backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher
+priority and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred).
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `2f6eff6` (seventh sync, a delta; the fifth, at `cf0c962`, was a
-  full re-review on the owner's word that switched its 45 engine documents to the donor's language — English,
-  with its adaptations re-applied). Register: `fast` by default; `strict_paths` = defaults + its PascalCase
-  domain paths; portfolio `tree-lock` ×2 with `priority`; the backlog Stage column written only at `done`;
-  `task_require=["validation"]`, `batch_size` 3; the source verify model; compressed doc stages as a fast-only
-  exception; translated gate tokens incl. `section_approval: ["방향성 승인"]`; TRX support in
-  `summarize-loop.py` / `merge-junit.py` / `test-merge-junit.py` (its .NET backend — the aggregator's
-  `--inputs-from` now converged with source); `impl_agent.cmd="codex app-server"` with `impl_backend=claude` (its
-  resource stage stays the external agent's); models — conductor `opus`/high, reviewer `xhigh`, impl-agent
-  `gpt-6-astra`/high. Gates at the `2f6eff6` sync: preflight READY ×3 backends, `test-summarize-loop` PASS,
-  `test-merge-junit` PASS (9 cases — its TRX case kept), encoding guard OK; the unit runner was not run (owner:
-  free memory fell below its Android build bar) — ㉜ was re-measured instead by merging a 36,552-char list of its
-  real result paths through the aggregator's merge block (9,223 cases, as by argv; no list file left after a
-  success or a forced failure). At the `a2795fb` sync: the plan-gate replay over 247 features changed only
-  `account_rbac_permission_inventory` (FAIL→PASS), after one PLAN's re-approval was carried into its approval
-  section's own body; its two dropped / cancelled features closed by the owner. Re-measured on its data: ⑦-3 ⑧ ⑪
-  ⑬ ⑱–㉔ ㉖–㉝ resolved. **Open requests:** none beyond its next sync — ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ ㉕ were re-audited and
-  answered upstream on 2026-10-19 (⑯a, citations of another feature's ACs, deferred by the owner).
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `2f6eff6` (`dde37bc`, a delta: 5 files from
-  source, no conflict; its root `AGENTS.md` / `CLAUDE.md` / `README.md` brought current after it, `bdaece3`; the
-  `cf0c962` sync was a full re-review that dropped its `security.md` T2 / `reviewer.md` #6 adaptations — engine
-  docs are source wording). Gates at the sync: preflight READY ×3 backends, `test-summarize-loop` and
-  `test-merge-junit` (8 cases) PASS, smoke verify `overall_pass=true` (unit 469/469 merged through the list file,
-  none left behind). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared ·
-  android, English template headings (the default gate tokens, `section_approval` included), Korean feature docs
-  and `project/*`, the drift-check skipped as WARN. Settings: `fast`, portfolio `tree-lock` ×3 with `priority:
-  [email_login]`, `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high,
-  architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium (`codex app-server` wired, so its
-  resource stage stays the external agent's). Note: implementer `inherit` + conductor `opus` = the reviewer's
-  model, so its reviewer independence is heightened scrutiny only (the settings tool warns of it; the owner's
-  call there).
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `38f81fe` (eighth sync, a delta; the fifth, at `cf0c962`, was a full
+  re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
+  re-applied). Register: `fast` by default; `strict_paths` = defaults + its PascalCase domain paths; portfolio
+  `tree-lock` ×2 with `priority`; the backlog Stage column written only at `done`; `task_require=["validation"]`,
+  `batch_size` 3; compressed doc stages as a fast-only exception; translated gate tokens incl. `section_approval:
+  ["방향성 승인"]` and `verdict_prefix: "판정:"`; TRX support in `summarize-loop.py` / `merge-junit.py` /
+  `test-merge-junit.py`; one owner environment rule `known_env_failures` — Docker-less integration
+  (`DockerUnavailableException`, accepted in ledger `batch_fix_20261018_1` D2, `ae96256e`, **expires 2026-10-31**) —
+  which replaced its prose overrule of red verdicts and its separate build-script commits (`03e24174`); a local
+  ADOPTER EDIT in `test-state-step.py` (㉞, until its next sync); `impl_agent.cmd="codex app-server"` with
+  `impl_backend=claude`; models — conductor `opus`/high, reviewer `xhigh`, impl-agent `gpt-6-astra`/high. Gates at
+  the `38f81fe` sync: self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3 backends, `test-merge-junit` 9,
+  smoke verify (quick set) `overall_pass=true`; the replay over 248 features matched the workspace's forecast
+  exactly (only recoveries, the one announced mapping FAIL, freshness FAILs on two finished features, no reconcile
+  change, no hold). Its 363 real integration failures all carry `DockerUnavailableException` after the TRX→JUnit
+  merge. Owner follow-ups on its side: close `batch_fix_20261018_1` (`/decisions … close superseded` — nothing to
+  fix); the next `/gate-batch` should end `ENV-ACCEPTED` for its 7 pending rows; renew or drop the rule by its expiry.
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `38f81fe` (`3153660`, a delta: 18 files from source,
+  `reviewer.md` keeping its `effort: high`; root docs brought current after it, `2d1e1b0`). Gates: replay 56
+  (14 features × 3 gates + reconcile) unchanged, self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3,
+  `test-merge-junit` 8, smoke verify `overall_pass=true` (unit 469/469). Register: `impl_backend: "claude"`,
+  `projects[]` = workspace · api (off) · shared · android, English template headings (the default gate tokens; no
+  `verdict_prefix`, no `known_env_failures` yet), Korean feature docs and `project/*`, the drift-check skipped as
+  WARN. Settings: `fast`, portfolio `tree-lock` ×3 with `priority: [email_login]`, `task_require=[validation]`,
+  `batch` 5; models — headless Claude conductor `opus`/high, architect and reviewer `effort: high`, impl-agent
+  `gpt-6-astra`/medium. Note: implementer `inherit` + conductor `opus` = the reviewer's model, so its reviewer
+  independence is heightened scrutiny only (the owner's call there).
 
 ## Routing rule (read this first)
 

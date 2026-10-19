@@ -1315,6 +1315,21 @@ coverable and each required suite must still pass tests. This replaces EGtoR's p
 not `editmode`). check-gate 27, check-scope 17, state-step 51, decisions 17, batch-gate 9; drift `OK=92` ×3 /
 unity `OK=65`; preflight READY ×4. With this, every EGtoR request is answered upstream except ⑯a (deferred).
 
+### 2026-10-19 — both adopters synced to polyglot `38f81fe`; EGtoR's Docker rule in place; ㉞ fixed (template `f79bb8f`).
+
+MyLifeDigitalTwin (`3153660`): 18 files from source, its reviewer `effort: high` kept; replay unchanged; smoke unit
+469/469. EGtoR (`89ab7e3d`): 13 byte-identical, 5 engine documents by enrich, the config schema merged,
+`verdict_prefix: "판정:"`; the replay over 248 features matched the forecast to the item. Then, with the owner: its
+363 real integration failures were checked to carry `DockerUnavailableException` through the TRX→JUnit merge, the
+acceptance answered in a ledger entry, one `known_env_failures` rule added (expires 2026-10-31), and its prose
+overrule of red verdicts and its separate build-script commits removed (`03e24174`) — the first live use of the
+owner-record channel. One regression surfaced: since ⑨, `test_local_scaffold_reads_as_unfilled` read a translated
+`_TEMPLATE/DESIGN.md` under the English default tokens, so reconcile held instead of rewinding and the test failed
+in every translated adopter (EGtoR patched it locally, request ㉞). Fixed template-first, test-only: the live
+scaffold is judged under the live tokens; reproduced on a scratch copy of EGtoR's template + config (old FAIL, new
+OK); vendored ×4 (polyglot `6ffce58`), drift and preflight green. Lesson, again: a reader rule must be run against a
+translated scaffold, not only the English one.
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
