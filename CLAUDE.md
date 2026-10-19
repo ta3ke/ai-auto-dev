@@ -72,9 +72,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-10-17):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=92 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=65 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-10-19):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=94 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=67 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -111,7 +111,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `"false"` success, a non-object report, a non-boolean check → unreadable, never a pass, never a crash).
   The logs dir is shared, so `check-gate` reads a summary only from the step that judges it — `resource` the
   validate stage summary, `verify` the combined one, neither older than the feature's last state change or its
-  tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`); `batch-gate credit` is not yet attributed.
+  tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`). Code-feature verify and batch credit
+  also require the cleaner's matching run/feature/source context (`verification-context.py`); credit only covers
+  pending features integrated before that verification began.
   **The one owner exception beside the verdict:** failures the owner declared environment-caused in
   `config.verify.known_env_failures` (name glob + a required message regex + reason + the owner's answered ledger
   entry + expiry) make a red summary `env_accepted` — `overall_pass` stays false, validation is never coverable,

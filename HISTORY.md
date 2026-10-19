@@ -1330,7 +1330,23 @@ scaffold is judged under the live tokens; reproduced on a scratch copy of EGtoR'
 OK); vendored ×4 (polyglot `6ffce58`), drift and preflight green. Lesson, again: a reader rule must be run against a
 translated scaffold, not only the English one.
 
-### Open items (as recorded 2026-06-17 → 2026-10-16)
+#
+### 2026-10-19 — Verdict hardening, attributed verification and product scenarios
+
+Owner requested the review findings be addressed in order. Template `e383d76` fixes
+case-insensitive drift/sync comparisons, mixed unknown required suites silently
+narrowing the gate, and falsey malformed validation checks becoming an empty list.
+`361148c` binds code-feature verify/mechanical review/batch credit to a cleaner-created
+run/feature/source context; credit refuses late pending rows, changed sources and
+another run's summary. `0a31b54` carries normal and failure/recovery scenarios from
+SPEC through DESIGN to the final review, separating regression from product acceptance.
+All four derivatives received the changes in their own histories. Methodology §3.3
+was updated for these process changes; the previous full-comparison anchor is retained.
+Regression tests and derivative preflights passed; Python/Node/polyglot examples
+produced overall_pass=true. Unity's NUnit/tooling checks passed; Unity execution was
+not run because UNITY_PATH is unset. Root pre-existing last_cc_sess was untouched.
+
+## Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`
 shape — `project_root`/`logs_dir`/`paths`/`runners`/`forbidden_files`; `configure-pipeline.ps1` +
