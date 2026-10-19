@@ -1297,6 +1297,24 @@ else, keeping the history so the demotion-loop guard still counts; the options t
 answers and an outside-observation row. state-step 50, decisions 16; drift `OK=92` ×3 / unity `OK=65`; preflight
 READY ×4.
 
+### 2026-10-19 — EGtoR's ⑭ ⑰ ㉕: one owner-record channel, and the verdict's one owner exception (template `11fa348`, vendored ×4).
+
+The owner chose all four recommended answers (the first widget was withdrawn for clarification and re-asked).
+⑭: `commit-list` committed nothing a config pattern gated, so a build script the contract named was left
+unstaged and EGtoR committed it separately — a reviewer who missed that SHA would see check-scope `clean`. Now a
+path the contract names literally, whose every matching pattern is an annotated human-gate one, rides in the
+checkpoint as `gated_committed` (still a T8 candidate). ⑰: a project file named in a runner command was a
+deterministic T2 — now a candidate (scripts stay deterministic); and "unless a human approved" finally has a
+record: `/decisions <id> approve <glob> --trigger T2|T8 --note <reason>`, honoured by check-scope as certainty
+`approved` only when its commit precedes every checkpoint under review, never for T1/T5/T6/T7. ㉕ (a doctrine
+change): `config.verify.known_env_failures` — owner rules with a required message regex, an answered ledger
+entry and an expiry — are evaluated beside the verdict; `overall_pass` stays false, `env_accepted` lets
+`check-gate verify` and the batch gate pass with RELEASES `env-accepted`, never `ready`; validation is never
+coverable and each required suite must still pass tests. This replaces EGtoR's prose overrule of red verdicts
+(an agent-applied exception). The Unity mirror needed its own suite name in one test (the verify plan's suite,
+not `editmode`). check-gate 27, check-scope 17, state-step 51, decisions 17, batch-gate 9; drift `OK=92` ×3 /
+unity `OK=65`; preflight READY ×4. With this, every EGtoR request is answered upstream except ⑯a (deferred).
+
 ### Open items (as recorded 2026-06-17 → 2026-10-16)
 
 **F9 — config-shape pass DONE** (Unity now carries the full `config/pipeline.config.json`

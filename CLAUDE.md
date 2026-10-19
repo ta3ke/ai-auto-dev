@@ -112,6 +112,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   The logs dir is shared, so `check-gate` reads a summary only from the step that judges it — `resource` the
   validate stage summary, `verify` the combined one, neither older than the feature's last state change or its
   tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`); `batch-gate credit` is not yet attributed.
+  **The one owner exception beside the verdict:** failures the owner declared environment-caused in
+  `config.verify.known_env_failures` (name glob + a required message regex + reason + the owner's answered ledger
+  entry + expiry) make a red summary `env_accepted` — `overall_pass` stays false, validation is never coverable,
+  every required suite must still have passing tests — and then `check-gate verify` / the batch gate pass with the
+  release row `env-accepted`, never `ready` (`process.md` "Accepted environment failures").
 - **A results file authored by any agent is verdict forging — no exceptions.** Verdict producers are
   named in each repo's reviewer #6/#7 and `security.md`: the stack validate script, the
   `config.runners`/`require` wiring, polyglot's `aggregate-*.ps1`/`merge-junit.py` layer, Unity's
@@ -146,7 +151,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   are specified in the tools' own docstrings (`python tools/<tool>.py --help`), `process.md`
   "Mechanized halves" / "Failure classification and demotion" and `auto-dev.md` steps 4–6; this file
   does not restate them. Two rules are doctrine: a `deterministic` hit is §3 evidence and every
-  `candidate` is the reviewer's call; the only texts the tools read back are the protocol tokens
+  `candidate` is the reviewer's call — an owner's approval recorded with `/decisions <id> approve <glob> --trigger
+  T2|T8` before a task's checkpoints makes a matching hit `approved` (still listed; never for T1/T5/T6/T7), and a
+  path the contract names literally under an annotated human-gate pattern is committed (`gated_committed`) for
+  the reviewer to judge; the only texts the tools read back are the protocol tokens
   (`config.gate_tokens`) and the history tags `[demote→<stage>]` / `[reconcile→<stage>]` /
   `[reconcile-hold→<stage>]` / `[depends→<id>]` / `[pre-existing→<id>]` / `[closed→<reason>]` / `[reopen→<stage>]` — every other text
   they write is a replaceable default (a translated conductor's dependency pause is recognized by its tag, never its
@@ -274,8 +282,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 26, check-scope 15, state-step 50, portfolio 22, dispatch 26, archive
-  37, decisions 16, batch-gate 8, quick-review 5, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
+  self-tests green: check-gate 27, check-scope 17, state-step 51, portfolio 22, dispatch 26, archive
+  37, decisions 17, batch-gate 9, quick-review 5, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
   (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -418,7 +426,9 @@ the owner asks): ⑮ verdict-artifact freshness (template `ea9964f`, polyglot `e
 rewind-loop guard and ⑨ ⑩ ⑯ (template `e2711ff`, polyglot `795fc8c` — shared AC readers, sub-clause / prefixed ids;
 EGtoR should set `gate_tokens.verdict_prefix: "판정:"` for its `## 판정: clean skip` headers); ⑫ (template
 `66cabdd`, polyglot `bf26fa4` — a resumed pause leaves no human gate; the owner's `/decisions reopen`; EGtoR's
-hand-edited terminal-block exits end). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
+hand-edited terminal-block exits end); ⑭ ⑰ ㉕ (template `11fa348`, polyglot `38f81fe` — `gated_committed`,
+`/decisions approve`, owner-accepted environment failures; EGtoR can then declare its Docker-less rule and drop
+its prose overrule of red verdicts). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the
 non-ASCII / LF fix, portfolio Phase 1, the `codex app-server` driver, the host alignment, the role dispatch
 record, fast mode Phases 0–2 + Tier 2, the backend / agent / Unity settings and `/new-feature --backend`, the
 model / effort settings, the owner close, the dispatcher priority and the answers to EGtoR's requests ⑱–㉝
@@ -446,9 +456,8 @@ and the aggregator's `--inputs-from` list file, polyglot `6167625` + `2f6eff6`).
   success or a forced failure). At the `a2795fb` sync: the plan-gate replay over 247 features changed only
   `account_rbac_permission_inventory` (FAIL→PASS), after one PLAN's re-approval was carried into its approval
   section's own body; its two dropped / cancelled features closed by the owner. Re-measured on its data: ⑦-3 ⑧ ⑪
-  ⑬ ⑱–㉔ ㉖–㉝ resolved. **Open requests:** ㉕ (an owner-accepted environment-caused red — Docker-less integration
-  makes every batch red; a proposal first, it narrows the verdict rule) and ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ (⑮, log attribution,
-  is a candidate).
+  ⑬ ⑱–㉔ ㉖–㉝ resolved. **Open requests:** none beyond its next sync — ⑨ ⑩ ⑫ ⑭ ⑮ ⑯ ⑰ ㉕ were re-audited and
+  answered upstream on 2026-10-19 (⑯a, citations of another feature's ACs, deferred by the owner).
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `2f6eff6` (`dde37bc`, a delta: 5 files from
   source, no conflict; its root `AGENTS.md` / `CLAUDE.md` / `README.md` brought current after it, `bdaece3`; the
   `cf0c962` sync was a full re-review that dropped its `security.md` T2 / `reviewer.md` #6 adaptations — engine
