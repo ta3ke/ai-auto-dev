@@ -1369,3 +1369,9 @@ realization, not convergence) is explicitly OPTIONAL. The freeze is functionally
 it only if/when a `UNITY_PATH` machine is available. Note the engine realization therefore stays *not
 E2E-verified* (an accepted, documented gap — `auto-unity-dev/README.md`), distinct from the verdict engine
 which IS exercisable without Unity.
+
+## 2026-10-19 — Python starter adoption and sample E2E
+
+Added `auto-python-starter/` as a sixth independent repository, adopted from `auto-python-dev` anchor `1206a16cf3a8638b6acadd80a43c73e82a4eff47`. Excluded the donor application and feature history; recorded adaptations in the starter UPSTREAM ledger. Bootstrap commit: `5b11c66`.
+
+Developed `sample_task_list_001` through the native fast pipeline with isolated planner, architect, implementer and fresh reviewer roles. The in-memory task list and directly runnable demo cover normal use and invalid-input recovery. Final state: done/passed; preflight READY; validation passed; unit 10/10; authoritative overall_pass=true with matching feature and source context. Final checkpoint: `e1ccab8`. No pending QA or reduced batch gate. Root inventory and ignore rules include the starter.

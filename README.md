@@ -20,11 +20,11 @@ implementation runs directly in a Codex subagent, with separate verification.
 Existing Claude and external-MCP defaults remain available. No global Codex
 permissions, models or MCP servers are changed by the adapter.
 
-`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **five independent, sibling git
+`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **six independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
 `shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
-*inside* one of the five repos, not at this level.
+*inside* one of the six repos, not at this level.
 
 ## Template / derivative designation (owner's intent, 2026-06-16)
 
@@ -36,6 +36,7 @@ controller + an implementation agent + a deterministic, artifact-based verdict),
   **not run directly**; the derivatives **vendor** its frozen set and fill a small, enumerated set
   of slots. It owns the freeze contract (`docs/ai-dev/structure.md` +
   `docs/ai-dev/structure.manifest.json` + `tools/sync-from-template.ps1` + `tools/check-structure.ps1`).
+- **`auto-python-starter/`** — adopted starter with an in-memory task-list sample. It has independent Git history and tracks its Python donor in `docs/ai-dev/UPSTREAM.md`; it is not a template-vendored derivative.
 - **`auto-python-dev/` — Python 3 + pytest worked-example derivative.** A real app under `app/`
   (`window_counter`) wired via `config/pipeline.config.json`; the template's end-to-end acceptance
   test (its pipeline runs green and its drift-check against the template is fully green). *(Renamed
@@ -61,7 +62,13 @@ Shared-skeleton changes originate in the **template** and propagate outward by *
 > origin, **not** the current relationship — today the template is the source and the other four
 > derive from it.
 
-## The five projects
+## Starter project
+
+[`auto-python-starter/README.md`](auto-python-starter/README.md) is a new adopted project with independent Git history, a runnable Python skeleton and the `sample_task_list_001` task-list feature. Its source anchor and deliberate adaptations are recorded in `docs/ai-dev/UPSTREAM.md`.
+
+Open `auto-python-starter/` as the working directory. Inspect the feature's `state.json` for development progress, and use `$auto-dev sample_task_list_001 --loop` to resume. Verification commands are in its README; the final `overall_pass` is authoritative.
+
+## The projects
 
 ### `auto-dev-template/` — the source-of-truth template
 The stack-agnostic pipeline skeleton. Nothing is tied to a language/framework/runtime: it all lives
