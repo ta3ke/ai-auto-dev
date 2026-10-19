@@ -1,5 +1,5 @@
 # Workspace root repo: tracks only the root-level shared docs (ai-dev-methodology.md,
-# CLAUDE.md, README.md). The six subprojects are INDEPENDENT git repos versioned on
+# CLAUDE.md, README.md). The seven subprojects are INDEPENDENT git repos versioned on
 # their own — never embed them here.
 
 /auto-dev-template/
@@ -8,6 +8,7 @@
 /auto-nodejs-dev/
 /auto-unity-dev/
 /auto-polyglot-dev/
+/auto-polyglot-starter/
 
 # MCP scratch (shrimp-task-manager)
 /shrimp_data/

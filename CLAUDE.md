@@ -11,10 +11,10 @@ It is the **canonical current state** of the workspace, not a changelog. Dated e
 
 `C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote). It tracks only
 the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`,
-`.gitignore`, `.vscode/settings.json`, `.codex/config.toml`) and holds **six independent, sibling git
+`.gitignore`, `.vscode/settings.json`, `.codex/config.toml`) and holds **seven independent, sibling git
 repos** as nested, gitignored repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP
 scratch) and a root `.claude/` (local permission settings only). Almost all real work happens *inside*
-one of the six repos, not at this level.
+one of the seven repos, not at this level.
 
 - **`auto-dev-template/`** — **the canonical template source** (the superset / *mold*). The
   stack-agnostic skeleton of the shared pipeline (5-phase / 6-stage state machine, 4 subagents,
@@ -34,6 +34,7 @@ one of the six repos, not at this level.
   shared engine stays byte-identical to the template.
 - **`auto-unity-dev/`** — the **Unity derivative**: Claude Code + Codex + Unity MCP/CLI. Unity
   project under `unity/`.
+- **`auto-polyglot-starter/`** — independent Python/Node adopter with JSON-lines sample and required cross-process integration; donor anchor recorded in `docs/ai-dev/UPSTREAM.md`.
 - **`auto-polyglot-dev/`** — the **polyglot multi-project derivative** (template *Pattern 2*): one
   repo / one loop drives several languages via **composite runners** over a custom `config.projects[]`
   (each project's JUnit XML merged into the one `unit_results.xml` by `tools/merge-junit.py`). The
@@ -470,7 +471,7 @@ only maps the workspace, the shared model and the standing doctrines; it does no
 Shared-skeleton edits follow "Template-first, then vendor" above. Real-project adoption and re-sync
 follow each repo's `docs/ai-dev/ADOPTION.md` and the sync doctrines above.
 
-Note: all six repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
+Note: all seven repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
 
 ## The shared pipeline (all repos)

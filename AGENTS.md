@@ -2,12 +2,13 @@
 
 ## Project Structure & Module Organization
 
-This root repository holds shared documentation and workspace configuration. Six ignored directories are independent Git repositories; keep their changes in their own histories.
+This root repository holds shared documentation and workspace configuration. Seven ignored directories are independent Git repositories; keep their changes in their own histories.
 
 - `auto-dev-template/`: canonical pipeline skeleton and synchronization tools; no runnable application.
 - `auto-python-starter/`: independent adopted starter and task-list sample; provenance in `docs/ai-dev/UPSTREAM.md`.
 - `auto-python-dev/` and `auto-nodejs-dev/`: example applications under `app/`, with stack-specific tests and validators.
 - `auto-unity-dev/`: Unity project, tests, and assets under `unity/`.
+- `auto-polyglot-starter/`: independent Python/Node adopter with required cross-process integration.
 - `auto-polyglot-dev/`: projects under `projects/`, including `api`, `android`, and `_selftest`.
 - `README.md`, `CLAUDE.md`, and `ai-dev-methodology.md`: workspace orientation and shared workflow (`CLAUDE.md` is state-shaped — current truth, no dated narrative). `HISTORY.md`: the dated engineering log, history only. `shrimp_data/` is scratch space.
 

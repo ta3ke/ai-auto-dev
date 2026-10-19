@@ -1375,3 +1375,11 @@ which IS exercisable without Unity.
 Added `auto-python-starter/` as a sixth independent repository, adopted from `auto-python-dev` anchor `1206a16cf3a8638b6acadd80a43c73e82a4eff47`. Excluded the donor application and feature history; recorded adaptations in the starter UPSTREAM ledger. Bootstrap commit: `5b11c66`.
 
 Developed `sample_task_list_001` through the native fast pipeline with isolated planner, architect, implementer and fresh reviewer roles. The in-memory task list and directly runnable demo cover normal use and invalid-input recovery. Final state: done/passed; preflight READY; validation passed; unit 10/10; authoritative overall_pass=true with matching feature and source context. Final checkpoint: `e1ccab8`. No pending QA or reduced batch gate. Root inventory and ignore rules include the starter.
+
+## 2026-10-19 — Polyglot starter and real Python/Node acceptance
+
+Added `auto-polyglot-starter/` as a seventh independent repository, adopted from the polyglot derivative with Python and Node.js enabled and validation/unit/integration all required. Donor examples/history were excluded; UPSTREAM records anchor `b89d1f9` and intentional project wiring. Bootstrap: `b75bc67`.
+
+Initial real Node smoke exposed a merger bug: direct testcase children of testsuites disappeared, allowing another language's passing tests to mask Node results. Fixed the polyglot-owned merger in donor commit `b89d1f9` before adoption: direct/nested cases survive once, and missing/malformed/empty/unmatched reports contribute synthetic failures. All 13 merger regressions and the donor's existing smoke passed. The template has no merger; no shared skeleton was changed.
+
+`sample_polyglot_sum_001` completed through isolated planner, architect, implementer and fresh reviewer roles. Final checkpoint `a8b4b9f`; state done/passed; AC-1 through AC-8 PASS. Full validation passed, native Python 32 + Node 5 exactly matched merged unit 37, integration 21 passed (20 product cases plus one environment canary). Final overall_pass=true with current feature/source context. Direct demo produced 6, invalid_request, 5; no pending QA/batch gate. No remote push/deploy.

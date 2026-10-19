@@ -20,11 +20,11 @@ implementation runs directly in a Codex subagent, with separate verification.
 Existing Claude and external-MCP defaults remain available. No global Codex
 permissions, models or MCP servers are changed by the adapter.
 
-`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **six independent, sibling git
+`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **seven independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
 `shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
-*inside* one of the six repos, not at this level.
+*inside* one of the seven repos, not at this level.
 
 ## Template / derivative designation (owner's intent, 2026-06-16)
 
@@ -46,6 +46,7 @@ controller + an implementation agent + a deterministic, artifact-based verdict),
   shared engine and schemas stay byte-identical to the template.
 - **`auto-unity-dev/` — the Unity derivative.** Claude Code + Codex + Unity MCP/CLI; the Unity
   project lives under `unity/`.
+- **`auto-polyglot-starter/`** — independent Python/Node adopter with JSON-lines sample and required cross-process integration; donor anchor recorded in `docs/ai-dev/UPSTREAM.md`.
 - **`auto-polyglot-dev/` — the polyglot multi-project derivative (template *Pattern 2*).** One repo /
   one loop drives several languages via **composite runners** over a custom `config.projects[]`; each
   project's JUnit XML is merged into the one `unit_results.xml` (`tools/merge-junit.py`), so the engine
@@ -67,6 +68,8 @@ Shared-skeleton changes originate in the **template** and propagate outward by *
 [`auto-python-starter/README.md`](auto-python-starter/README.md) is a new adopted project with independent Git history, a runnable Python skeleton and the `sample_task_list_001` task-list feature. Its source anchor and deliberate adaptations are recorded in `docs/ai-dev/UPSTREAM.md`.
 
 Open `auto-python-starter/` as the working directory. Inspect the feature's `state.json` for development progress, and use `$auto-dev sample_task_list_001 --loop` to resume. Verification commands are in its README; the final `overall_pass` is authoritative.
+
+[`auto-polyglot-starter/README.md`](auto-polyglot-starter/README.md) adds a Python JSON-lines worker and Node.js client sample with mandatory cross-process integration. Open that repository to resume `$auto-dev sample_polyglot_sum_001 --loop`; its state and UPSTREAM ledger record progress and provenance.
 
 ## The projects
 
