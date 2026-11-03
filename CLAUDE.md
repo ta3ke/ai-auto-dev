@@ -5,12 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 It is the **canonical current state** of the workspace, not a changelog. Dated engineering history
 (audits, hardening passes, incidents, the reasoning behind each decision) lives in
 [`HISTORY.md`](HISTORY.md) — moved out of this file on 2026-10-16 — and in each repo's
-`docs/ai-dev/devlog.md`. **Do not append dated narrative here; update the state this file describes.**
+`docs/ai-dev/devlog.md`; owner-facing release notes for pipeline changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Do not append dated narrative here; update the state this file describes.**
 
 ## What this directory is
 
 `C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote). It tracks only
-the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ADOPTING.md`, `ai-dev-methodology.md`,
+the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `CHANGELOG.md`, `ADOPTING.md`, `ai-dev-methodology.md`,
 `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`) and holds **seven independent, sibling git
 repos** as nested, gitignored repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP
 scratch) and a root `.claude/` (local permission settings only). Almost all real work happens *inside*
