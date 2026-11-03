@@ -20,7 +20,7 @@ implementation runs directly in a Codex subagent, with separate verification.
 Existing Claude and external-MCP defaults remain available. No global Codex
 permissions, models or MCP servers are changed by the adapter.
 
-`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **seven independent, sibling git
+`C:\bck\AI\DEV` is a **workspace** that is itself a thin git repository (branch `main`, no remote, tracking only the shared docs and root config — `CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ADOPTING.md`, `ai-dev-methodology.md`, `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`). It holds **seven independent, sibling git
 repos** that share one agentic auto-dev pipeline (Claude Code as architect / verifier / loop
 controller + an implementation agent + a deterministic, artifact-based verdict), plus an empty
 `shrimp_data/` scratch dir and a settings-only root `.claude/`. Almost all real work happens
@@ -121,6 +121,8 @@ ship `enabled:false`; the portable `_selftest` keeps the default run green.
 
 ## Where to look
 
+- Applying the pipeline to a real project (Korean usage guide): [`ADOPTING.md`](ADOPTING.md); the canonical
+  procedure is each derivative's `docs/ai-dev/ADOPTION.md`.
 - Workspace orientation, routing & the standing doctrines (current state): [`CLAUDE.md`](CLAUDE.md).
 - Dated engineering history (audits, incidents, the reasoning behind each decision):
   [`HISTORY.md`](HISTORY.md) — history only, never the current truth.

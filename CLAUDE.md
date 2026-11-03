@@ -10,7 +10,7 @@ It is the **canonical current state** of the workspace, not a changelog. Dated e
 ## What this directory is
 
 `C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote). It tracks only
-the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ai-dev-methodology.md`,
+the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `ADOPTING.md`, `ai-dev-methodology.md`,
 `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`) and holds **seven independent, sibling git
 repos** as nested, gitignored repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP
 scratch) and a root `.claude/` (local permission settings only). Almost all real work happens *inside*
@@ -469,7 +469,8 @@ file-scope rules, verdict mechanics, security policy, and rework templates in fu
 only maps the workspace, the shared model and the standing doctrines; it does not restate those rules.
 
 Shared-skeleton edits follow "Template-first, then vendor" above. Real-project adoption and re-sync
-follow each repo's `docs/ai-dev/ADOPTION.md` and the sync doctrines above.
+follow each repo's `docs/ai-dev/ADOPTION.md` and the sync doctrines above; [`ADOPTING.md`](ADOPTING.md) is the
+owner's Korean summary of that procedure (intentionally Korean, like `.claude/loop.md`) — keep it in step with ADOPTION.md.
 
 Note: all seven repos mandate **Korean chat responses** (technical tokens stay verbatim) but keep
 **repository documents in English**. These are per-subproject rules in each `CLAUDE.md` — honor them.
