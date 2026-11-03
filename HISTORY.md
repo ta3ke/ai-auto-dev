@@ -1383,3 +1383,25 @@ Added `auto-polyglot-starter/` as a seventh independent repository, adopted from
 Initial real Node smoke exposed a merger bug: direct testcase children of testsuites disappeared, allowing another language's passing tests to mask Node results. Fixed the polyglot-owned merger in donor commit `b89d1f9` before adoption: direct/nested cases survive once, and missing/malformed/empty/unmatched reports contribute synthetic failures. All 13 merger regressions and the donor's existing smoke passed. The template has no merger; no shared skeleton was changed.
 
 `sample_polyglot_sum_001` completed through isolated planner, architect, implementer and fresh reviewer roles. Final checkpoint `a8b4b9f`; state done/passed; AC-1 through AC-8 PASS. Full validation passed, native Python 32 + Node 5 exactly matched merged unit 37, integration 21 passed (20 product cases plus one environment canary). Final overall_pass=true with current feature/source context. Direct demo produced 6, invalid_request, 5; no pending QA/batch gate. No remote push/deploy.
+
+## 2026-11-03 — Cutting repeated verification (strict_task_quick, summary reuse, cached preflight)
+
+Owner goal: the review / verify / test steps kept rerunning the same suites — already-passed tests every
+time — and ate development time, in every project. Measured here first: `preflight.ps1` took 108 s per
+verify on `auto-python-dev` (state-step 38 s, mcp-driver 20 s, check-scope 20 s, quick-review 18 s, decisions 16 s,
+batch-gate 14 s). Adopter projects are out of scope for this round (owner).
+Landed template-first (`cd43514`) and vendored ×4 (python `c292cf3`, nodejs `0ea14e5`, unity `b6c9777`, polyglot
+`6393a68`; Unity's check-only files and schema mirrored by hand):
+`verify.strict_task_quick` (default off; quick set per non-last task, full at the DoD and every
+`batch_size`-th task; `preset strict` resets it; the strict-mode batch warning corrected); a green verify summary bound to this feature and the unchanged source counts
+as fresh (`verify_plan.reusable_summary`) — **a change to the ⑮ doctrine, owner-approved in this session**;
+`verify.tree_restored` + the review's `probes` (mutation probes capped at 5, restored to the checkpoint blob,
+a residue pauses for the owner); `tools/run-selftests.py` (copy-verbatim, new) runs the tool self-tests in
+parallel with a HEAD-tree cache, `-NoCache` at the DoD and always in the batch gate; focused tests only for every
+implementer path (Claude, Codex/agy native, the external agent's prompt and skill). Two defects caught by the new
+self-tests before vendoring: a cache hit on a `None` key, and `--serial` swallowing the test list. Results:
+preflight 54 s full / 5 s reused (scratch clone; a dirty tool falls back to a full run and the drift-check
+flags it), drift `OK=96` ×3 and Unity `OK=69 EXC=16 WARN=11`, preflight READY ×4 (+ agy-native), full gates
+`overall_pass=true` in python / nodejs / polyglot. Considered and not done: mechanical review for strict
+non-last tasks and test-impact selection for the verdict (both change the verdict basis); a `focus_tests`
+contract field, polyglot per-project parallel tests and stack build-cache guidance stay follow-ups.

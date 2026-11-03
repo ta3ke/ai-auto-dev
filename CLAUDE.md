@@ -74,9 +74,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-10-19):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=94 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=67 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-11-03):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=96 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=69 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -113,9 +113,18 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `"false"` success, a non-object report, a non-boolean check → unreadable, never a pass, never a crash).
   The logs dir is shared, so `check-gate` reads a summary only from the step that judges it — `resource` the
   validate stage summary, `verify` the combined one, neither older than the feature's last state change or its
-  tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`). Code-feature verify and batch credit
+  tree-lock tenure (`resource.validation_fresh` / `verify.summary_fresh`) — **or, for verify, a green summary whose
+  verification context still binds it to this feature and the unchanged source** (owner decision 2026-11-03: the
+  same suites on the same source are not rerun; `verify_plan.reusable_summary`, the tamper gate still runs, a red
+  summary is never reused). Code-feature verify and batch credit
   also require the cleaner's matching run/feature/source context (`verification-context.py`); credit only covers
   pending features integrated before that verification began.
+- **One full run per verify — no role reruns the suites** (owner decision 2026-11-03; `process.md` "One full run
+  per verify"): the conductor runs the verify sequence once; the implementer (every backend, the external agent's
+  prompt and skill included) runs only the tests of the scope it changed plus lint / typecheck; the reviewer reads
+  that summary, regenerates only when it is missing or stale, and probes at most 5 mutations with targeted reruns,
+  each restored to its checkpoint blob and listed in the review's `probes` — `check-gate` `verify.tree_restored`
+  pauses the feature for the owner while a changed or probed path differs from HEAD. The verdict rule is unchanged.
   **The one owner exception beside the verdict:** failures the owner declared environment-caused in
   `config.verify.known_env_failures` (name glob + a required message regex + reason + the owner's answered ledger
   entry + expiry) make a red summary `env_accepted` — `overall_pass` stays false, validation is never coverable,
@@ -131,7 +140,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **`verify` runs `tools/preflight.ps1` as a tamper gate** before any verdict is read: verdict-engine
   truth table, MCP-driver self-test, frozen-set drift-check, encoding guard, and the dispatch /
   check-gate / check-scope / state-step / portfolio / decisions / batch-gate / quick-review self-tests — all hard
-  (polyglot adds its merge-junit test).
+  (polyglot adds its merge-junit test). The tool self-tests run in parallel through `tools/run-selftests.py`, which
+  reuses a recorded pass while every path they read is clean against HEAD with the same tree ids and Python (owner
+  decision 2026-11-03); `-NoCache` — passed by the conductor at a feature's DoD and always by `batch-gate.py` —
+  reruns them, so every final verdict follows a full tamper gate (measured: 108 s before, 54 s full, 5 s reused).
 - **Reviewer independence is structural only when the reviewer's model differs from the
   implementer's** (template pins reviewer `opus`, implementer `inherit` — an `inherit` role runs on the
   conductor's model, which `/pipeline-settings` resolves before it compares; `codex-native` and `agy-native` share
@@ -141,7 +153,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
 - **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles".
-- **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require`; `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
+- **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require`; `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Owner opt-in `config.verify.strict_task_quick` (knob `strict-task-quick`, default off, 2026-11-03): a strict / escalated feature then runs the quick set on a non-last task and the full set at its DoD and on every `batch_size`-th task (`preset strict` turns it off). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
 - **Tier 2 under `fast` only** (`config.fast_options`, default on): the plan step goes to the architect, which writes every doc-stage artifact in one run, and the conductor chains the plan → spec → tasks gates in one step (the one exception to "one stage step per invocation"); a non-last task is reviewed mechanically by `tools/quick-review.py` unless a trigger fires, and the last task always gets the reviewer over every task (`check-gate` `verify.review_kind`). Strict and escalated features keep the canonical routing and a reviewer per task. Spec: `process.md` "Compressed doc stages" / "Risk-triggered review".
 
 **Stage procedure (mechanized halves)**
@@ -286,9 +298,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green: check-gate 27, check-scope 17, state-step 51, portfolio 22, dispatch 26, archive
-  37, decisions 17, batch-gate 9, quick-review 5, verdict truth table 10 (16 on the NUnit engine); pipeline-settings 16
-  (run by `/pipeline-settings`, deliberately not by preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
+  self-tests green (2026-11-03): check-gate 31, check-scope 17, state-step 51, portfolio 22, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 11, quick-review 5, verdict truth
+  table 10 (16 on the NUnit engine); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
+  preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
   host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
