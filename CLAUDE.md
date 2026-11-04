@@ -458,7 +458,7 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Nothing pending
 for a next sync** (polyglot HEAD).
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `38f81fe` (eighth sync, a delta; the fifth, at `cf0c962`, was a full
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
   re-applied). Register: `fast` by default; `strict_paths` = defaults + its PascalCase domain paths; portfolio
   `tree-lock` ×2 with `priority`; the backlog Stage column written only at `done`; `task_require=["validation"]`,
@@ -474,7 +474,7 @@ for a next sync** (polyglot HEAD).
   change, no hold). Its 363 real integration failures all carry `DockerUnavailableException` after the TRX→JUnit
   merge. Owner follow-ups on its side: close `batch_fix_20261018_1` (`/decisions … close superseded` — nothing to
   fix); the next `/gate-batch` should end `ENV-ACCEPTED` for its 7 pending rows; renew or drop the rule by its expiry.
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `38f81fe` (`3153660`, a delta: 18 files from source,
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `ebbb27c` (`0aa2b16`; the `38f81fe` sync `3153660` was a delta: 18 files from source,
   `reviewer.md` keeping its `effort: high`; root docs brought current after it, `2d1e1b0`). Gates: replay 56
   (14 features × 3 gates + reconcile) unchanged, self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3,
   `test-merge-junit` 8, smoke verify `overall_pass=true` (unit 469/469). Register: `impl_backend: "claude"`,
