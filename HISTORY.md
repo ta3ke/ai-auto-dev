@@ -1405,3 +1405,18 @@ flags it), drift `OK=96` ×3 and Unity `OK=69 EXC=16 WARN=11`, preflight READY �
 `overall_pass=true` in python / nodejs / polyglot. Considered and not done: mechanical review for strict
 non-last tasks and test-impact selection for the verdict (both change the verdict basis); a `focus_tests`
 contract field, polyglot per-project parallel tests and stack build-cache guidance stay follow-ups.
+
+## 2026-11-04 — Per-kind resource executors
+
+An adopter showed `dotnet ef migrations add` being handled by the `resource` stage, i.e. by Codex. The template
+defines resource generically (derived shared scaffolding: migrations, codegen, fixtures, media), so this was by
+design, not a defect; the owner's intent was Codex for image / video and Claude for what Claude can do.
+Decisions (owner, this session): config-driven split (option 3 of three offered: leave it, narrow the definition,
+route by config); default off in the template (no behaviour change without the key); a kind not routed to the
+resource stage is generated in `implement` under generator evidence (not a separate pre-task); the derivatives
+ship the "Claude first, media Codex" policy; Unity keeps asset generation Codex-only by pinning asset kinds
+(owner chose to mirror the rule into Unity's docs rather than drop it there).
+Landed template-first (`1f9534e`) and vendored ×4 (see CHANGELOG). Drift `OK=96 FAIL=0` ×3, Unity
+`OK=69 FAIL=0 EXC=16 WARN=11`; `test-check-scope` 18/18 in all five. Not run: preflight and a live feature using a
+`claude`-routed kind. A first mirroring attempt appended 805 lines to the derivatives' `process.md` (section
+slice ran to end of file); the drift-check WARN caught it and it was redone before any commit.

@@ -177,7 +177,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   they write is a replaceable default (a translated conductor's dependency pause is recognized by its tag, never its
   words). reconcile and check-gate share their artifact readers (state-step.py), and reconcile never rewinds twice to
   the same stage — the second time, or before an undecidable DESIGN header, it holds the feature for a human.
-- **The resource stage is the external agent's whenever one is wired** (always under `impl_backend=codex`);
+- **Resource work is routed per kind (`config.resource.executors`, template `1f9534e`, vendored ×4).** Each row of
+  DESIGN's Resource spec has a `Kind`; the config maps `{kind: executor}` (`*` = unlisted kinds, absent = `impl-agent`):
+  `impl-agent` (the external agent), `claude` (the `implementer` subagent writes and runs the generator, never the
+  external agent, even with one wired and under `impl_backend=codex`) or `implement` (the implement task's generator;
+  `check-scope` T4 accepts the declared path when a generator is in the change set). The four derivatives ship
+  `{"*":"claude", media/image/video/audio:"impl-agent"}` — migrations and codegen are Claude's, media is Codex's; Unity
+  additionally pins `scene`/`prefab`/`so`/`asset` to Codex (its invariant "asset generation is always Codex" stands,
+  and its constitution text is unchanged). Under `codex-native` / `agy-native` the host's implementer does all of it.
+  Spec: `process.md` "Resource kinds and executors".
+- **Otherwise the resource stage is the external agent's whenever one is wired** (always under `impl_backend=codex`);
   under `impl_backend=claude` with no agent wired (`impl_agent.cmd` empty, non-Unity) the `implementer`
   subagent writes and runs the generator scripts itself, with the same evidence (the generator in the change
   set + the `_impl.md` note, checked by the reviewer). Unity's asset generation is always the external agent's.
@@ -440,7 +449,9 @@ adopter's `docs/ai-dev/UPSTREAM.md`.
 **Both are synced to polyglot `38f81fe`** (2026-10-19 — MyLifeDigitalTwin `3153660`, EGtoR `89ab7e3d`): the whole
 open-request round of 2026-10-19 — ⑮ verdict-artifact freshness, the reconcile rewind-loop guard with ⑨ ⑩ ⑯, ⑫
 (`/decisions reopen`), ⑭ ⑰ ㉕ (`gated_committed`, `/decisions approve`, owner-accepted environment failures).
-**Waiting for their next sync:** ㉞ (template `f79bb8f`, polyglot `6ffce58` — test-only: the local-scaffold
+**Waiting for their next sync** (anchor now polyglot `ebbb27c`, template `1f9534e`): the 2026-11-03 verification
+dedupe round (`cd43514`), the per-kind resource executors (`1f9534e` — an adopter sets `config.resource.executors`
+itself; a `dotnet ef migrations add` then runs in Claude, not Codex) and ㉞ (template `f79bb8f`, polyglot `6ffce58` — test-only: the local-scaffold
 reconcile test judges a translated scaffold under its own tokens; EGtoR's local edit of `test-state-step.py` then
 goes). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio
 Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2,
