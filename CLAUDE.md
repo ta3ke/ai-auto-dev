@@ -446,17 +446,17 @@ is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a m
 Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
 adopter's `docs/ai-dev/UPSTREAM.md`.
 
-**Both are synced to polyglot `38f81fe`** (2026-10-19 — MyLifeDigitalTwin `3153660`, EGtoR `89ab7e3d`): the whole
-open-request round of 2026-10-19 — ⑮ verdict-artifact freshness, the reconcile rewind-loop guard with ⑨ ⑩ ⑯, ⑫
-(`/decisions reopen`), ⑭ ⑰ ㉕ (`gated_committed`, `/decisions approve`, owner-accepted environment failures).
-**Waiting for their next sync** (anchor now polyglot `ebbb27c`, template `1f9534e`): the 2026-11-03 verification
-dedupe round (`cd43514`), the per-kind resource executors (`1f9534e` — an adopter sets `config.resource.executors`
-itself; a `dotnet ef migrations add` then runs in Claude, not Codex) and ㉞ (template `f79bb8f`, polyglot `6ffce58` — test-only: the local-scaffold
-reconcile test judges a translated scaffold under its own tokens; EGtoR's local edit of `test-state-step.py` then
-goes). Since `dd8a893` both have — the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio
-Phase 1, the `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2,
-the backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher
-priority and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred).
+**Both are synced to polyglot `ebbb27c`** (2026-11-04 — MyLifeDigitalTwin `0aa2b16`, EGtoR `9c84cecf1`; template
+`1f9534e`): the 2026-11-03 verification dedupe round (`cd43514`), the per-kind resource executors (`1f9534e`) and ㉞
+(`6ffce58`, test-only). Both adopters set `config.resource.executors` to `{"*":"claude", media/image/video/audio:
+"impl-agent"}`, so a `dotnet ef migrations add` runs in Claude, not Codex. Before that, the open-request round of
+2026-10-19 (polyglot `38f81fe`) — ⑮ verdict-artifact freshness, the reconcile rewind-loop guard with ⑨ ⑩ ⑯, ⑫
+(`/decisions reopen`), ⑭ ⑰ ㉕ (`gated_committed`, `/decisions approve`, owner-accepted environment failures) — and,
+since `dd8a893`, the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio Phase 1, the
+`codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2, the
+backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher priority
+and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Nothing pending
+for a next sync** (polyglot HEAD).
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at `38f81fe` (eighth sync, a delta; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
@@ -466,8 +466,7 @@ priority and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of an
   ["방향성 승인"]` and `verdict_prefix: "판정:"`; TRX support in `summarize-loop.py` / `merge-junit.py` /
   `test-merge-junit.py`; one owner environment rule `known_env_failures` — Docker-less integration
   (`DockerUnavailableException`, accepted in ledger `batch_fix_20261018_1` D2, `ae96256e`, **expires 2026-10-31**) —
-  which replaced its prose overrule of red verdicts and its separate build-script commits (`03e24174`); a local
-  ADOPTER EDIT in `test-state-step.py` (㉞, until its next sync); `impl_agent.cmd="codex app-server"` with
+  which replaced its prose overrule of red verdicts and its separate build-script commits (`03e24174`); its local ADOPTER EDIT in `test-state-step.py` (㉞) is gone since the `ebbb27c` sync; `impl_agent.cmd="codex app-server"` with
   `impl_backend=claude`; models — conductor `opus`/high, reviewer `xhigh`, impl-agent `gpt-6-astra`/high. Gates at
   the `38f81fe` sync: self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3 backends, `test-merge-junit` 9,
   smoke verify (quick set) `overall_pass=true`; the replay over 248 features matched the workspace's forecast
