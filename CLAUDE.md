@@ -10,7 +10,8 @@ It is the **canonical current state** of the workspace, not a changelog. Dated e
 
 ## What this directory is
 
-`C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, no remote). It tracks only
+`C:\bck\AI\DEV` is a **thin workspace-root git repository** (branch `main`, remote `origin` = GitHub
+`ta3ke/ai-auto-dev`). It tracks only
 the root docs and config (`CLAUDE.md`, `AGENTS.md`, `README.md`, `HISTORY.md`, `CHANGELOG.md`, `ADOPTING.md`, `ai-dev-methodology.md`,
 `.gitignore`, `.vscode/settings.json`, `.codex/config.toml`) and holds **seven independent, sibling git
 repos** as nested, gitignored repositories, plus an empty `shrimp_data/` (shrimp-task-manager MCP
@@ -299,8 +300,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `reasoning_effort` and agy roles as `invoke_subagent` tiers from `config.models.<host>.roles` (codex-dispatch);
   the external impl-agent in `impl_agent.model` / `effort` (app-server protocol only). `config.models` stays out
   of `config.codex` / `config.agy` (agy merges per key over codex; model ids do not cross hosts).
-- **`git push` / deploy are never automated.** Every repo denies both `Bash(...)` and
-  `PowerShell(...)` push forms; the prefix deny cannot catch `git -C … push` (moot — no remotes).
+- **`git push` / deploy are never automated.** The workspace root and all seven repos track `origin` on GitHub
+  (`ta3ke/<repo>`, branch `main`). Every repo denies both `Bash(...)` and `PowerShell(...)` push forms; the prefix
+  deny does not match `git -C … push`, and a session never uses that (or any other form) to get around it — a push
+  is the owner's, run by the owner (e.g. `! git -C <repo> push` in the session) when they ask for one.
 - `.claude/settings.json` uses current permission semantics: file rules are `Read(path)` /
   `Edit(path)` only (`Write`/`Glob` rules are dead and were removed); runner/git allows are
   `PowerShell(...)` rules in both slash forms; the deny list is deliberately **lean** (secrets,
