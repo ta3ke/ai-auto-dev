@@ -1525,4 +1525,7 @@ doctrine forbids; the verify tamper gate paused the feature, as designed. Vendor
 then vendored ×4 on main (python `86c8d85`, nodejs `3fbce9f`, polyglot `d151ee2`, Unity `60511b9`). Observations for
 the next round: a `fast` verify ran only validation (the change-scoped unit tests waited for the batch gate); the
 conductor dispatched the reviewer in the background and waited for it (the doctrine says foreground).
+Follow-up the same day: `selected_in_fast` (template `abc1ad7`); the background reviewer turned out to be the documented
+fallback (headless subagents run in the background; the conductor waited for the notification) — no change. Adding the
+fast-verify note pushed the per-step read to 60.2 KB and the budget test failed it; the core's F2 bullet was shortened.
 

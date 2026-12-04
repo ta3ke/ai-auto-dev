@@ -468,8 +468,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `gate-pending`), then `batch-gate.py run` → the snapshot worktree ran the full set (60 s) → PASS `9c4ca0a`, RELEASES
   `ready`, test history merged. 14 min spawn → done. The verify's tamper gate first paused the feature
   (`43cbccd`) because the operator committed template `914979f` mid-run — the drift-check caught it, the ledger entry
-  stayed `hard` (not auto-answered); vendored (`b1958fa`), answered `rerun`, resumed. Observed: a `fast` verify runs
-  only `task_require`, so the selected unit tests never ran inside the loop (they ran in the batch gate).
+  stayed `hard` (not auto-answered); vendored (`b1958fa`), answered `rerun`, resumed. Follow-up from it (template `abc1ad7`, ×4):
+  a `fast` verify now also runs the suites the selection narrowed to a filter (`verify_plan.selected_in_fast`,
+  `selection.in_fast`); the reviewer ran as a background `Agent` in the headless step and the conductor waited for its
+  notification — the documented fallback, not a defect.
 
 ## Accepted gaps (documented, not open work)
 
@@ -517,7 +519,7 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
 next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
 change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
-test inventory), history hygiene and flow efficiency (polyglot `d151ee2`, incl. the placeholder-BACKLOG guard). Both adopters also carry what they
+test inventory), history hygiene and flow efficiency (polyglot `7ef6362`, incl. the placeholder-BACKLOG guard and the fast-verify selection). Both adopters also carry what they
 already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB — split-backlog, the
 archive rounds and clean-workspace clear it). **Syncs run with the owner's own prompt
 `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (a full re-review every time; prior decisions are re-decided;
