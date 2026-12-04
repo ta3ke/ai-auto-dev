@@ -1515,3 +1515,14 @@ replaced by the explicit-path rule (the .gitignore still claimed the checkpoint 
 template suites green (decisions 21, select-tests 13, batch-gate 16, state-step 53); drift `OK=115` ×3 / Unity
 `OK=88`; preflight READY ×4. Not exercised live: a full conductor run on the split instructions.
 
+## 2026-12-04 — E2E of the day's rounds (auto-python-dev `e2e-flow-efficiency`)
+
+One headless run from the split instructions took `e2e_flow_001` from spawn to `done` in 14 min and the snapshot batch
+gate to `ready` 90 s later (details: CLAUDE.md "Verification baseline"). Process error: the operator committed a
+template fix (`914979f`, the placeholder-BACKLOG guard prompted by a side review of the owner's sync prompt) while the
+derivative's loop was live — exactly what the "never make a template-first edit while a derivative's loop is live"
+doctrine forbids; the verify tamper gate paused the feature, as designed. Vendored to the branch, answered, resumed;
+then vendored ×4 on main (python `86c8d85`, nodejs `3fbce9f`, polyglot `d151ee2`, Unity `60511b9`). Observations for
+the next round: a `fast` verify ran only validation (the change-scoped unit tests waited for the batch gate); the
+conductor dispatched the reviewer in the background and waited for it (the doctrine says foreground).
+
