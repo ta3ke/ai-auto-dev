@@ -69,10 +69,11 @@
 1. **먼저 조사**: 소스·테스트 위치, 빌드·린트 명령, 테스트 러너가 JUnit XML을 낼 수 있는지, 이미
    깨져 있거나 불안정한 테스트를 확인한다. 기존 `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`,
    `.gitignore`도 확인한다. polyglot이라면 하위 프로젝트별로 조사한다.
-2. **이식 프롬프트 실행**: 파생본 `docs/ai-dev/ADOPTION.md` 맨 끝 **Appendix의 enrich-sync 프롬프트
-   (v2.1)**를 **대상 프로젝트에서 연 세션**에 그대로 붙여 넣는다. `source:`는 고른 파생본 경로로 이미
-   채워져 있다. 첫 실행은 원장이 없으므로 원본 전체를 분석해 **변경 계획**을 보여 준다. 검토하고
-   승인하면 적용한다.
+2. **이식 프롬프트 실행**: 소유자 프롬프트 `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`
+   (파생본 `docs/ai-dev/ADOPTION.md` 맨 끝 Appendix가 그 사본, v3)를 **대상 프로젝트에서 연 세션**에 그대로
+   붙여 넣는다. `source:`는 고른 파생본 경로로 채운다. 프롬프트가 ADOPTION.md §1 분류표·Part B·C·DoD를
+   읽고, 이식 제외(도너 devlog 항목·자기소개 절·샘플·런타임 파일 등)를 적용한 **변경 계획**을 보여 준다.
+   검토하고 승인하면 적용한다.
 3. **러너를 실제 명령에 연결**: `config.paths`를 내 배치에 맞춰 다시 매핑하고, validate 어댑터와 테스트
    명령을 연결한다. polyglot은 `projects[]` 블록을 `enabled:false`로 만들어 두고 하나씩 켠다.
 4. **처음부터 green 맞추기**: 테스트가 다 통과하면 진행한다. 깨진 테스트가 있으면 먼저 고치거나,
@@ -112,21 +113,24 @@
   Unity는 `clean-unity-logs.ps1` / `run-unity-*.ps1` / `summarize-loop.py --project unity`를 쓴다.
 - [ ] 기능 하나가 `/new-feature` → `/auto-dev`를 거쳐 `done`까지 감
 - [ ] `git status`에 비밀 파일과 로컬 설정이 없음
+- [ ] `docs/ai-dev/project/BACKLOG.md`는 원본에서 복사하지 않고 `python tools/archive-features.py split-backlog --apply`로 만듦
 - [ ] 동기화 방식이 정해짐(`UPSTREAM.md` 생성, 또는 일회성 선언 후 `.template-sync.json` 잔재 없음)
 
 ## 6. Part C — 재동기화(원본 개선 받기)
 
 - **채택체에서 연 세션이 실행한다.** 원본 파생본은 앵커 커밋으로 고정된 읽기 전용 입력이다. 이
-  워크스페이스에서 다른 디렉터리의 채택체로 직접 적용하지 않는다. 여기서는 안내만 준비한다(원본
-  파생본과 앵커 커밋, 그 채택체에서 알려진 함정, `source:`를 채운 프롬프트).
-- 방법: 2절과 같은 Appendix 프롬프트를 채택체 세션에서 다시 실행한다. 프롬프트가 원장
-  `docs/ai-dev/UPSTREAM.md`를 읽고 `<last_synced>..<이번 앵커>`의 변경만 3-way로 분류해 계획을
-  보여 준다. 승인 → 적용 → preflight·진리표·스모크 verify → 원장 갱신 →
+  워크스페이스에서 다른 디렉터리의 채택체로 직접 적용하지 않는다. 여기서는 대화로만 안내하고, 동기화
+  가이드 파일은 만들지 않는다(소유자 2026-12-04).
+- 방법: 2절과 같은 소유자 프롬프트를 채택체 세션에서 다시 실행한다. 매번 원본 전체를 다시 비교하고,
+  `<last_synced>..<이번 앵커>` 로그로 이전 결정 이후 원본이 바뀌었는지 판정한다. 이전 결정은 전제가
+  바뀐 것만 개별로 다시 묻고, 나머지는 「유지 제안」 묶음으로 한 번에 확인받는다. 양쪽이 바뀐 충돌은
+  분류별 기본안(엔진 = 원본 + 개작 재적용, 정체성·설정·프로젝트 문서 = 채택체 유지)을 제시하고
+  승인받아 적용한다. 승인 → 적용 → preflight·진리표·스모크 verify → 원장 갱신 →
   `sync(<source>): <요약> [anchor <hash>]` 커밋 순서로 진행된다.
 - 원장에는 앵커 · 경로 맵 · 재작성(번역 등) 파일 · **의도적 개작 목록(adaptation register)** · 스킵
-  결정 · Sync log가 들어간다. register에 올린 개작은 다음 동기화에서 원상 복구되지 않는다. 원장
-  골격은 ADOPTION.md Part C에 있다.
-- 원장이 없거나 믿을 수 없으면 전면 재검토로 대신한다.
+  결정 · 남은 차이 표 · Sync log가 들어간다. Sync log만 한 줄씩 쌓고, 나머지는 매번 현재 상태로 고쳐
+  쓴다(대체된 항목은 정리). register에 올린 개작은 다음 동기화에서 원상 복구되지 않는다. 원장 골격은
+  ADOPTION.md Part C에 있다.
 - 현재 운영 중인 채택체(EGtoR, MyLifeDigitalTwin)의 동기화 상태는 루트 `CLAUDE.md`
   "Live adopters"에 있다.
 
@@ -170,6 +174,7 @@ Claude Code를 채택체 디렉터리에서 연다.
 
 ## 참고 문서
 
-- 이식 절차 정본: 파생본의 `docs/ai-dev/ADOPTION.md`(Part A/B/C, DoD, FAQ, Appendix 프롬프트)
+- 이식 절차 정본: 파생본의 `docs/ai-dev/ADOPTION.md`(Part A/B/C, DoD, FAQ, Appendix 프롬프트 사본)
+- 이식·재동기화 프롬프트 원본: `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`
 - 파이프라인 정본: `docs/ai-dev/process.md`, `conventions.md`, `security.md`
 - 워크스페이스 지도와 운영 원칙: 루트 [`CLAUDE.md`](CLAUDE.md), 개요: [`README.md`](README.md)

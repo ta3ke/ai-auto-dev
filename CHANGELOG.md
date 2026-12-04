@@ -5,6 +5,27 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — One sync prompt: ADOPTION.md's appendix is now the owner's prompt (v3)
+
+The adoption guide's own prompt (v2.1) and the owner's prompt disagreed (delta-only vs whole-source review, append-only
+vs state-shaped ledger, automatic vs approved conflict handling), and neither listed the source's own meta-content.
+
+### What changed
+
+- **One prompt.** `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt` is the master; every repo's
+  `docs/ai-dev/ADOPTION.md` Appendix is a verbatim copy (only `source:` differs). It reads ADOPTION.md §1 / Parts B–C /
+  DoD first, pins an anchor, re-compares the whole source, re-asks only decisions whose source area or premise changed,
+  proposes per-class answers to true conflicts (engine: source + your adaptations; identity/config/project docs: yours)
+  and applies them only once approved, runs preflight + truth table + a smoke verify, and commits
+  `sync(<source>): … [anchor …]`.
+- **Donor meta is never copied**: the source's devlog entries, history/changelog/proposals, its commit history,
+  `.template-sync.json` and the template governance files, its features / archive / reports / ledger rows, its config
+  values, its samples, and the README/CLAUDE/AGENTS sections that describe the source repo itself; `.pipeline/**` is
+  machine-local. `BACKLOG.md` is made by `split-backlog`, never copied.
+- **The UPSTREAM ledger is state-shaped**: every section is rewritten to the current truth (a new "Remaining
+  differences" table); only the Sync log grows.
+- **`.template-sync.json` is always deleted** from an adopted product (Part A no longer keeps it).
+
 ## 2026-12-04 — An integration suite you have is a required suite (documentation)
 
 From EGtoR: while its integration suite sat outside `config.require`, no gate ran it and HTTP-surface regressions

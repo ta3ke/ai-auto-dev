@@ -1544,3 +1544,20 @@ python, nodejs, polyglot), the template's PROJECT / ARCHITECTURE seeds and pytho
 (`OK=115` ×3, Unity `OK=88 EXC=16 WARN=11`), python preflight READY. Also asked the same session: per-feature
 `require` — no; the per-feature lever is change-scoped selection (`verify_plan.this_verify`), while `require` defines
 what must eventually be green (the batch gate).
+
+### 2026-12-04 — ADOPTION.md appendix ← the owner's prompt (v3); donor-meta exclusions.
+
+The owner asked for the sync prompt to name what never travels (the donor's devlog and other meta). Reading the source
+(`auto-polyglot-dev`) showed ADOPTION.md §1 already classed most of it but missed `.pipeline/**` beyond logs, the
+project ledger seeds, `.codex/config.toml`, the `.agents/agents` / `.codex/agents` / `.claude/loop.md` /
+`docs/ai-dev/conductor` engine paths and the source's self-describing README sections; both live adopters were found
+clean of donor devlog entries (one carried the source's "configure Unity MCP" comment in `.codex/config.toml`).
+Comparing ADOPTION.md's appendix prompt (v2.1) with the owner's prompt found six conflicts. Owner decisions: one
+prompt, compared item by item and merged (the owner's file is the master, every appendix a verbatim copy); true
+conflicts get per-class proposals applied only after approval; the UPSTREAM ledger is state-shaped with an
+append-only Sync log; `.template-sync.json` is always deleted from a product. Kept from v2.1: the pinned anchor, the
+3-way rules, the plan categories with source commits, the machine gate, the commit format. The smoke verify runs the
+build check only (validation / the `task_require` quick set) — owner: a sync changes how the project is developed,
+not the product, and the engine is covered by preflight's self-tests and truth table. ADOPTION.md edited in all five repos (headers in step:
+drift `OK=115` ×3, Unity `OK=88 EXC=16 WARN=11`); `ADOPTING.md` and the doctrine line follow. The starters
+(`auto-python-starter`, `auto-polyglot-starter`) are adopters and take it at their next sync.
