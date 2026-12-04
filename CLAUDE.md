@@ -506,12 +506,14 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
 next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
 change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
-test inventory), history hygiene and flow efficiency (polyglot `0d14ac6`). The one-time cleanup of what both adopters
-already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB) is
-`프롬프트/history-hygiene-first-cleanup-2026-12-04.md`; EGtoR also needs its adopter-local TRX conversion to keep per-test
+test inventory), history hygiene and flow efficiency (polyglot `0d14ac6`). Both adopters also carry what they
+already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB — split-backlog, the
+archive rounds and clean-workspace clear it). **Syncs run with the owner's own prompt
+`프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (a full re-review every time; prior decisions are re-decided;
+choices wait for the owner) — owner 2026-12-04: no separate workspace-written sync guides. EGtoR also needs its adopter-local TRX conversion to keep per-test
 `duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
 `full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
-backend project, so D3's `project` would keep the 3-hour suite). Sync guide: `프롬프트/EGtoR-sync-2026-12-04-verification-cost.md`.
+backend project, so D3's `project` would keep the 3-hour suite).
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
