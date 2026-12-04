@@ -5,6 +5,19 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — The instruction budget is a loose ceiling, not a target
+
+EGtoR's conductor instructions came to ~75 KB per fast verify step (core 41.6 + stage-verify 21.7 + profiles 11.6),
+over the 60 KB the template itself only just met (60.0 KB) — and that 60 KB also counted CLAUDE.md / AGENTS.md, where
+an adopter's product rules live.
+
+### What changed
+
+- **Only pipeline instructions are measured** (core `auto-dev.md` + the largest stage file + `profiles.md`), under a
+  loose **80 KB** ceiling (core ≤ 35 KB), tested in the template only (now 39.9 KB).
+- **Adopters have no size target.** Keep adaptations in the stage / profile files rather than the core; never drop or
+  compress a rule to save bytes (`conventions.md` §10 item 8).
+
 ## 2026-12-04 — One sync rulebook: ADOPTION.md holds the rules, the owner's prompt starts them (v3)
 
 The adoption guide's own prompt (v2.1) and the owner's prompt disagreed (delta-only vs whole-source review, append-only

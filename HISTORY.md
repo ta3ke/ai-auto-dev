@@ -1566,3 +1566,15 @@ so the rules moved into every ADOPTION.md (§1 "Donor meta — never copied", Pa
 the prompt shrank to six lines that start the procedure from the source's copy at the anchor; the Appendix is that
 short prompt. The two starters' ADOPTION.md (byte-identical to their donors' anchors, no adaptations) were brought
 to their donors' new text; their ledgers are left for their next sync (source == target there, so no conflict).
+
+### 2026-12-04 — push on the owner's request; the instruction budget loosened.
+
+The owner asked for a push and the `git push` deny blocked it; ruled "a push the user asks for is processed": `git push`
+moved from `deny` to `ask` in all seven repos' `.claude/settings.json` and the root local settings (ask still prompts
+under bypassPermissions), and the docs that said "denied / human-only" now say "only on the owner's request,
+ask-confirmed; never force; loops, roles and tools never push" (template `e3de420`, ×4, both starters, root
+`cd35179`); all eight repos pushed. The root CLAUDE.md "no remote" claim was stale — every repo tracks a GitHub origin.
+The same day the owner judged the F3 instruction budget too tight (EGtoR ~75 KB of pipeline instructions per fast
+verify step; the template itself sat at exactly 60.0 KB; CLAUDE.md / AGENTS.md were counted though they carry product
+rules): the template test now measures pipeline instructions only, ceiling 80 KB, core 35 KB, and `conventions.md`
+§10 item 8 says adopters have no size target and never drop or compress a rule to save bytes.

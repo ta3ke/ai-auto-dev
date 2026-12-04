@@ -174,7 +174,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   10 KB, DESIGN 40 KB, binaries only for a `[manual]` AC); history notes are capped (tags kept);
   `tools/clean-workspace.py` reports `.pipeline/` waste (`--apply` is the owner's). Spec: `process.md` "History hygiene".
 - **Flow efficiency is in force** (template `bc2dd0c`, ×4; owner F1–F5): the conductor reads a 20 KB core
-  `auto-dev.md` plus only the current stage's `docs/ai-dev/conductor/stage-*.md` (per-step read ≤ 60 KB, tested);
+  `auto-dev.md` plus only the current stage's `docs/ai-dev/conductor/stage-*.md` (pipeline instructions only — core + stage + profiles — under a loose 80 KB ceiling tested template-side; adopters
+  get no size target and never drop or compress a rule to save bytes);
   `decisions.py add` auto-answers an entry **only when the role marked it `GATE: soft`** (`decision` / `review`, or an
   `action` whose recommendation is a retry / hand-off; never `plan`, never a hard gate — absent = hard) with a
   rejectable ASSUMPTIONS row; `tools/capabilities.py` + `requires` defer a project this machine cannot run (recorded
