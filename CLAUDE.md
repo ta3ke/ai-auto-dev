@@ -481,7 +481,9 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
 next sync: verification cost rounds 1 + 2** (polyglot `64c907b` — the principle, `timing`, failed-only reruns,
 change-scoped selection, the snapshot regression); EGtoR also needs its adopter-local TRX conversion to keep per-test
-`duration`, its `selection.scopes` (namespace ↔ test filter) and an owner choice of `selection.strict`.
+`duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
+`full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
+backend project, so D3's `project` would keep the 3-hour suite). Sync guide: `프롬프트/EGtoR-sync-2026-12-04-verification-cost.md`.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
