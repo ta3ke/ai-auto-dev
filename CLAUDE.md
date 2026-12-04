@@ -331,8 +331,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-04): check-gate 31, check-scope 17, state-step 51, portfolio 22, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 9, portfolio-snapshot 1, quick-review 5, verdict truth
+  self-tests green (2026-12-04): check-gate 32, check-scope 17, state-step 51, portfolio 23, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 9, quick-review 5, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
