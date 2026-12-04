@@ -5,6 +5,22 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — An integration suite you have is a required suite (documentation)
+
+From EGtoR: while its integration suite sat outside `config.require`, no gate ran it and HTTP-surface regressions
+piled up unseen (its 2026-07-01 audit); it has required integration since.
+
+### What changed
+
+- **The rule, written down** in `process.md` "Required-suites policy", the config schema, `ADOPTION.md` and the
+  template's PROJECT / ARCHITECTURE seeds: when you wire `runners.integration.cmd` (polyglot: an enabled project with
+  an `integration` block), add `integration` to `config.require`. Leave it out only when the project has none, or
+  write why in the config `_note` next to `require`.
+- **Cost is not a reason to leave it out** — under `fast` it runs in the batch gate, and change-scoped selection
+  narrows a feature's own run.
+- **Nothing changes by itself**: the default stays `["validation","unit"]`, and no tool checks the rule (owner
+  choice). Unity already requires all three suites.
+
 ## 2026-12-04 — Flow efficiency: lighter instructions, fewer pauses, environment-aware verifies, QA in one sitting
 
 From EGtoR's month: 53 environment waits (2,084 h — e.g. no Android SDK in the cloud session), 523 decision-ledger

@@ -1529,3 +1529,18 @@ Follow-up the same day: `selected_in_fast` (template `abc1ad7`); the background 
 fallback (headless subagents run in the background; the conductor waited for the notification) — no change. Adding the
 fast-verify note pushed the per-step read to 60.2 KB and the budget test failed it; the core's F2 bullet was shortened.
 
+
+### 2026-12-04 — integration in `require` whenever the project has one (documentation only).
+
+Reviewing EGtoR's divergences from its donor, its `require` = validation + unit + integration (owner 2026-07-02, after
+the 2026-07-01 audit found HTTP-surface regressions masked three deep while integration sat outside `require`) turned
+out to be a gap in the template, not an adopter quirk: the template checked one direction (integration required ⇒
+runner wired; preflight FAIL + schema `allOf`) but called integration "optional by default" with nothing for the
+other (a wired suite outside `require` runs at no gate). Changing the default was rejected — python / nodejs /
+polyglot / MyLifeDigitalTwin have no integration tests, and a required suite with none can never pass. The owner
+weighed a preflight WARN or FAIL with an opt-out reason and chose documentation only: `process.md` "Required-suites
+policy", the config schema description (copy-verbatim ×3; Unity's own wording adjusted), `ADOPTION.md` (template,
+python, nodejs, polyglot), the template's PROJECT / ARCHITECTURE seeds and python's PROJECT seed. Drift unchanged
+(`OK=115` ×3, Unity `OK=88 EXC=16 WARN=11`), python preflight READY. Also asked the same session: per-feature
+`require` — no; the per-feature lever is change-scoped selection (`verify_plan.this_verify`), while `require` defines
+what must eventually be green (the batch gate).

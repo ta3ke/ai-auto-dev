@@ -131,6 +131,12 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   entry + expiry) make a red summary `env_accepted` — `overall_pass` stays false, validation is never coverable,
   every required suite must still have passing tests — and then `check-gate verify` / the batch gate pass with the
   release row `env-accepted`, never `ready` (`process.md` "Accepted environment failures").
+- **An integration suite the project has is a required suite** (owner 2026-12-04, documentation only — no tool
+  check): a wired `runners.integration.cmd` (polyglot: an enabled `projects[]` entry with an `integration` block)
+  belongs in `config.require`; it stays out only when the project has none or the owner records why in the config
+  `_note`. Run time is not a reason — the quick gate, selection and the batch gate keep it off the per-task path.
+  The default `require` stays `validation,unit` (most derivatives have no integration suite). Spec: `process.md`
+  "Required-suites policy"; the lesson is EGtoR's 2026-07-01 audit (a suite outside `require` masked regressions).
 - **A results file authored by any agent is verdict forging — no exceptions.** Verdict producers are
   named in each repo's reviewer #6/#7 and `security.md`: the stack validate script, the
   `config.runners`/`require` wiring, polyglot's `aggregate-*.ps1`/`merge-junit.py` layer, Unity's
@@ -522,8 +528,9 @@ change-scoped selection, the snapshot regression, the enforced budget, validatio
 test inventory), history hygiene and flow efficiency (polyglot `7ef6362`, incl. the placeholder-BACKLOG guard and the fast-verify selection). Both adopters also carry what they
 already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB — split-backlog, the
 archive rounds and clean-workspace clear it). **Syncs run with the owner's own prompt
-`프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (a full re-review every time; prior decisions are re-decided;
-choices wait for the owner) — owner 2026-12-04: no separate workspace-written sync guides. EGtoR also needs its adopter-local TRX conversion to keep per-test
+`프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (the whole source is re-compared every time; prior decisions are inputs, never auto-applied —
+one whose source area changed or whose premise no longer holds is re-asked individually, the rest are confirmed as
+one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate workspace-written sync guides. EGtoR also needs its adopter-local TRX conversion to keep per-test
 `duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
 `full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
 backend project, so D3's `project` would keep the 3-hour suite).
