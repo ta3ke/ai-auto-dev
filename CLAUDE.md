@@ -76,8 +76,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-12-04):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=98 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=71 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=101 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=74 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -171,8 +171,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `config.verify.full_regression`: `inline` (default) | `snapshot` (D1 — the batch gate on
   `.pipeline/regression/worktree` without the tree lock, bookkeeping `apply` under a short lock) | `off`; outside
   `inline` the strict periodic full run is dropped. `time_budget_minutes` → `verify_plan.budget`; polyglot
-  `fail_fast`. Selection and `full_regression` are **off by default** in every derivative (the owner opts in); the
-  Unity runners follow neither.
+  `fail_fast`. **Round 3 is in force** (template `583360e`; owner D5–D8 — "a 10-minute implementation must not be
+  followed by a 2-hour verify"): `config.verify.budget` caps a verify at `max(15 min, 2 × the task's implement step)`,
+  predicted from `tools/test-history.py` (per-test EMA seconds + each suite's measured parallel factor; a suite never
+  measured is never narrowed); over it the selection takes the core tier (`runners.<s>.core.filter`; slow tests are
+  extended unless the architect tagged them Core) and then defers the costliest suites to the regression, frozen in
+  `test-selection.json`. Polyglot validation builds only touched projects. Roles run tests only through
+  `tools/focused-test.ps1` (selection filter, time cap, own-PID stop, `runs.jsonl`, `-Audit`; a run outside it is a
+  REWORK). `tools/test-inventory.py` proposes extended / diet / stale tests (`TEST-INVENTORY.md`); deleting a test
+  stays an owner-approved T2. Selection, `full_regression` and `budget` are **off by default** in every derivative
+  (the owner opts in); the Unity runners follow none of them.
 
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
@@ -332,7 +340,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green (2026-12-04): check-gate 32, check-scope 17, state-step 51, portfolio 23, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 9, quick-review 5, verdict truth
+  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 12, quick-review 5, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -479,8 +487,9 @@ since `dd8a893`, the stage-tool fixes, the Antigravity adapter, the non-ASCII / 
 `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2, the
 backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher priority
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
-next sync: verification cost rounds 1 + 2** (polyglot `64c907b` — the principle, `timing`, failed-only reruns,
-change-scoped selection, the snapshot regression); EGtoR also needs its adopter-local TRX conversion to keep per-test
+next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
+change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
+test inventory); EGtoR also needs its adopter-local TRX conversion to keep per-test
 `duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
 `full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
 backend project, so D3's `project` would keep the 3-hour suite). Sync guide: `프롬프트/EGtoR-sync-2026-12-04-verification-cost.md`.

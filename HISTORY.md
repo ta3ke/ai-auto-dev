@@ -1456,3 +1456,22 @@ note during the build: D3's `project` default leaves EGtoR's strict features on 
 `selection.strict: scopes` exists for that and awaits the owner's choice. Drift `OK=98` ×3 / Unity `OK=71`, preflight
 READY ×4.
 
+## 2026-12-04 — Verification cost round 3 (budget, validation selection, role tests, inventory)
+
+Owner: "avoid the absurd case of a 10-minute implementation followed by a 2-hour verification", and cut the test suite to
+its core. Measured first on EGtoR (2026-11-04..12-04, read-only): 237 features, lead median 5.9 h; implement step
+median 10.5 min; verify median 12.7 min but 83 verifies of 1–8 h (234 h, 39 of them strict DoD / full runs = 115 h);
+validation rebuilt three stacks on every verify; 62 ad-hoc test-run folders under the logs dir; 111 / 414 tasks
+reworked; verify pauses were mostly human waits (manual QA 4,206 h, decisions 2,395 h). Decisions D5 max(15 min, 2 ×
+implement), D6 automatic + Core tag, D7 propose → approve → delete, D8 wrapper mandatory. Built: template `583360e`
+(python `b971d93`, nodejs `fbfdeea`, polyglot `6bf78d1`, Unity `88a3244`). A side review caught that summing per-test
+seconds overstates a parallel suite ~6× (EGtoR integration: 18.75 h summed, ~3 h wall) and would push most backend
+integration out of the loop — fixed before commit: run-tests measures each suite's wall clock, the history keeps a
+parallel factor, predictions divide by it, and a never-measured suite is never narrowed. Defects found on the way:
+heredoc-escaped `\b` became backspace characters in select-tests' regex (rewritten through files, all repos scanned),
+and a C8 edit left LF lines in polyglot's aggregate-validate.ps1 (preflight's encoding guard caught it). Verified:
+select-tests 12 (budget, parallel factor, uncalibrated, history fold / merge, inventory), all 15 template suites,
+focused-test live on a python clone (selection `-k rate`, 7 tests; a 0.1-min cap stopped its own process, exit 4,
+no leftover), polyglot fixture validation skipping an untouched project; drift `OK=101` ×3 / Unity `OK=74`,
+preflight READY ×4.
+

@@ -5,6 +5,36 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — Verification cost round 3: the verify can no longer outgrow the implementation
+
+Measured on EGtoR over a month: implementation took a median 10.5 minutes, yet 83 verifies took 1–8 hours (234 hours —
+as much as all implementation), every verify rebuilt all three stacks (~9 min), and 62 test runs happened outside the
+verify. The owner's rule: a 10-minute implementation must not be followed by a 2-hour verification.
+
+### What changed
+
+- **An enforced verify budget** (`config.verify.budget`, default 15 min / 2× the implementation step). The pipeline
+  keeps a per-test timing history (including how parallel each suite really runs) and predicts each verify. Over
+  the budget it first runs only the **core** tests (slow tests are "extended" unless tagged Core), then moves the
+  costliest suites to the snapshot regression. Nothing over the budget runs inside the loop. A suite with no
+  measurement yet is never cut.
+- **Builds follow the change** (polyglot): a project no changed file belongs to is not rebuilt.
+- **Role test runs go through `tools/focused-test.ps1`**: the change's tests by default, a time cap, every run
+  logged; the reviewer audits it, and a run outside it is sent back.
+- **Test diet**: `tools/test-inventory.py --write` lists slow tests, slow tests that never failed (deletion
+  candidates) and stale ones in `TEST-INVENTORY.md`. Deleting a test still needs the owner's approval
+  (`/decisions <id> approve <glob> --trigger T2`).
+
+### How to use
+
+```jsonc
+"runners": { "integration": { "select_cmd": "...", "core": { "filter": "Category!=Extended", "join": "&" } } },
+"verify": { "budget": { "minutes": 15, "implement_factor": 2 }, "focused_cap_minutes": 15 }
+```
+
+Turn the budget on after one full regression has recorded the history (`python tools/test-history.py show`); check a
+few features with `python tools/select-tests.py <id>` first. Remove `budget` to go back.
+
 ## 2026-12-04 — Verification cost round 2: test only what the change touches; regress off the loop
 
 Round 1 stopped whole reruns; round 2 removes the long run from the loop itself.
