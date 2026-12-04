@@ -95,10 +95,12 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   pauses the loop (`status=blocked`, `human_gate=true`). Vendor before its next verify, or wait.
 - **Adoption sources are always the derivatives**; the template is never applied to a product. A
   stack with no derivative gets one minted first, or `auto-python-dev` is adopted with rewired
-  runners. Procedure: each repo's `docs/ai-dev/ADOPTION.md` (§1 classes incl. donor meta never copied, Parts
-  A/B/C, DoD; its Appendix is a verbatim copy, v3, of the owner's prompt
-  `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt` — the master; pinned anchor, whole-source re-compare,
-  3-way per class with owner approval, a state-shaped `UPSTREAM.md` ledger whose Sync log alone grows).
+  runners. Procedure: each repo's `docs/ai-dev/ADOPTION.md` — the rulebook: §1 classes and "Donor meta — never copied",
+  Parts A/B, Part C's "Sync procedure" (pinned anchor, whole-source re-compare, 3-way per class with owner approval,
+  cleanup checks, build-only smoke verify, a state-shaped `UPSTREAM.md` ledger whose Sync log alone grows), DoD. The
+  owner's prompt `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt` (the master; each Appendix copies it, only
+  `source:` differs) is short: read the source's ADOPTION.md at the anchor and follow it, plus the owner's standing
+  requirements).
 - **A re-sync runs inside the adopter's own repo** — a session opened there (its CWD, `CLAUDE.md`,
   permissions, ledger) runs the prompt; the source is read-only input pinned by the anchor. This
   workspace never applies a sync cross-directory; it only *prepares the guidance* (source derivative +

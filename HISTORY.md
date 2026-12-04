@@ -1561,3 +1561,8 @@ build check only (validation / the `task_require` quick set) — owner: a sync c
 not the product, and the engine is covered by preflight's self-tests and truth table. ADOPTION.md edited in all five repos (headers in step:
 drift `OK=115` ×3, Unity `OK=88 EXC=16 WARN=11`); `ADOPTING.md` and the doctrine line follow. The starters
 (`auto-python-starter`, `auto-polyglot-starter`) are adopters and take it at their next sync.
+Same day, at the owner's suggestion: the merged prompt duplicated rules that ADOPTION.md already carries per stack,
+so the rules moved into every ADOPTION.md (§1 "Donor meta — never copied", Part C "Sync procedure", steps 1–9) and
+the prompt shrank to six lines that start the procedure from the source's copy at the anchor; the Appendix is that
+short prompt. The two starters' ADOPTION.md (byte-identical to their donors' anchors, no adaptations) were brought
+to their donors' new text; their ledgers are left for their next sync (source == target there, so no conflict).

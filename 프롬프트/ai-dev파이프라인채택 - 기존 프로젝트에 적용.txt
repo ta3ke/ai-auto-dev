@@ -1,37 +1,9 @@
 프로젝트에 AI/Agentic 개발 워크플로우 엔진을 아래와 같이 적용/재동기화한다.
 - source: C:\bck\AI\DEV\auto-polyglot-dev (if not exists, git clone git@github.com:ta3ke/auto-polyglot-dev.git, OR fetch & merge)
-- target: 현 프로젝트 (이 프롬프트는 target 저장소에서 연 세션이 실행한다. source는 읽기 전용 입력이다.)
-0. 시작 시 source를 고정한다: git -C <source> rev-parse HEAD를 기록한다(= 이번 앵커). 이번 작업은 그 커밋 트리만 본다. target에 docs/ai-dev/UPSTREAM.md(동기화 대장)가 있으면 읽는다: last_synced 앵커, source→target 경로 맵, 재작성(rewrite) 파일 목록, 의도적 개작 목록(adaptation register), 스킵 결정, 남은 차이 표. 이후 모든 비교·삭제 판정은 경로 맵을 적용한 target 경로 기준으로 한다.
-1. source는 파이프라인 엔진(보일러플레이트)이며, 개발 워크플로우가 구성되어 있다. source 구조를 분석한다.
-  -  먼저 source의 docs/ai-dev/ADOPTION.md를 읽고 그 절차를 따른다: §1 분류표(Engine / Identity & seeds / Example / Machine-local)로 이식 여부를 정하고, §3 Part B(첫 이식), §4 Part C(재동기화와 UPSTREAM 대장 형식), §5 Adoption DoD를 적용한다.
-  -  ADOPTION.md 끝의 부록은 이 프롬프트의 사본이다. 둘이 다르면 이 프롬프트가 우선한다. ADOPTION.md 자체는 엔진 문서이므로 원문 그대로 이식한다.
-2. 적용 방식은 enrich: 비파괴 3-way 동기화(base = last_synced 시점의 source, 첫 이식이면 base 없음 → ADOPTION.md §1의 분류별 기본값). target 내용을 우선 보존하고, source의 누락분·변경분만 추가/갱신한다.
-  -  source만 변경(base == target): 이식한다. upstream 수정이지 충돌이 아니다.
-  -  target만 변경: 보존한다. 대장의 register에 없으면 「register 등재 후보」로 계획에 표시한다.
-  -  양쪽 변경(진짜 충돌): 계획에 분류별 기본안을 적는다. 엔진 파일(tools/**, docs/ai-dev/schema/**, .claude/**, .agents/**, 러너·드라이버 등)은 source 원문 + target 개작의 재적용안, 정체성·설정·프로젝트 문서(AGENTS/CLAUDE/README, config, PROJECT/ARCHITECTURE 등)는 target 유지. 적용은 사람이 항목별로 승인한 뒤에만 한다.
-  -  source에서 삭제된 파일(base에 있고 source에 없음): target이 그대로면 삭제를 제안하고, target이 고쳤으면 사람에게 묻는다.
-  -  재작성 파일(대장의 rewrite 목록 — 번역·전면 개작): 텍스트 3-way를 쓰지 않는다. 앵커 diff로 source의 변경 내용만 찾고, 그 의미를 target의 언어·문체·구조에 맞게 반영하는 안을 항목별로 제시한다(기계 병합 금지).
-3. AGENTS.md, CLAUDE.md, README.md는 참조(링크)가 아니라 내용을 이식하되 현 프로젝트에 맞게 수정한다(7번의 도너 자기소개 절은 제외). 기존 파일이 있으면 2번을 따르며, CLAUDE.md 내 메모리 영역은 4번에 따라 보존한다.
+- target: 현 프로젝트 (이 세션은 target 저장소에서 실행한다. source는 읽기 전용 입력이다.)
+1. source HEAD를 이번 앵커로 고정하고, 그 커밋의 docs/ai-dev/ADOPTION.md를 읽어 그대로 따른다(target에 있는 사본이 아니라 source의 것). 첫 이식은 Part B, 이후는 Part C의 Sync procedure를 따르고, 이식 여부와 이식 제외는 §1, 완료 기준은 §5를 따른다.
+2. 실행 전, 변경 계획을 먼저 출력하고 승인을 받은 뒤 진행한다.
+3. 이전 동기화 결정은 자동 적용하지 않는다. 결정은 사람이 한다(Part C의 규칙대로 개별로 다시 묻거나 「유지 제안」 묶음으로 확인받는다).
 4. 수정 금지 대상: 현 프로젝트의 메모리(claude memory) (donor 관련, 동기화 관련 내용 등).
-5. 이전 source 동기화 수행 기록이 있더라도, source가 변경되었을 수 있으므로, source 전체를 다시 비교한다(전면 재검토). git -C <source> log <last_synced>..<이번 앵커>는 「결정 이후 source가 바뀌었는지」를 판정하는 근거로 쓴다. 이전 결정 사항(이식 거부, 미이식, target 우선 등)은 자동 적용하지 않고 판단 재료로 쓴다. 어느 경우든 결정은 사람이 한다.
-  -  결정 이후 source의 해당 부분이 바뀌었거나, 결정의 전제(사유)가 더 이상 맞지 않으면: 개별로 사람에게 다시 묻는다.
-  -  둘 다 아니면: 「유지 제안」 목록으로 묶어 한 번에 확인받는다.
-6. 실행 전, 변경 계획을 먼저 출력하고 승인을 받은 뒤 진행한다. 계획의 각 항목에 [추가 | 갱신(upstream 수정) | 충돌(분류별 기본안) | 삭제 | 재작성 반영 | 스킵 | 유지 제안] 분류와 근거가 된 source 커밋을 적는다. 9번 정리 점검의 결과도 함께 싣는다.
-7. 이식 제외: ADOPTION.md §1의 Example·Machine-local 분류에 더해, source 저장소 자신에 대한 기록(도너 메타)은 복사하지 않는다.
-  -  도너 로그·이력: docs/ai-dev/devlog.md의 항목(target에 devlog가 없을 때만 머리말·형식 절로 seed를 만든다), source의 HISTORY.md·CHANGELOG.md·docs/ai-dev/proposals/**(있는 경우), source의 커밋 이력(target 저장소에 병합하지 않는다).
-  -  도너 vendoring 메타: .template-sync.json(target에 있으면 잘못된 동기화로 생긴 파일이므로 삭제한다), 템플릿 거버넌스 파일(structure.md·structure.manifest.json·sync-from-template.ps1·check-structure.ps1).
-  -  도너 제품 상태: docs/ai-dev/features/<실제 피처>/, docs/ai-dev/archive/**, reports/·tasks/의 실제 항목, project/의 PROJECT·ARCHITECTURE·DECISIONS 내용, RELEASES·GATE-PENDING·QA-PENDING·DECISIONS-PENDING의 행(target에 파일이 없을 때만 빈 seed로 만든다). docs/ai-dev/project/BACKLOG.md는 복사하지 않고, 이식 후 python tools/archive-features.py split-backlog --apply로 만든다.
-  -  도너 설정값: config/pipeline.config.json의 도너 배선(projects[] 샘플·impl_backend·models·portfolio 등). source에 새로 생긴 키만 추가 후보로 계획에 올리고, 값은 사람이 정한다.
-  -  도너 샘플: worked-example 앱 app/(python·nodejs 계열), unity/(unity 계열 — 단 unity/Assets/Editor/AIValidation/**는 엔진이므로 target의 Assets/Editor/로 이식한다), projects/api·projects/android(polyglot 계열). projects/_selftest(항상-green 카나리)는 이식 여부를 사람에게 묻는다.
-  -  도너 자기소개: README.md·CLAUDE.md·AGENTS.md에서 source 저장소 자체를 설명하는 절(예: README의 「How it differs from the template」·「Relationship to the template」·「Quickstart (verified …)」·「Layout」). 3번의 내용 이식에서 뺀다.
-  -  머신 로컬·런타임: .pipeline/**(logs·portfolio·regression·test-history.json·capabilities.json·qa·evidence), unity/Logs, .claude/settings.local.json, projects/**/test-results/, **/TestResults/, __pycache__/, node_modules/.
-  -  제외하지 않는 것: 엔진 파일 안의 출처 표기(예: process.md의 「adopter request ⑮」)는 원문 그대로 둔다. 지우면 다음 동기화의 3-way 비교가 깨진다. 단 target과 맞지 않는 도너 주석(예: polyglot인데 .codex/config.toml에 있는 「configure Unity MCP」)은 target에 맞게 고친다.
-8. source의 .claude 디렉토리는 중요한 내용을 포함하므로, 필수 이식 대상이다(특히 /loop 커맨드; 7번의 .claude/settings.local.json은 제외).
-9. 정리 점검: 아래 결과를 6번의 변경 계획에 함께 싣는다.
-  -  남은 차이 재분류: 대장에 「충돌 → target 우선」·스킵·미이식으로 남은 항목을 하나씩 현재 source와 대조해 「같아짐 / 이름만 다름 / 여전히 다름」으로 나눈다. 같아진 항목은 대장에서 정리하고, 여전히 다른 항목은 근거(사람 결정·날짜)를 붙여 5번 규칙대로 유지 여부를 확인받는다.
-  -  이름만 다른 설정 키(예: source forbidden_files.reference_only ↔ target change_forbidden): source 도구가 두 이름을 모두 읽는지 확인한 뒤, source 이름으로 맞출지 사람에게 묻는다.
-  -  설정 서술 정합: config의 _note·*_note와 CLAUDE.md·AGENTS.md의 서술을 실제 설정값과 대조하고, 낡은 서술(예: 실제 값과 다른 impl_agent.cmd)은 현재 값에 맞게 고친다.
-  -  만료 항목: config.verify.known_env_failures처럼 만료일이 있는 항목 중 이미 만료됐거나 30일 안에 만료되는 것을 목록으로 보이고, 갱신·삭제를 사람에게 묻는다. (자동 연장 금지)
-10. 적용 후 기계 검증을 실행하고 결과를 보고한다: tools/preflight.ps1 → python tools/test-summarize-loop.py → 스모크 verify 1사이클(clean → 러너 → summarize, overall_pass 확인). 스모크 verify는 빌드 검사(validation — config.verify.task_require가 있으면 그 quick 세트)만 돌린다. 동기화는 개발 방식을 바꿀 뿐 제품 코드를 바꾸지 않으므로 제품 테스트 스위트는 돌리지 않는다. 엔진 손상은 preflight(도구 self-test·판정 진리표)가 잡는다. 실패가 있으면 커밋 전에 보고하고 멈춘다.
-11. 종료 시 docs/ai-dev/UPSTREAM.md를 상태형으로 갱신한다: 이번 앵커, 경로 맵·rewrite·register·스킵 결정·남은 차이 표(항목·source·target·근거)는 현재 상태로 고쳐 쓰고(같아지거나 대체된 항목은 정리한다), Sync log에만 한 줄을 추가한다. 완료 보고에 남은 차이 표와 사람 결정 목록을 포함한다. 커밋 메시지는 sync(<source명>): <요약> [anchor <짧은 해시>].
-12. 선택사항이 있으면, 선택할때까지 무기한 대기한다. (자동 선택 금지)
+5. source의 .claude 디렉토리는 중요한 내용을 포함하므로, 필수 이식 대상이다. (특히 /loop 커맨드)
+6. 선택사항이 있으면, 선택할때까지 무기한 대기한다. (자동 선택 금지)

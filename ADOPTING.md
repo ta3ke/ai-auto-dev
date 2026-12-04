@@ -70,10 +70,11 @@
    깨져 있거나 불안정한 테스트를 확인한다. 기존 `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`,
    `.gitignore`도 확인한다. polyglot이라면 하위 프로젝트별로 조사한다.
 2. **이식 프롬프트 실행**: 소유자 프롬프트 `프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`
-   (파생본 `docs/ai-dev/ADOPTION.md` 맨 끝 Appendix가 그 사본, v3)를 **대상 프로젝트에서 연 세션**에 그대로
-   붙여 넣는다. `source:`는 고른 파생본 경로로 채운다. 프롬프트가 ADOPTION.md §1 분류표·Part B·C·DoD를
-   읽고, 이식 제외(도너 devlog 항목·자기소개 절·샘플·런타임 파일 등)를 적용한 **변경 계획**을 보여 준다.
-   검토하고 승인하면 적용한다.
+   (파생본 `docs/ai-dev/ADOPTION.md` 맨 끝 Appendix가 그 사본)를 **대상 프로젝트에서 연 세션**에 그대로
+   붙여 넣는다. `source:`는 고른 파생본 경로로 채운다. 프롬프트는 짧다 — 규칙은 전부 source의
+   ADOPTION.md(§1 분류표와 「Donor meta — never copied」, Part C의 「Sync procedure」, §5 DoD)에 있고,
+   세션은 앵커 시점의 source 사본을 읽어 그대로 따른다. 이식 제외(도너 devlog 항목·자기소개 절·샘플·런타임
+   파일 등)를 적용한 **변경 계획**을 보여 주고, 승인하면 적용한다.
 3. **러너를 실제 명령에 연결**: `config.paths`를 내 배치에 맞춰 다시 매핑하고, validate 어댑터와 테스트
    명령을 연결한다. polyglot은 `projects[]` 블록을 `enabled:false`로 만들어 두고 하나씩 켠다.
 4. **처음부터 green 맞추기**: 테스트가 다 통과하면 진행한다. 깨진 테스트가 있으면 먼저 고치거나,
@@ -126,7 +127,8 @@
   바뀐 것만 개별로 다시 묻고, 나머지는 「유지 제안」 묶음으로 한 번에 확인받는다. 양쪽이 바뀐 충돌은
   분류별 기본안(엔진 = 원본 + 개작 재적용, 정체성·설정·프로젝트 문서 = 채택체 유지)을 제시하고
   승인받아 적용한다. 승인 → 적용 → preflight·진리표·스모크 verify → 원장 갱신 →
-  `sync(<source>): <요약> [anchor <hash>]` 커밋 순서로 진행된다.
+  `sync(<source>): <요약> [anchor <hash>]` 커밋 순서로 진행된다. 세부 규칙은 ADOPTION.md Part C
+  「Sync procedure」 1~9단계다.
 - 원장에는 앵커 · 경로 맵 · 재작성(번역 등) 파일 · **의도적 개작 목록(adaptation register)** · 스킵
   결정 · 남은 차이 표 · Sync log가 들어간다. Sync log만 한 줄씩 쌓고, 나머지는 매번 현재 상태로 고쳐
   쓴다(대체된 항목은 정리). register에 올린 개작은 다음 동기화에서 원상 복구되지 않는다. 원장 골격은
