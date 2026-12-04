@@ -5,6 +5,45 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — Verification cost round 2: test only what the change touches; regress off the loop
+
+Round 1 stopped whole reruns; round 2 removes the long run from the loop itself.
+
+### What changed
+
+- **Change-scoped test selection** (`config.verify.selection`). A verify runs the tests the feature's change can
+  break: paths map to test filters through `scopes`; a path no scope maps runs its owning project's suite; a
+  `strict_paths` path runs its owning project's suite (or, with `strict: "scopes"`, is narrowed like any path);
+  documentation changes select nothing. Suites with nothing selected are left out of the verify — recorded as not
+  run, never as passed — and the feature's full regression is still owed to the batch gate.
+- **The full regression leaves the loop** (`config.verify.full_regression: "snapshot"`). The batch gate runs on a
+  separate worktree of the committed code (`.pipeline/regression/worktree`) without the tree lock, so features keep
+  implementing and verifying while it runs; only writing its result takes the lock for a moment. `"off"` never runs
+  it automatically (`/gate-batch` does); `"inline"` is the old behaviour and the default.
+- **Strict features** no longer run the periodic in-loop full set when the regression is out of the loop.
+- **Budget and fail-fast:** `time_budget_minutes` reports the last measured test time against a budget;
+  polyglot's `fail_fast` stops after the first project with a failure.
+
+### How to use
+
+```jsonc
+"runners": { "integration": { "cmd": "...", "select_cmd": "dotnet test ... --filter \"{filter}\" ..." } },
+"verify": {
+  "full_regression": "snapshot",
+  "selection": { "enabled": true, "strict": "project",
+    "scopes": [ { "paths": ["backend/src/Quiz/**"], "suites": { "integration": "FullyQualifiedName~Quiz" } } ] }
+}
+```
+
+`python tools/select-tests.py <feature_id>` shows what a feature's verify would run. Everything is off by default;
+set `enabled: false` / `full_regression: "inline"` to go back.
+
+### Watch out
+
+With `strict: "project"` (the decided default) a feature touching a strict path still runs that project's whole
+suite — in EGtoR that is the entire backend integration suite. Either split the suite into several `projects[]`
+entries, or set `strict: "scopes"`.
+
 ## 2026-12-04 — Verification cost: a principle, test timing, and failed-only reruns
 
 A full verification in EGtoR took about 3.5 hours (integration: 10,290 tests, 3 h 03 min), held the tree lock the

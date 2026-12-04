@@ -75,9 +75,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-11-03):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=96 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=69 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-12-04):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=98 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=71 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -162,10 +162,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`run-tests.ps1 -Suite <s> -Rerun` through `config.runners.<s>.rerun_cmd`; the engine merges
   `<s>_rerun_results.xml` — a failure that passes there is `flaky`; the batch gate and F5 (a) fall back to a whole
   retry only without a rerun command; polyglot routes per project through `projects[].<s>.rerun_cmd`; the Unity
-  runners have none yet). **Round 2 is decided, not built** (proposal `auto-dev-template/docs/ai-dev/proposals/
-  verification-cost.md`, D1–D4): change-scoped test selection, the full regression on a snapshot worktree outside
-  the tree lock (`full_regression: snapshot`), unmapped paths → the owning project's suite, strict features →
-  project-wide selection.
+  runners have none yet). **Round 2 is in force** (template `ec8dd41`, vendored ×4; owner D1–D4): change-scoped
+  test selection — `tools/select-tests.py` maps the feature's changed paths (`[<id>]` commits + the uncommitted tree)
+  through `config.verify.selection.scopes` to per-suite / per-project filters, an unmapped path selects its owning
+  `projects[]` entry whole (D2), a `strict_paths` path its owning project whole (D3, `selection.strict: project`;
+  `scopes` narrows strict paths too); check-gate drops unselected suites from `this_verify` and `verify.selection`
+  binds the summary to the selection digest; narrowed features owe their full regression (GATE-PENDING).
+  `config.verify.full_regression`: `inline` (default) | `snapshot` (D1 — the batch gate on
+  `.pipeline/regression/worktree` without the tree lock, bookkeeping `apply` under a short lock) | `off`; outside
+  `inline` the strict periodic full run is dropped. `time_budget_minutes` → `verify_plan.budget`; polyglot
+  `fail_fast`. Selection and `full_regression` are **off by default** in every derivative (the owner opts in); the
+  Unity runners follow neither.
 
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
@@ -325,7 +332,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green (2026-12-04): check-gate 31, check-scope 17, state-step 51, portfolio 22, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 12, quick-review 5, verdict truth
+  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 9, portfolio-snapshot 1, quick-review 5, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -472,8 +479,9 @@ since `dd8a893`, the stage-tool fixes, the Antigravity adapter, the non-ASCII / 
 `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2, the
 backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher priority
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
-next sync: verification cost round 1** (polyglot `b44e3af` — the principle, `timing`, the failed-only rerun with
-per-project `rerun_cmd`); EGtoR also needs its adopter-local TRX conversion to keep per-test `duration`.
+next sync: verification cost rounds 1 + 2** (polyglot `64c907b` — the principle, `timing`, failed-only reruns,
+change-scoped selection, the snapshot regression); EGtoR also needs its adopter-local TRX conversion to keep per-test
+`duration`, its `selection.scopes` (namespace ↔ test filter) and an owner choice of `selection.strict`.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations

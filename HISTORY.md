@@ -1439,3 +1439,20 @@ project reran, dotnet-style filter), drift `OK=96` ×3 / Unity `OK=69`, prefligh
 `name_base` filter strips a trailing `( … )`, so node test names with parentheses use `{name_re}`; a rerun that
 writes no file exits 3 so callers retry whole.
 
+## 2026-12-04 — Verification cost round 2 (selection + snapshot regression)
+
+Built straight after round 1 on the owner's go. Template `ec8dd41`, vendored to python `826712a`, nodejs `458e509`,
+polyglot `64c907b`, Unity `2eccc43`. New copy-verbatim `tools/select-tests.py` (+ test, 9 cases): changed paths come
+from the feature's `[<id>]` commits plus the uncommitted tree (all of the feature's commits, not only the task's —
+simple and conservative); `docs/ai-dev/**` / `.pipeline/**` are ignored; an uncommitted `config/` selects everything
+(found by the check-gate test). The digest covers modes + filters only, so review commits do not invalidate a
+summary. check-gate (32): `this_verify` narrowed, `verify.selection`, `regression_pending`, `full_regression_mode`,
+`budget`. batch-gate (15) refactored into test / conclude / apply; `snapshot` runs in a kept detached worktree
+(build outputs reused), `DEFERRED` when a feature holds the lock. portfolio (23): a snapshot batch never preempts tree
+stages. E2E on a git clone of `auto-python-dev`: a change to `window_counter.py` ran 7/21 unit tests via `-k rate`,
+the summary carried the digest; the snapshot batch gate ran the full set in the worktree (59 s, mostly preflight) and
+cleared the row. Polyglot fixture: per-project `none` skipped, `fail_fast` marked the next project not-run. A side
+note during the build: D3's `project` default leaves EGtoR's strict features on the whole backend suite —
+`selection.strict: scopes` exists for that and awaits the owner's choice. Drift `OK=98` ×3 / Unity `OK=71`, preflight
+READY ×4.
+
