@@ -300,14 +300,16 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `reasoning_effort` and agy roles as `invoke_subagent` tiers from `config.models.<host>.roles` (codex-dispatch);
   the external impl-agent in `impl_agent.model` / `effort` (app-server protocol only). `config.models` stays out
   of `config.codex` / `config.agy` (agy merges per key over codex; model ids do not cross hosts).
-- **`git push` / deploy are never automated.** The workspace root and all seven repos track `origin` on GitHub
-  (`ta3ke/<repo>`, branch `main`). Every repo denies both `Bash(...)` and `PowerShell(...)` push forms; the prefix
-  deny does not match `git -C … push`, and a session never uses that (or any other form) to get around it — a push
-  is the owner's, run by the owner (e.g. `! git -C <repo> push` in the session) when they ask for one.
+- **`git push` / deploy are never automated; a push on the owner's request is done by the session** (owner
+  2026-12-04). The workspace root and all seven repos track `origin` on GitHub (`ta3ke/<repo>`, branch `main`). When
+  the owner asks for a push in the conversation, the session pushes (a plain push from inside the repo — never a
+  force-push, never through `git -C`, which the rule does not match); `git push` is an **ask** rule in both
+  `Bash(...)` and `PowerShell(...)` forms in every repo's `.claude/settings.json` (and the root's local settings), so
+  each push is confirmed even under `bypassPermissions`. Loops, roles and tools never push; deploy stays the owner's.
 - `.claude/settings.json` uses current permission semantics: file rules are `Read(path)` /
   `Edit(path)` only (`Write`/`Glob` rules are dead and were removed); runner/git allows are
   `PowerShell(...)` rules in both slash forms; the deny list is deliberately **lean** (secrets,
-  push, `.github/workflows/**`, Unity engine-integrity files) — dependency manifests are gated by the
+  `.github/workflows/**`, Unity engine-integrity files; `git push` is an ask rule) — dependency manifests are gated by the
   pipeline (`config.forbidden_files` + reviewer), not by settings. **Headless conductors run with
   `--permission-mode bypassPermissions`**, passed by `tools/orchestrate.ps1` on every step (owner
   decision 2026-10-17): since Claude Code 2.1.257 a settings-file `defaultMode: bypassPermissions`
@@ -605,7 +607,7 @@ Every repo runs the identical agentic loop; only the execution layer differs.
   human gate. Policy violations (forbidden-file edits, verdict forging, scope escape) are
   **non-retryable**.
 - **Local auto-commit per stage is ON** (owner consent) in every repo, explicit-path only;
-  `git push`/deploy stays manual.
+  a push only on the owner's request (ask-confirmed); deploy stays manual.
 
 Full rules for any of the above are in the relevant repo's `docs/ai-dev/conventions.md` (constitution)
 and `docs/ai-dev/process.md` (canonical 5-phase/6-stage spec).
