@@ -5,6 +5,24 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — History hygiene: what a live project accumulates stays bounded
+
+Measured on the two live projects: EGtoR had 537 features (none archived), 110 MB of reports (53 MB of committed
+screenshots), a 513 KB PROJECT.md read on every step (89 % backlog), and 3.2 GB under `.pipeline/`. The development
+principle now reads "speed first, verification simplified, disk and memory are budgets".
+
+### What changed
+
+- **The backlog moved to `project/BACKLOG.md`** (tool-owned, one short row per live feature). Run
+  `python tools/archive-features.py split-backlog --apply` once in an existing project.
+- **Finished features are archived automatically** (keep the newest 30; 20 per round, when the loop is idle). Their
+  devlog lines and shipped release rows move to `archive/` with them. Turn off with `"archive": {"auto": false}`.
+- **Evidence has a size budget** (`config.evidence`): reports, contracts and DESIGN are checked; screenshots belong
+  under `.pipeline/evidence/` (not committed) unless a manual-QA criterion needs them. It **warns** by default;
+  `"evidence": {"mode": "enforce"}` makes it block.
+- **State history notes are capped** (protocol tags kept), and `python tools/clean-workspace.py` lists `.pipeline/`
+  folders that can go (`--apply` removes them).
+
 ## 2026-12-04 — Verification cost round 3: the verify can no longer outgrow the implementation
 
 Measured on EGtoR over a month: implementation took a median 10.5 minutes, yet 83 verifies took 1–8 hours (234 hours —

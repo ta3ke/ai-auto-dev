@@ -76,8 +76,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-12-04):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=101 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=74 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=103 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=76 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -151,7 +151,17 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   one model unless `role.codex|agy.<role>.*` sets the two apart, so heightened scrutiny is the default guard there). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
-**Verification cost (owner, 2026-12-04 — binding)**
+**Speed and resources (owner, 2026-12-04 — binding; every repo's `conventions.md` §10)**
+- **Development speed first, verification simplified, disk and memory are budgets.** §10 items 1–6 bound verification
+  (below); 7 bounds disk (live set only, evidence by reference, shared caches, `.pipeline/` cleaned); 8 bounds memory
+  (read what the step needs; parallelism and daemons bounded; never stop what this run did not start).
+- **History hygiene is in force** (template `c00d335`, ×4; owner H1–H6): the backlog is the tool-owned
+  `project/BACKLOG.md` (`archive-features.py split-backlog`; every tool via `state-step.py backlog_rel`; goal ≤ 200
+  chars); archive rounds are automatic (`config.archive`: keep 30, min_batch 10; `archive-features.py due` →
+  `/archive-features auto` when idle — devlog lines and shipped RELEASES rows move along); evidence has a budget
+  checked by check-gate (`config.evidence`, **`warn` by default**, `enforce` opt-in: review 12 KB, impl 8 KB, contract
+  10 KB, DESIGN 40 KB, binaries only for a `[manual]` AC); history notes are capped (tags kept);
+  `tools/clean-workspace.py` reports `.pipeline/` waste (`--apply` is the owner's). Spec: `process.md` "History hygiene".
 - **Test time must never multiply development time.** Unit / integration / regression testing is kept
   proportionate and simplified; a run that would stretch the schedule is cut down or moved off the loop, never
   waited on — but simplification never fakes a verdict (what did not run is recorded as not run). Codified in
@@ -489,7 +499,9 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
 next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
 change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
-test inventory); EGtoR also needs its adopter-local TRX conversion to keep per-test
+test inventory) and history hygiene (polyglot `05bb272`). The one-time cleanup of what both adopters
+already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB) is
+`프롬프트/history-hygiene-first-cleanup-2026-12-04.md`; EGtoR also needs its adopter-local TRX conversion to keep per-test
 `duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
 `full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
 backend project, so D3's `project` would keep the 3-hour suite). Sync guide: `프롬프트/EGtoR-sync-2026-12-04-verification-cost.md`.

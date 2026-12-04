@@ -1475,3 +1475,22 @@ focused-test live on a python clone (selection `-k rate`, 7 tests; a 0.1-min cap
 no leftover), polyglot fixture validation skipping an untouched project; drift `OK=101` ×3 / Unity `OK=74`,
 preflight READY ×4.
 
+## 2026-12-04 — History hygiene (H1–H6) and the speed + resource principle
+
+Owner: accumulated history bloats live projects, features pile up evidence; then "add disk and memory saving to the
+principle". Measured read-only: EGtoR 537 features / 0 archived, `features/` 52 MB, `reports/` 110 MB (300 PNG
+53 MB committed; review median 16 KB, impl max 241 KB, 28 % tables), `tasks/` 19 MB, PROJECT.md 513 KB (backlog
+536 rows in 4 blank-line-separated chunks, a cell up to 7,888 chars) read by the conductor every step, devlog 493 KB,
+`.pipeline/` 3.2 GB (a role-made Gradle home 1.9 GB); MyLifeDigitalTwin about half. `/archive-features` had never run
+(human-triggered, heavy). Decisions H1 backlog file + cap, H2 automatic archive (keep N), H3 enforced caps +
+references + binaries out of git, H4 workspace cleanup, H5 compaction, H6 one-time adopter cleanup guide. Built
+template `c00d335` (python `690dae5`, nodejs `b27bab2`, polyglot `05bb272`, Unity `b2b93c6`); conventions §10 became
+"speed and resource principle" (items 7 disk, 8 memory). Side review: the 12 / 8 KB caps sit below EGtoR's medians
+(16 / 9 KB), so `config.evidence.mode` defaults to `warn` — enforce is the owner's later switch. Found while testing on
+real data (report mode): split-backlog first stopped at the backlog's first blank line (350 of 536 rows) — fixed and
+tested; vendoring seeded the template's placeholder BACKLOG.md into derivatives before their split, which would have
+hidden their real backlog — removed and split properly, and the adopter guide warns against copying the seed.
+Self-tests: archive 46, check-gate 33, state-step 52, decisions 18, portfolio 24, clean-workspace 3; all 16 template
+suites green; drift `OK=103` ×3 / Unity `OK=76`; preflight READY ×4. Report-only on EGtoR: clean-workspace 684
+candidates / 568 MB; archive due (20 per round).
+
