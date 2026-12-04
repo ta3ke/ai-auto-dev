@@ -76,8 +76,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-12-04):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=103 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=76 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=115 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=88 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -162,6 +162,13 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   checked by check-gate (`config.evidence`, **`warn` by default**, `enforce` opt-in: review 12 KB, impl 8 KB, contract
   10 KB, DESIGN 40 KB, binaries only for a `[manual]` AC); history notes are capped (tags kept);
   `tools/clean-workspace.py` reports `.pipeline/` waste (`--apply` is the owner's). Spec: `process.md` "History hygiene".
+- **Flow efficiency is in force** (template `bc2dd0c`, ×4; owner F1–F5): the conductor reads a 20 KB core
+  `auto-dev.md` plus only the current stage's `docs/ai-dev/conductor/stage-*.md` (per-step read ≤ 60 KB, tested);
+  `decisions.py add` auto-answers an entry **only when the role marked it `GATE: soft`** (`decision` / `review`, or an
+  `action` whose recommendation is a retry / hand-off; never `plan`, never a hard gate — absent = hard) with a
+  rejectable ASSUMPTIONS row; `tools/capabilities.py` + `requires` defer a project this machine cannot run (recorded
+  `none`, regression owed, the batch gate due only on a capable host); every verify outcome lands in the feature's
+  `verdicts.jsonl` (`tools/rework-report.py`); `/qa-batch page|import` runs manual QA from a private checklist page.
 - **Test time must never multiply development time.** Unit / integration / regression testing is kept
   proportionate and simplified; a run that would stretch the schedule is cut down or moved off the loop, never
   waited on — but simplification never fakes a verdict (what did not run is recorded as not run). Codified in
@@ -271,7 +278,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 **Commits and permissions**
 - **Checkpoint and general-work commits are explicit-path only:** `git add -- <path>` per path and
-  `git commit --only -- <paths>`; never `git add -A`/`-u`/`.` or `commit -a`. Leftovers stay unstaged
+  `git commit --only -- <paths>` — every path named, nothing else ever staged (owner 2026-12-04: no wrong file can ride along). Leftovers stay unstaged
   and are recorded in `history`/`next_action`; **the reviewer's "diff" is the checkpoint commit(s) +
   recorded leftovers**, never the raw working tree. Unity keeps its `.meta` carve-out.
 - **Models and effort are owner settings, never edits to vendored role files** (`/pipeline-settings`): Claude roles
@@ -499,7 +506,7 @@ backend / agent / Unity and model / effort settings, the owner close / reopen / 
 and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
 next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
 change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
-test inventory) and history hygiene (polyglot `05bb272`). The one-time cleanup of what both adopters
+test inventory), history hygiene and flow efficiency (polyglot `0d14ac6`). The one-time cleanup of what both adopters
 already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB) is
 `프롬프트/history-hygiene-first-cleanup-2026-12-04.md`; EGtoR also needs its adopter-local TRX conversion to keep per-test
 `duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):

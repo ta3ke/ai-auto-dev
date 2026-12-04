@@ -1494,3 +1494,24 @@ Self-tests: archive 46, check-gate 33, state-step 52, decisions 18, portfolio 24
 suites green; drift `OK=103` ×3 / Unity `OK=76`; preflight READY ×4. Report-only on EGtoR: clean-workspace 684
 candidates / 568 MB; archive due (20 per round).
 
+## 2026-12-04 — Flow efficiency (F1–F5) and the explicit-path commit wording
+
+Evidence (EGtoR, a month, read-only): 119 `action` entries waited 3,015 h, 53 of them (2,084 h) a missing host
+capability (no Android SDK in the cloud); 523 ledger entries, `decision` / `review` / `plan` answered at once (62 %
+the recommendation) but each a pause + commit + resume (324 commits); QA-PENDING 148 rows (max 47 days); the
+conductor read ~290 KB per step (template 167 KB, grown by this day's own rounds); review reports overwritten per
+verify, so rework causes were lost. Owner picked F1–F5 (worktree lanes deferred) and decided: F2 scope decision /
+review + retry/hand-off actions, F4 a private Artifact page + import, F3 ≤ 60 KB. Built template `bc2dd0c` (python
+`515fb0b`, nodejs `2f8cc47`, polyglot `0d14ac6`, Unity `680bba0`): F3 split auto-dev.md 53 → 20 KB + conductor files
+(per-step 58.6 KB, a budget test; the implementation stage file is `stage-implementation.md` in every derivative so
+Unity's `unity` stage maps; a section-anchored split for Unity); F2 auto-policy — a side review flagged that a
+keyword-only hard-gate screen would auto-approve "add the redis package?"; fixed before commit: the role's RESULT
+block carries `GATE: soft|hard`, only `--gate soft` can be auto-answered (absent = hard) and the widened keyword
+screen is a second wall; also caught: the portfolio resume call named a non-existent loader (silently swallowed) —
+fixed and tested; F1 capabilities with a config-keyed cache; F5 verdicts.jsonl from state-step transition; F4
+qa-page.py (db capability, owner / editor writes, values as text) + qa-import (idempotent, one commit; the page is
+not yet published — its first publish waits for the owner). Owner request mid-round: every `git add -A` explanation
+replaced by the explicit-path rule (the .gitignore still claimed the checkpoint used a bulk add). Self-tests: 16
+template suites green (decisions 21, select-tests 13, batch-gate 16, state-step 53); drift `OK=115` ×3 / Unity
+`OK=88`; preflight READY ×4. Not exercised live: a full conductor run on the split instructions.
+

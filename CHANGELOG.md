@@ -5,6 +5,26 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — Flow efficiency: lighter instructions, fewer pauses, environment-aware verifies, QA in one sitting
+
+From EGtoR's month: 53 environment waits (2,084 h — e.g. no Android SDK in the cloud session), 523 decision-ledger
+round-trips (most answered at once), 148 pending manual QA checks, and ~290 KB of instructions read on every step.
+
+### What changed
+
+- **Instructions read per step: ≤ 60 KB** (template; was ~167 KB). `auto-dev.md` keeps the loop; each stage's detail
+  is in `docs/ai-dev/conductor/stage-<stage>.md`, read only for that stage.
+- **Routine decisions do not stop the loop.** A role marks a question `GATE: soft` or `hard`; soft `decision` /
+  `review` questions (and retry / hand-off actions) take the recommended option at once and are recorded as an
+  assumption you can reject later (`/decisions <id> reject A-n`). Direction, dependencies, secrets, deploy, data
+  deletion and anything not marked soft still wait for you. Off: `"decisions": {"auto": false}`.
+- **Projects declare what they need** (`"requires": ["android-sdk"]`). A machine without it skips that project
+  (recorded as not run) and the full regression runs on a machine that has it — no more red verifies and waits.
+- **Rework is traced**: `python tools/rework-report.py` shows why tasks went back.
+- **Manual QA in one sitting**: `/qa-batch page` gives you a private checklist page (works on a phone);
+  `/qa-batch import` records your answers.
+- **Commit rule wording**: every commit names its paths one by one; the old bulk-add explanations are gone.
+
 ## 2026-12-04 — History hygiene: what a live project accumulates stays bounded
 
 Measured on the two live projects: EGtoR had 537 features (none archived), 110 MB of reports (53 MB of committed
