@@ -5,6 +5,45 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-04 — Verification cost: a principle, test timing, and failed-only reruns
+
+A full verification in EGtoR took about 3.5 hours (integration: 10,290 tests, 3 h 03 min), held the tree lock the
+whole time, and a red run was simply run again — test time, not implementation, set the schedule, and fast mode
+stopped mattering. Round 1 of the countermeasures is in force in the template and all four derivatives.
+
+### What changed
+
+- **The principle (binding):** "test time must never multiply development time" — every repo's
+  `conventions.md` §10. Planner, architect and implementer keep tests at the cheapest level that proves the AC;
+  reviewer check #9 (#8 on Unity) makes an unjustified slow or over-leveled new test a REWORK.
+- **Timing beside the verdict:** `ai_loop_summary.json` now has `timing` — seconds per suite, the 20 slowest
+  tests, and how many exceed `config.verify.slow_test_seconds` (default 30). It never changes `overall_pass`.
+- **A red run reruns only its failing tests:** `tools/run-tests.ps1 -Suite <suite> -Rerun` runs
+  `config.runners.<suite>.rerun_cmd` with the failing tests as `{filter}`; a failure that passes there is
+  listed as `flaky`, one that fails again (or is missing / skipped) stays red. The batch gate and the F5 (a)
+  retry use it; without a `rerun_cmd` they retry the whole run as before.
+
+### How to use
+
+```jsonc
+// pytest
+"unit": { "cmd": "...", "results_xml": ".pipeline/logs/unit_results.xml",
+          "rerun_cmd": "python -m pytest app/tests -q --junitxml={results} -k \"{filter}\"",
+          "rerun_filter": { "item": "{name_base}", "join": " or " } }
+// polyglot: the suite reruns per project; each project names its own filter (dotnet shown)
+"integration": { "rerun_cmd": "pwsh -NoProfile -File tools/aggregate-tests.ps1 -Suite integration -Rerun -Out {results}" }
+"projects[].integration": { "rerun_cmd": "dotnet test ... --filter \"{filter}\" ...",
+                            "rerun_filter": { "item": "FullyQualifiedName~{classname}.{name_base}", "join": "|" } }
+```
+
+The derivatives ship these wired (python, nodejs, polyglot's api example). Remove `rerun_cmd` to go back.
+
+### Not yet (round 2, decided)
+
+Change-scoped test selection inside the loop, the full regression on a snapshot worktree outside the tree lock,
+a verify time budget with fail-fast, and project-wide selection for strict features
+(`auto-dev-template/docs/ai-dev/proposals/verification-cost.md`). The Unity runners have no failed-only rerun yet.
+
 ## 2026-11-04 — Resource work routed per kind (who generates what)
 
 The `resource` stage always went to the external agent (Codex), so a DB migration (`dotnet ef migrations add`) was

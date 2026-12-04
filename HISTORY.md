@@ -1420,3 +1420,22 @@ Landed template-first (`1f9534e`) and vendored ×4 (see CHANGELOG). Drift `OK=96
 `OK=69 FAIL=0 EXC=16 WARN=11`; `test-check-scope` 18/18 in all five. Not run: preflight and a live feature using a
 `claude`-routed kind. A first mirroring attempt appended 805 lines to the derivatives' `process.md` (section
 slice ran to end of file); the drift-check WARN caught it and it was redone before any commit.
+
+## 2026-12-04 — Verification cost (principle + round 1)
+
+Owner report: a "full verification" in a live adopter ran over two hours and red runs were rerun whole, so fast
+mode no longer bought speed. Measured on EGtoR (`cm_admin_code_label_localize`, one verify): validation 9 min, unit
+18 min (25,425), integration 3 h 03 min (10,290; 18.75 h summed over ~6× parallelism; 2,261 tests over 5 s were 95 %
+of it; slowest single tests 4–10 min). Causes in the template: the full set still on the critical path (strict DoD,
+`--full-gate` fix / bug features, the batch gate), the batch gate holding the tree lock, whole-run retries, no
+change-based selection, and no timing (EGtoR's TRX → JUnit conversion writes `time=0`). Proposal
+`verification-cost.md` (C1–C6); owner decisions D1 snapshot regression, D2 owning-project fallback, D3 project-wide
+strict selection, D4 C1 + C2 first. The owner also made the principle binding ("avoid test time stretching the
+schedule; simplify"). Round 1: template `dc1a10a` (+ proposal `797aad2`, `69989ad`), vendored to python `019bc74`,
+nodejs `94b706b`, polyglot `b44e3af` (with per-project `aggregate-tests.ps1 -Rerun`), Unity `cb23fc7` (engine merge
+and timing only). Verified: self-tests (summarize-loop 23 + 6 on both engines, batch-gate 12, merge-junit 14, all 14
+template suites), live failed-only reruns on python / nodejs copies and a polyglot fixture (only the failing
+project reran, dotnet-style filter), drift `OK=96` ×3 / Unity `OK=69`, preflight READY ×4. Found on the way: a
+`name_base` filter strips a trailing `( … )`, so node test names with parentheses use `{name_re}`; a rerun that
+writes no file exits 3 so callers retry whole.
+

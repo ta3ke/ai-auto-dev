@@ -151,6 +151,22 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   one model unless `role.codex|agy.<role>.*` sets the two apart, so heightened scrutiny is the default guard there). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
+**Verification cost (owner, 2026-12-04 — binding)**
+- **Test time must never multiply development time.** Unit / integration / regression testing is kept
+  proportionate and simplified; a run that would stretch the schedule is cut down or moved off the loop, never
+  waited on — but simplification never fakes a verdict (what did not run is recorded as not run). Codified in
+  every repo's `conventions.md` §10 and `process.md` "Verification cost"; planner / architect / implementer apply it
+  and reviewer check #9 (#8 on Unity) makes an unjustified slow or over-leveled new test a REWORK. **Round 1 is in
+  force** (template `dc1a10a`, vendored ×4): `summarize-loop.py` reports `timing` (per-suite seconds, the 20
+  slowest, `config.verify.slow_test_seconds` default 30) and a red run reruns **only its failing tests**
+  (`run-tests.ps1 -Suite <s> -Rerun` through `config.runners.<s>.rerun_cmd`; the engine merges
+  `<s>_rerun_results.xml` — a failure that passes there is `flaky`; the batch gate and F5 (a) fall back to a whole
+  retry only without a rerun command; polyglot routes per project through `projects[].<s>.rerun_cmd`; the Unity
+  runners have none yet). **Round 2 is decided, not built** (proposal `auto-dev-template/docs/ai-dev/proposals/
+  verification-cost.md`, D1–D4): change-scoped test selection, the full regression on a snapshot worktree outside
+  the tree lock (`full_regression: snapshot`), unmapped paths → the owning project's suite, strict features →
+  project-wide selection.
+
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
 - **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles".
@@ -308,9 +324,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-11-03): check-gate 31, check-scope 17, state-step 51, portfolio 22, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 11, quick-review 5, verdict truth
-  table 10 (16 on the NUnit engine); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
+  self-tests green (2026-12-04): check-gate 31, check-scope 17, state-step 51, portfolio 22, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 12, quick-review 5, verdict truth
+  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -455,8 +471,9 @@ adopter's `docs/ai-dev/UPSTREAM.md`.
 since `dd8a893`, the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio Phase 1, the
 `codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2, the
 backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher priority
-and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Nothing pending
-for a next sync** (polyglot HEAD).
+and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
+next sync: verification cost round 1** (polyglot `b44e3af` — the principle, `timing`, the failed-only rerun with
+per-project `rerun_cmd`); EGtoR also needs its adopter-local TRX conversion to keep per-test `duration`.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
   re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
