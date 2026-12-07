@@ -552,6 +552,9 @@ no longer has. Before an adopter turns `verify.budget` on, its runner results mu
   `tools/generators/gen-selection-scopes.py` maps backend modules only (frontend / android scopes are its next step);
   zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes; its TRX → JUnit conversion in
   `merge-junit.py` drops `TestCategory` — it must emit `<property name="Category">` before the budget can narrow.
+  Owner decision 2026-12-07: a two-tier regression (batch gate on the core tier, the `Extended` tier on its own
+  cadence, a `core-ready` release state) is **deferred until measured** — decided only after EGtoR's results carry
+  categories, its slow tests are tagged and the history shows the real core / extended split.
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at polyglot `ebbb27c` (2026-11-04, `0aa2b16`). **Also
   pending:** verification cost rounds 1–3 (polyglot `6bf78d1`), history hygiene and flow efficiency (polyglot
   `7ef6362`). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English
