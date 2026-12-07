@@ -5,6 +5,36 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-07 — Fast mode loses less time to its own checks
+
+An adopter measured one `fast` session (about 4.4 hours of work over five features): 20–30 % went to pipeline
+friction — every mechanical review of a non-last task fell back to the reviewer on the same two false alarms, every
+verify ran the full gate, and no suite had a focused-run or failed-only rerun command.
+
+### What changed
+
+- **The gate AC no longer blocks the mechanical review.** An acceptance criterion whose SPEC line names
+  `overall_pass` (the scaffold has one) is proven by the green summary — the implementer no longer has to claim it
+  and no test has to carry its id.
+- **A re-run generator can be proven by re-running it.** When a task regenerates a generated file of an
+  `implement`-routed kind without editing the generator, set `config.resource.regenerate` (`{"<kind>": "<command>"}`,
+  e.g. `{"api-types": "pnpm -C web gen:api"}`): the mechanical review runs it and passes only on a zero diff (what
+  it changed is restored and the reviewer is called). Without it the reviewer is called as before. The
+  implementer's report is never accepted as the proof.
+- **Shared code can always get a reviewer.** `/pipeline-settings review-paths=<glob,...>` (`config.fast_options.review_paths`,
+  default none): a non-last task that changes one of those paths gets the reviewer instead of the mechanical review.
+- **Batching works out of the box.** Under `fast`, an unset `config.verify.task_require` now means `validation`
+  alone (when `require` has more); the unit suite runs in the batch gate. Before, the default equalled
+  `validation,unit`, so nothing was batched. To keep running unit tests on every task, set
+  `/pipeline-settings task-gate=validation,unit`.
+- **Test-only bug features skip the separate doc runs.** A pre-existing-defect bug feature (spawned with
+  `--full-gate "pre-existing defect"`) gets the one-architect doc stages; its verification stays strict.
+- **preflight warns** about a suite without `select_cmd` (roles cannot run focused tests) and about `{results}` in a
+  `projects[]` select / rerun command (polyglot never substitutes it — write to the project's `results_glob`). The
+  polyglot sample now ships complete `select_cmd` / `rerun_cmd` / `rerun_filter` wiring.
+- **Documented:** adopter-declared "small changes outside the pipeline" (off by default, bounds in `process.md`), and
+  a machine check (power plan, other load) before a long unattended run.
+
 ## 2026-12-04 — The instruction budget is a loose ceiling, not a target
 
 EGtoR's conductor instructions came to ~75 KB per fast verify step (core 41.6 + stage-verify 21.7 + profiles 11.6),

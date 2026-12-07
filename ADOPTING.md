@@ -50,6 +50,10 @@
    - `runners.unit.cmd`(+ `integration.cmd`): **JUnit XML**을 출력해야 한다.
    - polyglot: 프로젝트마다 `{name, enabled, validate.cmd, unit.cmd, results_glob}` 블록을 둔다.
      켜져 있는데 XML이 없으면 의도적으로 FAIL이 주입된다.
+   - 테스트 스위트마다 `select_cmd`(역할은 `tools/focused-test.ps1`로만 테스트를 돌리는데, 이게 없으면
+     거부된다)와 `rerun_cmd`(실패한 테스트만 다시 돌려 일시적 실패를 `flaky`로 처리)를 둔다. polyglot
+     프로젝트 블록의 두 명령에는 `{filter}`만 치환되고 `{results}`는 치환되지 않으므로 `results_glob`
+     위치에 쓴다. 빠지면 preflight가 WARN을 낸다(2026-12-07).
    - `require`: 기본 `["validation","unit"]`.
    - `impl_agent.cmd`: 예를 들면 `codex app-server`. 비워 두면 implement 단계가 BLOCK된다. 외부
      에이전트 없이 Claude subagent가 직접 구현하게 하려면 `impl_backend=claude`로 둔다.

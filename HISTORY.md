@@ -1578,3 +1578,29 @@ The same day the owner judged the F3 instruction budget too tight (EGtoR ~75 KB 
 verify step; the template itself sat at exactly 60.0 KB; CLAUDE.md / AGENTS.md were counted though they carry product
 rules): the template test now measures pipeline instructions only, ceiling 80 KB, core 35 KB, and `conventions.md`
 §10 item 8 says adopters have no size target and never drop or compress a rule to save bytes.
+
+### 2026-12-07 — fast-mode friction fixes from an adopter's measured session.
+
+An adopter (polyglot, `fast`, synced to polyglot `1ec5419`) wrote a pipeline-improvement proposal from one session
+(five features, ~4.4 h of work, an estimated 60–90 min lost). Checked against the engine here, two of its items were
+template defects: check-scope T4's `implement`-routed exemption needed the generator *file* in the change set, so a
+stable generator that is only re-run always fired; and the SPEC scaffold's `overall_pass` AC, which architects put in
+every contract's `covers_acceptance`, sat open in every implementer report and in no test name, so quick-review sent
+every non-last task to the reviewer (7 of 7 in that session). Its other findings were the adopter's own wiring (no
+`select_cmd` / `rerun_cmd`, `task_require` unset) — but the `task_require` default equalling `validation,unit` was the
+derivatives' default trap, already noted at the Phase 2 E2E. Owner decisions (multiple choice): the fast quick set
+defaults to `validation`; a `review_paths` trigger with an empty default; pre-existing-defect bug features keep the
+compressed doc stages (the proposal's "contract allows tests only" is unknowable at plan time, so the criterion is how
+the feature was spawned); environment handling stays documentation only (rerun_cmd turns a transient failure into
+`flaky`; a preflight speed probe would cost every verify; an automatic retry would change the "environment failures
+are the owner's" rule); a small-change path as adopter-declared bounds, off by default. A side review flagged the
+first T4 fix — accepting the implementer's `_impl.md` `generated:` list — as trusting the very role being checked;
+the owner chose mechanical reproduction instead: check-scope marks the candidate with `regenerate_kind`, quick-review
+runs the owner's `config.resource.regenerate.<kind>` command and passes only on a zero diff, restoring what the run
+changed. strict's `strict_task_quick` keeps the former quick-set default so an opt-in strict run is not weakened.
+Template `a1eb93a`, vendored ×4 (python `7d64b8e`, nodejs `d89d2ae`, polyglot `caa55d9`, Unity `807af49`; Unity's
+schema and process.md mirrored by hand, no select_cmd WARN in its preflight); the polyglot `_selftest` sample gained a
+`-Filter` and complete select / rerun wiring so the new WARN does not fire on the reference config. Gates: all template
+self-tests, drift `OK=115` ×3 and Unity `OK=88 EXC=16 WARN=11`, preflight READY ×4, polyglot verify
+`overall_pass=true`. The adopter itself was not touched (owner: improve the pipeline here; it takes the change at its
+next sync).
