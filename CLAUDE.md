@@ -374,7 +374,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green (2026-12-07): check-gate 34, check-scope 19, state-step 54, portfolio 24, dispatch 26,
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 16, select-tests 13, quick-review 8, verdict truth
-  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
+  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 17 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -534,7 +534,13 @@ batch gate, compressed doc stages for pre-existing bug features, the `select_cmd
 `fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
 that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they are unaffected).
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1ec5419` (2026-12-05, its 14th sync; from then on its
+**Pending for every adopter at its next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
+the budget's core tier counts only tests whose JUnit results carry the core tag as a category property (an untagged or
+unmeasured suite is deferred whole, never "narrowed"); `test-inventory.py` lists tagging candidates and
+`--core-check`s the budget; `pipeline-settings.py doc-drift` and preflight flag prose stating a setting value the config
+no longer has. Before an adopter turns `verify.budget` on, its runner results must carry categories.
+
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `5311fb9` (2026-12-07, its 15th sync, `a9075487a`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
   scaffold); TRX support in the verdict / merge layer; `impl_backend=claude` with `impl_agent.cmd="codex app-server"`;
@@ -542,8 +548,10 @@ that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they ar
   `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
   unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /
   `rerun_filter` and frontend / android `select_cmd` wired. Owner decisions on record (2026-12-04): `selection.strict:
-  "scopes"` when selection is turned on (its strict paths all sit in the one backend project). Beyond the 2026-12-07
-  round nothing is pending.
+  "scopes"` when selection is turned on (its strict paths all sit in the one backend project). Its own work (not upstream):
+  `tools/generators/gen-selection-scopes.py` maps backend modules only (frontend / android scopes are its next step);
+  zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes; its TRX → JUnit conversion in
+  `merge-junit.py` drops `TestCategory` — it must emit `<property name="Category">` before the budget can narrow.
 - **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at polyglot `ebbb27c` (2026-11-04, `0aa2b16`). **Also
   pending:** verification cost rounds 1–3 (polyglot `6bf78d1`), history hygiene and flow efficiency (polyglot
   `7ef6362`). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English
@@ -551,6 +559,7 @@ that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they ar
   `priority: [email_login]`, `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high,
   architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium. Note: implementer `inherit` + conductor
   `opus` = the reviewer's model, so its reviewer independence is heightened scrutiny only (the owner's call there).
+  doc-drift (2026-12-07): its CLAUDE.md:148 states `max_parallel` 3 while its config says 4.
 - **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `1ec5419` (2026-12-06; registered here 2026-12-07,
   owner). A FastAPI + React PWA + Rust (PyO3) product: `projects[]` = server (uv / pytest) · web (pnpm / Vitest) · engine
   (cargo test as a validate check, no JUnit). Register highlights: feature branches with owner-approved `main` merges;

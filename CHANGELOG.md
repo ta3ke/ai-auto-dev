@@ -5,6 +5,34 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-07 — The verify budget no longer trusts an untagged core tier; stale setting values in docs are flagged
+
+From an adopter's sync (EGtoR): its integration suite's core filter (`Category!=Extended`) removed nothing because no
+test carried the tag, yet the budget's estimate assumed every slow test was gone (about two thirds of the suite's
+time). And several documents still stated setting values the sync had changed.
+
+### What changed
+
+- **The core tier counts only tagged tests.** The test history now records each test's categories from the JUnit
+  results (`<property name="Category" value="Extended"/>`). The budget predicts the core tier's saving from those tags
+  alone; a suite whose results carry no categories, or whose slow tests are untagged, is not narrowed — over the
+  budget it is deferred to the regression whole.
+- **Tagging candidates are listed.** `python tools/test-inventory.py --write` gives every slow test its tier
+  (tagged / core / untagged / tags unseen); the untagged ones are what to tag.
+- **Stale values in documents are flagged.** `python tools/pipeline-settings.py doc-drift` lists every line of the
+  current-state documents (CLAUDE.md, process.md, conductor/*.md, …) that states a current value of `batch_size`,
+  `max_parallel`, `slow_test_seconds`, … that the config no longer has. preflight shows these as WARNs, and
+  `/pipeline-settings` shows them right after a change.
+
+### What it means for you
+
+- **Before turning on `config.verify.budget`:** make the runner's JUnit results carry the categories (a TRX / NUnit
+  converter must copy `TestCategory` into `<property name="Category">`), tag the slow tests, and let each suite run
+  once. preflight WARNs while a core filter cannot be shown removing anything.
+- **Tagging shortens the in-loop verify only.** The batch gate and the snapshot regression still run every test, so
+  their time falls only through the test diet (deleting / merging tests, owner-approved) or faster tests.
+- Prefer naming a setting in prose without its value; the value lives in the config.
+
 ## 2026-12-07 — Fast mode loses less time to its own checks
 
 An adopter measured one `fast` session (about 4.4 hours of work over five features): 20–30 % went to pipeline

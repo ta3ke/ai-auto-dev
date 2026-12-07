@@ -1619,3 +1619,21 @@ section was stale (EGtoR had synced to polyglot `1ec5419` on 2026-12-05) and was
 ledgers; the self-test counts were brought current. Template `420227b` + `757ebc9` (preflight judges a composite
 config per project only — polyglot's aggregator integration runner had drawn a false WARN), vendored ×4 (python
 `c664705`, nodejs `4640530`, polyglot `5311fb9`, Unity `f2062d3`); drift and preflight as before.
+
+### 2026-12-07 — core tier measured from tags; doc value drift check.
+
+EGtoR's 15th sync reported three improvements. Checked against its data (read-only): integration 6,870 tests, 359
+summed minutes (2.7 h wall), 47 tests over 30 s holding 228 minutes, and zero `Extended` tags in the code — the core
+filter removed nothing while `select-tests.py` `estimate()` assumed every test over `slow_test_seconds` was gone, so
+an enabled budget would have "narrowed" to a tier that ran everything. Fixed template-first (`d131c47`): test-history
+records JUnit category properties as tags (`tags_seen` per suite), the core-tier estimate counts only tagged tests (an
+unmeasured suite is deferred whole, `budget.core_unmeasured`), test-inventory lists tagging candidates and
+`--core-check`s the budget; `pipeline-settings.py doc-drift` flags current-state prose stating a value the config no
+longer has (defaults, examples, enumerations and dated logs excluded — zero hits across the four derivatives even with
+altered config; real ones: MyLifeDigitalTwin CLAUDE.md:148 `max_parallel` 3 vs config 4, EGtoR process.md:1146);
+preflight WARNs both. A correction to the proposal: tagging shortens the in-loop verify only — the batch gate runs
+every tier. The proposal's second item (frontend / android scopes) belongs to EGtoR's own
+`tools/generators/gen-selection-scopes.py`; nothing upstream. A side check found EGtoR's TRX → JUnit conversion in its
+`merge-junit.py` drops `TestCategory`, so its tags would stay invisible until that converter emits them. Vendored ×4
+(python `b1f9477`, nodejs `af8cfd9`, polyglot `6a5cc59`, Unity `310e292` — Unity's process.md has no round-3 section);
+drift and preflight as before.
