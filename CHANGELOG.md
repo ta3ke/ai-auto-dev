@@ -5,6 +5,20 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-07 — A timed-out external-agent turn no longer leaves the agent running
+
+### What changed
+
+- **`tools/mcp_impl_driver.py` (Windows):** the agent's shell now starts suspended and is resumed only after it is in
+  the driver's kill job. Before, a child the shell created in that gap escaped the job, so when a turn hit
+  `impl_agent.timeout` the agent could keep running — and keep editing the working tree — after the driver returned.
+  It showed most under load (5 of 8 timed-out runs on Python 3.14 beside a parallel preflight).
+
+### What it means for you
+
+- Nothing to configure. The derivatives have it (template `f62a314`); an adopter gets it at its next sync with the
+  rest of the copy-verbatim set.
+
 ## 2026-12-07 — The verify budget no longer trusts an untagged core tier; stale setting values in docs are flagged
 
 From an adopter's sync (EGtoR): its integration suite's core filter (`Category!=Extended`) removed nothing because no

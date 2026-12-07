@@ -1637,3 +1637,18 @@ every tier. The proposal's second item (frontend / android scopes) belongs to EG
 `merge-junit.py` drops `TestCategory`, so its tags would stay invisible until that converter emits them. Vendored ×4
 (python `b1f9477`, nodejs `af8cfd9`, polyglot `6a5cc59`, Unity `310e292` — Unity's process.md has no round-3 section);
 drift and preflight as before.
+
+### 2026-12-07 — impl-agent driver: the timeout path's orphan race closed.
+
+`mcp_impl_driver.py` assigned the agent shell to its kill Job Object on the line after `Popen`; a `cmd.exe` child
+created before the assignment was born outside the job and survived `TerminateJobObject`, so a timed-out turn left the
+agent (and its worker) running. Fixed in a polyglot session (`1fd15e8`, pushed from elsewhere): the shell starts
+`CREATE_SUSPENDED` and is resumed (`NtResumeProcess`) right after the job setup, even when the setup fails.
+Upstreamed byte-identical template-first (`f62a314`) and vendored ×3 (python `c6ce9ef`, nodejs `d18d190`, Unity
+`d0e704b`); drift unchanged (python / nodejs / polyglot `OK=115 FAIL=0`, Unity `OK=88 FAIL=0 EXC=16 WARN=11`).
+Reproduction under load (old blob `d5016f0` vs new `3618104`, scratch copies of the self-test): alone and 8–16 instances
+in parallel, both pass on Python 3.12.4 and 3.14.2 (old 35/35 on 3.12, 19/19 on 3.14), and still both under 40 CPU
+burners on 20 cores (8/8 each) — raw contention does not trigger it. Alongside a real `auto-nodejs-dev`
+`preflight.ps1 -NoCache` (the 2026-10-16 "flake under parallel load" condition) the old driver orphaned **5 of 8 runs
+on 3.14** and 0 of 8 on 3.12; the new driver passed 16/16 under the same load (8 on each), and both preflights READY.
+The residual risk "orphan-kill check can flake under parallel load" is withdrawn.

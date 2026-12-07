@@ -514,8 +514,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band
-  stale-pass rests on the clean-first convention; no hooks/WebFetch deny under `bypassPermissions`;
-  `test-mcp-impl-driver.py`'s orphan-kill check can flake under parallel load (passes alone).
+  stale-pass rests on the clean-first convention; no hooks/WebFetch deny under `bypassPermissions`.
 
 ## Live adopters (outside this workspace)
 
@@ -541,6 +540,10 @@ the budget's core tier counts only tests whose JUnit results carry the core tag 
 unmeasured suite is deferred whole, never "narrowed"); `test-inventory.py` lists tagging candidates and
 `--core-check`s the budget; `pipeline-settings.py doc-drift` and preflight flag prose stating a setting value the config
 no longer has. Before an adopter turns `verify.budget` on, its runner results must carry categories.
+
+**Pending for every adopter at its next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`, template
+`f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed only after
+its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `5311fb9` (2026-12-07, its 15th sync, `a9075487a`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
