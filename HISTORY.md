@@ -1604,3 +1604,18 @@ schema and process.md mirrored by hand, no select_cmd WARN in its preflight); th
 self-tests, drift `OK=115` ×3 and Unity `OK=88 EXC=16 WARN=11`, preflight READY ×4, polyglot verify
 `overall_pass=true`. The adopter itself was not touched (owner: improve the pipeline here; it takes the change at its
 next sync).
+
+### 2026-12-07 — review follow-up to the friction round.
+
+A `/code-review` of the round found four engine issues and five doc ones. Owner decisions: the `validation` quick-set
+default applies only when a batch gate runs the rest (`batch_size` > 0 and a resolvable full sequence) — with
+`batch_size` 0 it had silently dropped unit from every non-last task; lottery is registered as the third live
+adopter. Fixed without a decision: quick-review's regenerate run now requires a clean working tree (an uncommitted
+leftover could be overwritten unseen) and undoes everything the run changed, deleted tracked files and created files
+included; a gate AC is only a SPEC line whose whole criterion is the scaffold's `overall_pass=true` (a criterion that
+merely mentions it stays ordinary); preflight also WARNs on a missing `rerun_cmd`; `/pipeline-settings` shows the
+fast and strict quick sets separately; the docs say what `aggregate-tests` substitutes. The root "Live adopters"
+section was stale (EGtoR had synced to polyglot `1ec5419` on 2026-12-05) and was rewritten from the adopters'
+ledgers; the self-test counts were brought current. Template `420227b` + `757ebc9` (preflight judges a composite
+config per project only — polyglot's aggregator integration runner had drawn a false WARN), vendored ×4 (python
+`c664705`, nodejs `4640530`, polyglot `5311fb9`, Unity `f2062d3`); drift and preflight as before.

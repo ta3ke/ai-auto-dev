@@ -214,8 +214,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 **Fast mode — Tier 0 + the `fast` profile (in force; proposal `fast-mode.md` §6/§9)**
 - **The loop never asks:** every human stop is one entry in the feature's decision ledger, answered with `/decisions`; the loop moves on, `done` is unconfirmed, deploys stay the owner's (`RELEASES.md`), and `max_parallel` is also the WIP cap. Spec: `process.md` "Decision ledger (the loop never asks)".
 - **Profiles:** `strict` (default) is the process as written; `fast` (`config.profile` or a feature's PLAN.md `- Profile:` line) makes the request the direction approval (planner `DEVIATION` is the only plan pause), records non-hard-gate role decisions in `ASSUMPTIONS.md` (rejected with `/decisions <id> reject A-n` → a rework feature) and defers `[manual]` ACs to `/qa-batch`. Spec: `process.md` "Profiles".
-- **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require` (unset: `validation` alone when `require` has more — owner 2026-12-07; the former default equalled the derivatives' `validation,unit` and silently turned batching off; strict's `strict_task_quick` keeps the former default); `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Owner opt-in `config.verify.strict_task_quick` (knob `strict-task-quick`, default off, 2026-11-03): a strict / escalated feature then runs the quick set on a non-last task and the full set at its DoD and on every `batch_size`-th task (`preset strict` turns it off). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
-- **Tier 2 under `fast` only** (`config.fast_options`, default on): the plan step goes to the architect, which writes every doc-stage artifact in one run, and the conductor chains the plan → spec → tasks gates in one step (the one exception to "one stage step per invocation"); a non-last task is reviewed mechanically by `tools/quick-review.py` unless a trigger fires, and the last task always gets the reviewer over every task (`check-gate` `verify.review_kind`). Strict and escalated features keep the canonical routing and a reviewer per task — except that a pre-existing-defect bug feature (`spawn --full-gate "pre-existing defect"`) escalated for that reason alone keeps the compressed doc stages, its verification strict (owner 2026-12-07). quick-review's triggers since 2026-12-07 (template `a1eb93a`, ×4; from an adopter's measured session that lost 20–30 % to them): a gate AC (its SPEC line names `overall_pass`) is proven by the green summary, not by a claim or a test name; `config.fast_options.review_paths` (owner-named shared code, default none; knob `review-paths`) sends a task to the reviewer; a generated path of an `implement`-routed kind whose unchanged generator was re-run is a check-scope T4 candidate (`regenerate_kind`) that quick-review clears **only** by running the owner's `config.resource.regenerate.<kind>` command for a zero diff (restoring what that run changed) — never on the implementer's report (owner decision). preflight WARNs on a suite without `select_cmd` (focused-test refuses it) and on `{results}` in a `projects[]` select / rerun command (never substituted there). `process.md` also carries the adopter-declared "Small changes outside the pipeline" bounds (off by default) and a machine check before long unattended runs. Spec: `process.md` "Compressed doc stages" / "Risk-triggered review".
+- **The full gate runs in batches under `fast`:** every verify (the DoD included) covers the quick set `config.verify.task_require` (unset: `validation` alone when a batch gate runs the rest and `require` has more — owner 2026-12-07; without a batch gate, and for strict's `strict_task_quick`, `require` without integration / playmode); `tools/batch-gate.py` runs the full `config.require` once for several features (due at `batch_size`, default 3, or when idle; a red batch spawns one fix feature, a second stops), so `done` there means quick-gate green with the feature waiting in `GATE-PENDING.md` (RELEASES `gate-pending` → `ready`). Contracts touching `config.strict_paths` (default auth / payment / migrations / security), repeated failures and rejected assumptions escalate a feature to strict (`check-gate` `profile_effective`). Owner opt-in `config.verify.strict_task_quick` (knob `strict-task-quick`, default off, 2026-11-03): a strict / escalated feature then runs the quick set on a non-last task and the full set at its DoD and on every `batch_size`-th task (`preset strict` turns it off). Settings: `/pipeline-settings`. Spec: `process.md` "Batch gate" / "Escalation to strict and the red-gate ladder".
+- **Tier 2 under `fast` only** (`config.fast_options`, default on): the plan step goes to the architect, which writes every doc-stage artifact in one run, and the conductor chains the plan → spec → tasks gates in one step (the one exception to "one stage step per invocation"); a non-last task is reviewed mechanically by `tools/quick-review.py` unless a trigger fires, and the last task always gets the reviewer over every task (`check-gate` `verify.review_kind`). Strict and escalated features keep the canonical routing and a reviewer per task — except that a pre-existing-defect bug feature (`spawn --full-gate "pre-existing defect"`) escalated for that reason alone keeps the compressed doc stages, its verification strict (owner 2026-12-07). quick-review's triggers since 2026-12-07 (template `a1eb93a` + `420227b` / `757ebc9`, ×4): a gate AC (a SPEC line whose whole criterion is the scaffold's `overall_pass=true`) is proven by the green summary, not by a claim or a test name; `config.fast_options.review_paths` (owner-named shared code, default none; knob `review-paths`) sends a task to the reviewer; a generated path of an `implement`-routed kind whose unchanged generator was re-run is a check-scope T4 candidate (`regenerate_kind`) that quick-review clears **only** by running the owner's `config.resource.regenerate.<kind>` command on a clean working tree for a zero diff, undoing whatever that run changed — never on the implementer's report. preflight WARNs on a suite without `select_cmd` (focused-test refuses it) or `rerun_cmd`, and on `{results}` in a `projects[]` select / rerun command (aggregate-tests never substitutes it). `process.md` also carries the adopter-declared "Small changes outside the pipeline" bounds (off by default) and a machine check before long unattended runs. Spec: `process.md` "Compressed doc stages" / "Risk-triggered review".
 
 **Stage procedure (mechanized halves)**
 - Every stage gate has a **structural half** in `tools/check-gate.py <id> <stage>`; the reviewer's §3
@@ -372,8 +372,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-04): check-gate 32, check-scope 17, state-step 51, portfolio 23, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 17, batch-gate 15, select-tests 12, quick-review 5, verdict truth
+  self-tests green (2026-12-07): check-gate 34, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 16, select-tests 13, quick-review 8, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 16 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -517,60 +517,49 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 ## Live adopters (outside this workspace)
 
-Two live adopters, EGtoR and MyLifeDigitalTwin, both deriving from `auto-polyglot-dev`. (SaltParty —
+Three live adopters, all deriving from `auto-polyglot-dev`: EGtoR, MyLifeDigitalTwin and lottery. (SaltParty —
 `C:\bck\UnityWorks\SaltParty` ← `auto-unity-dev` — is **discontinued**, owner 2026-10-17: no sync guidance
 is prepared for it and it is not tracked here; `auto-unity-dev` itself stays a maintained derivative.)
-Both are synced by a session opened **in the adopter** (doctrine above); the per-sync detail lives in each
-adopter's `docs/ai-dev/UPSTREAM.md`.
+Each is synced by a session opened **in the adopter** (doctrine above); the per-sync detail — anchor, register of
+deliberate adaptations, skip decisions, sync log — lives in each adopter's `docs/ai-dev/UPSTREAM.md`, which is the
+truth this list summarizes (read it before preparing anything). **Syncs run with the owner's own prompt
+`프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (the whole source is re-compared every time; prior decisions are
+inputs, never auto-applied — one whose source area changed or whose premise no longer holds is re-asked individually,
+the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
+workspace-written sync guides.
 
-**Both are synced to polyglot `ebbb27c`** (2026-11-04 — MyLifeDigitalTwin `0aa2b16`, EGtoR `9c84cecf1`; template
-`1f9534e`): the 2026-11-03 verification dedupe round (`cd43514`), the per-kind resource executors (`1f9534e`) and ㉞
-(`6ffce58`, test-only). Both adopters set `config.resource.executors` to `{"*":"claude", media/image/video/audio:
-"impl-agent"}`, so a `dotnet ef migrations add` runs in Claude, not Codex. Before that, the open-request round of
-2026-10-19 (polyglot `38f81fe`) — ⑮ verdict-artifact freshness, the reconcile rewind-loop guard with ⑨ ⑩ ⑯, ⑫
-(`/decisions reopen`), ⑭ ⑰ ㉕ (`gated_committed`, `/decisions approve`, owner-accepted environment failures) — and,
-since `dd8a893`, the stage-tool fixes, the Antigravity adapter, the non-ASCII / LF fix, portfolio Phase 1, the
-`codex app-server` driver, the host alignment, the role dispatch record, fast mode Phases 0–2 + Tier 2, the
-backend / agent / Unity and model / effort settings, the owner close / reopen / approve, the dispatcher priority
-and the answers to every EGtoR request ⑦–㉝ (⑯a, citations of another feature's ACs, deferred). **Pending for the
-next sync: verification cost rounds 1–3** (polyglot `6bf78d1` — the principle, `timing`, failed-only reruns,
-change-scoped selection, the snapshot regression, the enforced budget, validation selection, `focused-test.ps1`, the
-test inventory), history hygiene and flow efficiency (polyglot `7ef6362`, incl. the placeholder-BACKLOG guard and the fast-verify selection), and the 2026-12-07 fast-mode friction fixes (polyglot `caa55d9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default, compressed doc stages for pre-existing bug features, the `select_cmd` WARN; an adopter on `fast` without `task_require` starts batching after it — decide `task_require` at that sync). Both adopters also carry what they
-already accumulated (EGtoR: 537 features, reports 110 MB, PROJECT.md 513 KB, `.pipeline` 3.2 GB — split-backlog, the
-archive rounds and clean-workspace clear it). **Syncs run with the owner's own prompt
-`프롬프트/ai-dev파이프라인채택 - 기존 프로젝트에 적용.txt`** (the whole source is re-compared every time; prior decisions are inputs, never auto-applied —
-one whose source area changed or whose premise no longer holds is re-asked individually, the rest are confirmed as
-one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate workspace-written sync guides. EGtoR also needs its adopter-local TRX conversion to keep per-test
-`duration` and its `selection.scopes` (module ↔ test namespace); owner decisions for EGtoR (2026-12-04):
-`full_regression: snapshot`, `selection.enabled`, **`selection.strict: "scopes"`** (its strict paths all sit in the one
-backend project, so D3's `project` would keep the 3-hour suite).
+**Pending for every adopter at its next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
+`5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
+batch gate, compressed doc stages for pre-existing bug features, the `select_cmd` / `rerun_cmd` WARNs). An adopter on
+`fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
+that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they are unaffected).
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at `ebbb27c` (`9c84cecf1`, ninth sync, a delta; the eighth, at `38f81fe`, is the gate record below; the fifth, at `cf0c962`, was a full
-  re-review that switched its 45 engine documents to the donor's language — English, with its adaptations
-  re-applied). Register: `fast` by default; `strict_paths` = defaults + its PascalCase domain paths; portfolio
-  `tree-lock` ×2 with `priority`; the backlog Stage column written only at `done`; `task_require=["validation"]`,
-  `batch_size` 3; compressed doc stages as a fast-only exception; translated gate tokens incl. `section_approval:
-  ["방향성 승인"]` and `verdict_prefix: "판정:"`; TRX support in `summarize-loop.py` / `merge-junit.py` /
-  `test-merge-junit.py`; one owner environment rule `known_env_failures` — Docker-less integration
-  (`DockerUnavailableException`, accepted in ledger `batch_fix_20261018_1` D2, `ae96256e`, **expires 2026-10-31**) —
-  which replaced its prose overrule of red verdicts and its separate build-script commits (`03e24174`); its local ADOPTER EDIT in `test-state-step.py` (㉞) is gone since the `ebbb27c` sync; `impl_agent.cmd="codex app-server"` with
-  `impl_backend=claude`; models — conductor `opus`/high, reviewer `xhigh`, impl-agent `gpt-6-astra`/high. Gates at
-  the `38f81fe` sync: self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3 backends, `test-merge-junit` 9,
-  smoke verify (quick set) `overall_pass=true`; the replay over 248 features matched the workspace's forecast
-  exactly (only recoveries, the one announced mapping FAIL, freshness FAILs on two finished features, no reconcile
-  change, no hold). Its 363 real integration failures all carry `DockerUnavailableException` after the TRX→JUnit
-  merge. Owner follow-ups on its side: close `batch_fix_20261018_1` (`/decisions … close superseded` — nothing to
-  fix); the next `/gate-batch` should end `ENV-ACCEPTED` for its 7 pending rows; renew or drop the rule by its expiry.
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at `ebbb27c` (`0aa2b16`; the `38f81fe` sync `3153660` was a delta: 18 files from source,
-  `reviewer.md` keeping its `effort: high`; root docs brought current after it, `2d1e1b0`). Gates: replay 56
-  (14 features × 3 gates + reconcile) unchanged, self-tests 27 / 17 / 51 / 17 / 9 / 5, preflight READY ×3,
-  `test-merge-junit` 8, smoke verify `overall_pass=true` (unit 469/469). Register: `impl_backend: "claude"`,
-  `projects[]` = workspace · api (off) · shared · android, English template headings (the default gate tokens; no
-  `verdict_prefix`, no `known_env_failures` yet), Korean feature docs and `project/*`, the drift-check skipped as
-  WARN. Settings: `fast`, portfolio `tree-lock` ×3 with `priority: [email_login]`, `task_require=[validation]`,
-  `batch` 5; models — headless Claude conductor `opus`/high, architect and reviewer `effort: high`, impl-agent
-  `gpt-6-astra`/medium. Note: implementer `inherit` + conductor `opus` = the reviewer's model, so its reviewer
-  independence is heightened scrutiny only (the owner's call there).
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1ec5419` (2026-12-05, its 14th sync; from then on its
+  ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
+  portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
+  scaffold); TRX support in the verdict / merge layer; `impl_backend=claude` with `impl_agent.cmd="codex app-server"`;
+  `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
+  `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
+  unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /
+  `rerun_filter` and frontend / android `select_cmd` wired. Owner decisions on record (2026-12-04): `selection.strict:
+  "scopes"` when selection is turned on (its strict paths all sit in the one backend project). Beyond the 2026-12-07
+  round nothing is pending.
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at polyglot `ebbb27c` (2026-11-04, `0aa2b16`). **Also
+  pending:** verification cost rounds 1–3 (polyglot `6bf78d1`), history hygiene and flow efficiency (polyglot
+  `7ef6362`). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English
+  template headings (default gate tokens), Korean feature docs and `project/*`; `fast`, portfolio `tree-lock` ×3 with
+  `priority: [email_login]`, `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high,
+  architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium. Note: implementer `inherit` + conductor
+  `opus` = the reviewer's model, so its reviewer independence is heightened scrutiny only (the owner's call there).
+- **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `1ec5419` (2026-12-06; registered here 2026-12-07,
+  owner). A FastAPI + React PWA + Rust (PyO3) product: `projects[]` = server (uv / pytest) · web (pnpm / Vitest) · engine
+  (cargo test as a validate check, no JUnit). Register highlights: feature branches with owner-approved `main` merges;
+  `fast`, `batch_size` 3, no `task_require` (so the 2026-12-07 default changes its per-task gate — its decision at the
+  sync); `impl_backend=claude`; `resource.executors` routes `api-types` to `implement` (the OpenAPI document and TS
+  types are regenerated inside implement tasks — set `config.resource.regenerate.api-types` at the sync); no
+  `select_cmd` / `rerun_cmd` per project yet. Its `docs/ai-dev/project/PIPELINE-IMPROVEMENTS.md` (2026-12-07) is the
+  measured session the 2026-12-07 round came from; its local items (shared test fixture, power-plan note,
+  small-change criteria in its CLAUDE.md) are its own.
 
 ## Routing rule (read this first)
 

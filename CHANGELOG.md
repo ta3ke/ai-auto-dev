@@ -13,24 +13,27 @@ verify ran the full gate, and no suite had a focused-run or failed-only rerun co
 
 ### What changed
 
-- **The gate AC no longer blocks the mechanical review.** An acceptance criterion whose SPEC line names
-  `overall_pass` (the scaffold has one) is proven by the green summary — the implementer no longer has to claim it
+- **The gate AC no longer blocks the mechanical review.** An acceptance criterion whose whole SPEC line is the
+  scaffold's `` `<logs>/ai_loop_summary.json` `overall_pass=true` `` is proven by the green summary — the implementer no longer has to claim it
   and no test has to carry its id.
 - **A re-run generator can be proven by re-running it.** When a task regenerates a generated file of an
   `implement`-routed kind without editing the generator, set `config.resource.regenerate` (`{"<kind>": "<command>"}`,
-  e.g. `{"api-types": "pnpm -C web gen:api"}`): the mechanical review runs it and passes only on a zero diff (what
-  it changed is restored and the reviewer is called). Without it the reviewer is called as before. The
+  e.g. `{"api-types": "pnpm -C web gen:api"}`): the mechanical review runs it on a clean working tree and passes
+  only on a zero diff (whatever it changed is undone and the reviewer is called; uncommitted leftovers send the task
+  to the reviewer without a run). Without it the reviewer is called as before. The
   implementer's report is never accepted as the proof.
 - **Shared code can always get a reviewer.** `/pipeline-settings review-paths=<glob,...>` (`config.fast_options.review_paths`,
   default none): a non-last task that changes one of those paths gets the reviewer instead of the mechanical review.
-- **Batching works out of the box.** Under `fast`, an unset `config.verify.task_require` now means `validation`
-  alone (when `require` has more); the unit suite runs in the batch gate. Before, the default equalled
+- **Batching works out of the box.** Under `fast` with a batch gate (`batch_size` > 0, the default 3), an unset
+  `config.verify.task_require` now means `validation` alone (when `require` has more); the unit suite runs in the
+  batch gate. Without a batch gate (`batch_size` 0) the former default stays, so unit still runs on every task. Before, the default equalled
   `validation,unit`, so nothing was batched. To keep running unit tests on every task, set
   `/pipeline-settings task-gate=validation,unit`.
-- **Test-only bug features skip the separate doc runs.** A pre-existing-defect bug feature (spawned with
+- **Pre-existing-defect bug features skip the separate doc runs.** A pre-existing-defect bug feature (spawned with
   `--full-gate "pre-existing defect"`) gets the one-architect doc stages; its verification stays strict.
-- **preflight warns** about a suite without `select_cmd` (roles cannot run focused tests) and about `{results}` in a
-  `projects[]` select / rerun command (polyglot never substitutes it — write to the project's `results_glob`). The
+- **preflight warns** about a suite without `select_cmd` (roles cannot run focused tests) or `rerun_cmd` (no
+  failed-only rerun), and about `{results}` in a `projects[]` select / rerun command (`aggregate-tests.ps1` never
+  substitutes it there — write to the project's `results_glob`). The
   polyglot sample now ships complete `select_cmd` / `rerun_cmd` / `rerun_filter` wiring.
 - **Documented:** adopter-declared "small changes outside the pipeline" (off by default, bounds in `process.md`), and
   a machine check (power plan, other load) before a long unattended run.
