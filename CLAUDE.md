@@ -305,8 +305,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   2026-12-04). The workspace root and all seven repos track `origin` on GitHub (`ta3ke/<repo>`, branch `main`). When
   the owner asks for a push in the conversation, the session pushes (a plain push from inside the repo — never a
   force-push, never through `git -C`, which the rule does not match); `git push` is an **ask** rule in both
-  `Bash(...)` and `PowerShell(...)` forms in every repo's `.claude/settings.json` (and the root's local settings), so
-  each push is confirmed even under `bypassPermissions`. Loops, roles and tools never push; deploy stays the owner's.
+  `Bash(...)` and `PowerShell(...)` forms in every repo's `.claude/settings.json`, so each push is confirmed even under
+  `bypassPermissions` — except in a session opened at this workspace root, whose local settings **allow** it (owner
+  2026-12-07): the owner's request in the conversation is the confirmation there. Loops, roles and tools never push;
+  deploy stays the owner's.
 - `.claude/settings.json` uses current permission semantics: file rules are `Read(path)` /
   `Edit(path)` only (`Write`/`Glob` rules are dead and were removed); runner/git allows are
   `PowerShell(...)` rules in both slash forms; the deny list is deliberately **lean** (secrets,
