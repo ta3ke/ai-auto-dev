@@ -546,16 +546,17 @@ template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the sh
 only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
 
 **Pending for every adopter at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
-`28d4ba0` + `b48a786` + `f941323`; template `e78e19a` + `8c0b489` + `62e64fc`):
+`28d4ba0` + `b48a786` + `f941323` + `d9d62f5`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b`):
 - the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
   it); `archive-features.md` / `process.md` name the auto round as the exception to "human-triggered / never from
   `/loop`" (㊲ / ㉟);
 - check-gate's trace / mapping coverage ignores an AC id that follows another known feature's id in the same cell or
   `;`-clause (⑯a; no verdict changed on EGtoR's 587 features);
-- the driver fails closed when its kill job cannot be set up — EGtoR's variant upstreamed (㊳): injectable `_win_api`,
-  owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1. Its self-test is EGtoR's superset
-  and takes ~82 s (was ~19 s), run serially by preflight — an uncached preflight (every DoD, every batch gate) grows by
-  about a minute. For EGtoR the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire).
+- the driver fails closed when its kill job cannot be set up — EGtoR's variant merged with the donor's (㊳): EGtoR's
+  behaviour (injectable `_win_api`, owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1)
+  with the donor's design rationale and a cheaper self-test (EGtoR's cases, shorter waits where they prove nothing:
+  ~46 s, was ~19 s before and ~82 s as EGtoR ships it; serial in preflight, so an uncached preflight grows by about
+  half a minute). Live-checked with one real `codex app-server` turn (codex-cli 0.175.0). For EGtoR the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire).
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
@@ -564,7 +565,7 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   `impl_agent.cmd="codex app-server"` for resource; no `config.models.codex.roles`, so its native implementer and
   reviewer share one model — heightened scrutiny only; owner 2026-12-11: split them with
   `config.models.codex.roles` at its next sync, the models chosen there); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
-  the upstream driver (`62e64fc`);
+  the upstream driver's behaviour (`62e64fc` + `cf0da3b`);
   `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
   `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
   unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /

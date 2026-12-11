@@ -1662,8 +1662,13 @@ rejected the `tag` its readers use (`e78e19a`); ㉟ the archive command and proc
 (`e78e19a`, wording only); ⑯a — deferred 2026-10-19 — another feature's cited AC satisfied this feature's coverage
 (`8c0b489`: `own_ac_ids` / `known_feature_ids` in state-step.py, an AC after another known feature id in the same cell
 or `;`-clause belongs to that feature; measured read-only on EGtoR's 587 features: no tasks-gate verdict changed; the
-new self-test fails on the old tool); ㊳ owner "통합": EGtoR's stricter driver became the upstream one (`62e64fc` —
-fail-closed job setup, owner-checked resume, no `taskkill` fallback; self-test 19 → 82 s, serial in preflight). ㊱ (no
+new self-test fails on the old tool); ㊳ owner "통합": EGtoR's stricter driver was merged upstream (`62e64fc` took it
+wholesale — fail-closed job setup, owner-checked resume, no `taskkill` fallback; `cf0da3b` then merged the donor's
+strengths back on the owner's reading of "통합" as a merge: the dropped design rationale restored, and the self-test cut
+from EGtoR's 82 s to 46 s by observing the negative case's live tree for 3 s instead of the 30 s pass cap and running
+the secondary hang case with a 1 s shutdown grace (`SHUTDOWN_GRACE_SECONDS`, in-process only); the orphan case keeps the
+real 10 s). Live check: one real `codex app-server` turn (codex-cli 0.175.0) on a scratch clone of `auto-python-dev` —
+exit 0 in 55 s, only the contract's three files, 6 tests pass, job terminated and closed, the shell gone. ㊱ (no
 Korean §3 vocabulary in `decisions.py` `HARD_GATE`) held by the owner. Drift unchanged (`OK=115 FAIL=0` ×3, Unity
 `OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY. Owner decision for EGtoR's next sync: its `codex-native`
 implementer and reviewer, now on one model, get separate models through `config.models.codex.roles` (the models are

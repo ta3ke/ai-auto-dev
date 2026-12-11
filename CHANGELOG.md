@@ -23,11 +23,11 @@ From EGtoR's sync ledger (its donor requests ㊳ and ⑯a), decided by the owner
 
 - A setup failure in the driver now shows up as a failed implementation turn rather than a turn that might leave the
   agent running. Nothing to configure.
-- The driver's self-test grew from ~19 s to ~82 s and preflight runs it alone, so a preflight that does not reuse its
-  cache (a feature's DoD, every batch gate) takes about a minute longer.
+- The driver's self-test grew from ~19 s to ~46 s and preflight runs it alone, so a preflight that does not reuse its
+  cache (a feature's DoD, every batch gate) takes about half a minute longer.
 - A DESIGN / TASKS that covered an AC only through another feature's citation now fails the tasks gate; write the row
   for this feature's own AC. (None of EGtoR's 587 features changed.)
-- The derivatives have both (template `62e64fc`, `8c0b489`); adopters get them at their next sync.
+- The derivatives have both (template `62e64fc` + `cf0da3b`, `8c0b489`); adopters get them at their next sync.
 
 ## 2026-12-11 — A config may name its core tag; the archive auto round is stated consistently
 
