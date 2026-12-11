@@ -529,34 +529,46 @@ inputs, never auto-applied — one whose source area changed or whose premise no
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
 
-**Pending for every adopter at its next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
+**Pending for MyLifeDigitalTwin and lottery at their next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
 `5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
 batch gate, compressed doc stages for pre-existing bug features, the `select_cmd` / `rerun_cmd` WARNs). An adopter on
 `fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
 that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they are unaffected).
 
-**Pending for every adopter at its next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
+**Pending for MyLifeDigitalTwin and lottery at their next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
 the budget's core tier counts only tests whose JUnit results carry the core tag as a category property (an untagged or
 unmeasured suite is deferred whole, never "narrowed"); `test-inventory.py` lists tagging candidates and
 `--core-check`s the budget; `pipeline-settings.py doc-drift` and preflight flag prose stating a setting value the config
 no longer has. Before an adopter turns `verify.budget` on, its runner results must carry categories.
 
-**Pending for every adopter at its next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`, template
-`f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed only after
-its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
+**Pending for MyLifeDigitalTwin and lottery at their next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`,
+template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed
+only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
+(EGtoR keeps its own stricter variant — see its entry.)
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `5311fb9` (2026-12-07, its 15th sync, `a9075487a`; its
+**Pending for every adopter at its next sync: the `core.tag` schema / archive-wording fix** (polyglot `28d4ba0`,
+template `e78e19a`): the config schema now accepts `runners.<s>.core.tag` (the docs and `select-tests.py` /
+`test-inventory.py` already read it; the schema rejected it), and `archive-features.md` / `process.md` name the auto
+round as the exception to "human-triggered / never from `/loop`". Both came from EGtoR's donor requests ㊲ / ㉟.
+
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
-  scaffold); TRX support in the verdict / merge layer; `impl_backend=claude` with `impl_agent.cmd="codex app-server"`;
+  scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; a `claude` feature keeps
+  `impl_agent.cmd="codex app-server"` for resource; no `config.models.codex.roles`, so its native implementer and
+  reviewer share one model — heightened scrutiny only); its own stricter `mcp_impl_driver.py` (Job Object only,
+  owner-checked `ResumeThread`, fail-closed — kept at sync 17, offered upstream as donor request ㊳);
   `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
   `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
   unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /
   `rerun_filter` and frontend / android `select_cmd` wired. Owner decisions on record (2026-12-04): `selection.strict:
   "scopes"` when selection is turned on (its strict paths all sit in the one backend project). Its own work (not upstream):
   `tools/generators/gen-selection-scopes.py` maps backend modules only (frontend / android scopes are its next step);
-  zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes; its TRX → JUnit conversion in
-  `merge-junit.py` drops `TestCategory` — it must emit `<property name="Category">` before the budget can narrow.
+  zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes. VSTest TRX carries no xUnit
+  traits, so since sync 16 its backend suites declare `tags` (a `dotnet test --list-tests --filter Category=<tag>` query
+  per tag) and `merge-junit.py --tags-from` writes `<property name="Category">`; tagging the slow tests is its next step.
+  Open donor requests in its ledger: ㉟ / ㊲ (fixed upstream in `e78e19a`, pending its sync), ㊳ (driver variant),
+  ㊱ (`decisions.py` `HARD_GATE` has no Korean §3 vocabulary), ⑯ residue (check-gate counts another feature's AC).
   Owner decision 2026-12-07: a two-tier regression (batch gate on the core tier, the `Extended` tier on its own
   cadence, a `core-ready` release state) is **deferred until measured** — decided only after EGtoR's results carry
   categories, its slow tests are tagged and the history shows the real core / extended split.

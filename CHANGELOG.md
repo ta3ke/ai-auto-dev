@@ -5,6 +5,25 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-11 — A config may name its core tag; the archive auto round is stated consistently
+
+From EGtoR's sync ledger (its donor requests ㊲ and ㉟).
+
+### What changed
+
+- **`runners.<suite>.core.tag` is now valid config.** The budget docs, `select-tests.py` and `test-inventory.py`
+  already read it (the category the core filter removes, default `Extended`), but the config schema rejected it, so a
+  project whose slow tests carry another category could not say so.
+- **The archive auto round is no longer contradicted.** `/archive-features` said "never run phase 2 from `/loop`" and
+  `process.md` said archiving is "human-triggered", next to the auto round the same command defines; both now name the
+  auto round (`config.archive.auto`) as the exception. No behaviour changed.
+
+### What it means for you
+
+- Nothing to configure. Add `"tag": "<category>"` beside `filter` in a suite's `core` block only if your slow tests are
+  tagged with something other than `Extended`. The derivatives have it (template `e78e19a`); adopters get it at their
+  next sync.
+
 ## 2026-12-07 — A timed-out external-agent turn no longer leaves the agent running
 
 ### What changed
