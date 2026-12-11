@@ -1665,5 +1665,6 @@ or `;`-clause belongs to that feature; measured read-only on EGtoR's 587 feature
 new self-test fails on the old tool); ㊳ owner "통합": EGtoR's stricter driver became the upstream one (`62e64fc` —
 fail-closed job setup, owner-checked resume, no `taskkill` fallback; self-test 19 → 82 s, serial in preflight). ㊱ (no
 Korean §3 vocabulary in `decisions.py` `HARD_GATE`) held by the owner. Drift unchanged (`OK=115 FAIL=0` ×3, Unity
-`OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY. Not decided here (EGtoR's own call at its sync): its
-`codex-native` implementer and reviewer run on one model — no `config.models.codex.roles` split.
+`OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY. Owner decision for EGtoR's next sync: its `codex-native`
+implementer and reviewer, now on one model, get separate models through `config.models.codex.roles` (the models are
+chosen there).

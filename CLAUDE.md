@@ -562,7 +562,8 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
   scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; a `claude` feature keeps
   `impl_agent.cmd="codex app-server"` for resource; no `config.models.codex.roles`, so its native implementer and
-  reviewer share one model — heightened scrutiny only); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
+  reviewer share one model — heightened scrutiny only; owner 2026-12-11: split them with
+  `config.models.codex.roles` at its next sync, the models chosen there); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
   the upstream driver (`62e64fc`);
   `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
   `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
