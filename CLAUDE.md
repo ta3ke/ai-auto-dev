@@ -544,20 +544,26 @@ no longer has. Before an adopter turns `verify.budget` on, its runner results mu
 **Pending for MyLifeDigitalTwin and lottery at their next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`,
 template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed
 only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
-(EGtoR keeps its own stricter variant — see its entry.)
 
-**Pending for every adopter at its next sync: the `core.tag` schema / archive-wording fix** (polyglot `28d4ba0`,
-template `e78e19a`): the config schema now accepts `runners.<s>.core.tag` (the docs and `select-tests.py` /
-`test-inventory.py` already read it; the schema rejected it), and `archive-features.md` / `process.md` name the auto
-round as the exception to "human-triggered / never from `/loop`". Both came from EGtoR's donor requests ㊲ / ㉟.
+**Pending for every adopter at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
+`28d4ba0` + `b48a786` + `f941323`; template `e78e19a` + `8c0b489` + `62e64fc`):
+- the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
+  it); `archive-features.md` / `process.md` name the auto round as the exception to "human-triggered / never from
+  `/loop`" (㊲ / ㉟);
+- check-gate's trace / mapping coverage ignores an AC id that follows another known feature's id in the same cell or
+  `;`-clause (⑯a; no verdict changed on EGtoR's 587 features);
+- the driver fails closed when its kill job cannot be set up — EGtoR's variant upstreamed (㊳): injectable `_win_api`,
+  owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1. Its self-test is EGtoR's superset
+  and takes ~82 s (was ~19 s), run serially by preflight — an uncached preflight (every DoD, every batch gate) grows by
+  about a minute. For EGtoR the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire).
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
   scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; a `claude` feature keeps
   `impl_agent.cmd="codex app-server"` for resource; no `config.models.codex.roles`, so its native implementer and
-  reviewer share one model — heightened scrutiny only); its own stricter `mcp_impl_driver.py` (Job Object only,
-  owner-checked `ResumeThread`, fail-closed — kept at sync 17, offered upstream as donor request ㊳);
+  reviewer share one model — heightened scrutiny only); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
+  the upstream driver (`62e64fc`);
   `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
   `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
   unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /
@@ -567,8 +573,8 @@ round as the exception to "human-triggered / never from `/loop`". Both came from
   zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes. VSTest TRX carries no xUnit
   traits, so since sync 16 its backend suites declare `tags` (a `dotnet test --list-tests --filter Category=<tag>` query
   per tag) and `merge-junit.py --tags-from` writes `<property name="Category">`; tagging the slow tests is its next step.
-  Open donor requests in its ledger: ㉟ / ㊲ (fixed upstream in `e78e19a`, pending its sync), ㊳ (driver variant),
-  ㊱ (`decisions.py` `HARD_GATE` has no Korean §3 vocabulary), ⑯ residue (check-gate counts another feature's AC).
+  Its donor requests ㉟ ㊲ ⑯a ㊳ are answered upstream (pending its sync); ㊱ (`decisions.py` `HARD_GATE` has no Korean
+  §3 vocabulary — the role's `GATE: soft` mark stays the guard) is **held** by owner decision 2026-12-11.
   Owner decision 2026-12-07: a two-tier regression (batch gate on the core tier, the `Extended` tier on its own
   cadence, a `core-ready` release state) is **deferred until measured** — decided only after EGtoR's results carry
   categories, its slow tests are tagged and the history shows the real core / extended split.

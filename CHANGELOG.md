@@ -5,6 +5,30 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-11 — The external-agent driver stops instead of running unowned; another feature's AC no longer counts
+
+From EGtoR's sync ledger (its donor requests ㊳ and ⑯a), decided by the owner.
+
+### What changed
+
+- **`tools/mcp_impl_driver.py` (Windows) fails closed.** If the driver cannot put the agent's shell into its kill job,
+  it now kills that shell and returns 1 instead of running the agent anyway; it resumes the shell only after checking
+  that the thread it resumes is that shell's own; a cleanup that fails turns the result into a failure. The PID-based
+  `taskkill` fallback is gone — it could not prove which processes were ours.
+- **check-gate's AC coverage reads only this feature's ACs.** In DESIGN's trace and TASKS' mapping, an AC id written
+  after another feature's id in the same cell (`cm_other AC-3`, `cm_other (AC-3)`) is that feature's criterion and no
+  longer satisfies this feature's AC-3.
+
+### What it means for you
+
+- A setup failure in the driver now shows up as a failed implementation turn rather than a turn that might leave the
+  agent running. Nothing to configure.
+- The driver's self-test grew from ~19 s to ~82 s and preflight runs it alone, so a preflight that does not reuse its
+  cache (a feature's DoD, every batch gate) takes about a minute longer.
+- A DESIGN / TASKS that covered an AC only through another feature's citation now fails the tasks gate; write the row
+  for this feature's own AC. (None of EGtoR's 587 features changed.)
+- The derivatives have both (template `62e64fc`, `8c0b489`); adopters get them at their next sync.
+
 ## 2026-12-11 — A config may name its core tag; the archive auto round is stated consistently
 
 From EGtoR's sync ledger (its donor requests ㊲ and ㉟).

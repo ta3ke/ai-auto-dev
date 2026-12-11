@@ -1652,3 +1652,18 @@ burners on 20 cores (8/8 each) — raw contention does not trigger it. Alongside
 `preflight.ps1 -NoCache` (the 2026-10-16 "flake under parallel load" condition) the old driver orphaned **5 of 8 runs
 on 3.14** and 0 of 8 on 3.12; the new driver passed 16/16 under the same load (8 on each), and both preflights READY.
 The residual risk "orphan-kill check can flake under parallel load" is withdrawn.
+
+### 2026-12-11 — EGtoR's ledger reviewed; its open donor requests answered (template `e78e19a`, `8c0b489`, `62e64fc`, ×4).
+
+A review of EGtoR's `UPSTREAM.md` (sync 17, anchor `1fd15e8` = polyglot HEAD) found the root CLAUDE.md two syncs
+behind (it said `5311fb9` / `impl_backend=claude`; EGtoR is `codex-native` since 2026-12-09 and writes TRX categories
+through tag-list queries since sync 16) and five open donor requests. Answered: ㊲ the config schema's `core` block
+rejected the `tag` its readers use (`e78e19a`); ㉟ the archive command and process.md contradicted the auto round
+(`e78e19a`, wording only); ⑯a — deferred 2026-10-19 — another feature's cited AC satisfied this feature's coverage
+(`8c0b489`: `own_ac_ids` / `known_feature_ids` in state-step.py, an AC after another known feature id in the same cell
+or `;`-clause belongs to that feature; measured read-only on EGtoR's 587 features: no tasks-gate verdict changed; the
+new self-test fails on the old tool); ㊳ owner "통합": EGtoR's stricter driver became the upstream one (`62e64fc` —
+fail-closed job setup, owner-checked resume, no `taskkill` fallback; self-test 19 → 82 s, serial in preflight). ㊱ (no
+Korean §3 vocabulary in `decisions.py` `HARD_GATE`) held by the owner. Drift unchanged (`OK=115 FAIL=0` ×3, Unity
+`OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY. Not decided here (EGtoR's own call at its sync): its
+`codex-native` implementer and reviewer run on one model — no `config.models.codex.roles` split.
