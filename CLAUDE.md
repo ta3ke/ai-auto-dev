@@ -375,7 +375,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-07): check-gate 35, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  self-tests green (2026-12-07; check-gate re-counted 2026-12-11): check-gate 35, check-scope 19, state-step 54, portfolio 24, dispatch 26,
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 16, select-tests 13, quick-review 8, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 17 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
@@ -547,12 +547,13 @@ template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the sh
 only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
 
 **Pending for every adopter at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
-`28d4ba0` + `b48a786` + `f941323` + `d9d62f5`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b`):
+`28d4ba0` + `b48a786` + `f941323` + `d9d62f5` + `7bd5312`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b` +
+`1053eac`):
 - the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
   it); `archive-features.md` / `process.md` name the auto round as the exception to "human-triggered / never from
   `/loop`" (㊲ / ㉟);
-- check-gate's trace / mapping coverage ignores an AC id that follows another known feature's id in the same cell or
-  `;`-clause (⑯a);
+- check-gate's trace / mapping coverage ignores an AC id cited right after another known feature's id (`cm_x AC-3`,
+  `` `cm_x` (AC-3) ``, and the ACs listed on from it) — only adjacency counts (⑯a);
 - the driver fails closed when its kill job cannot be set up (㊳): EGtoR's behaviour (injectable `_win_api`,
   owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1) with the donor's design rationale
   and EGtoR's self-test cases at a lower cost. Its self-test is the longest one in preflight and runs alone. For EGtoR

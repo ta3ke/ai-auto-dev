@@ -1673,3 +1673,16 @@ Korean §3 vocabulary in `decisions.py` `HARD_GATE`) held by the owner. Drift un
 `OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY. Owner decision for EGtoR's next sync: its `codex-native`
 implementer and reviewer, now on one model, get separate models through `config.models.codex.roles` (the models are
 chosen there).
+
+### 2026-12-12 — review of the week's changes: AC ownership narrowed to adjacency (template `1053eac`, ×4).
+
+`/code-review` of the week found `8c0b489`'s ⑯a rule too broad: any known feature id earlier in a cell claimed every
+later AC, so a rework feature naming its source (`rework of fq_describe_001, covers AC-1, AC-2`), an AC after a closing
+parenthesis, or a bare word naming a feature folder (`login AC-2`) failed a correct tasks gate. `own_ac_ids` now treats
+an AC as another feature's only when it directly follows that feature's id (backticked, or bare with an underscore)
+across closing backticks / bold and connectors, plus the ACs listed on from it by a bare separator; the regression
+cases fail on the old rule; EGtoR's 587 features: no verdict differs from the pre-⑯a tool. The driver's failed-startup
+cleanup now logs its own errors and re-raises the setup error, and closes a Popen handle only after a confirmed exit.
+Not changed (pre-existing, needs a POSIX host to verify): on POSIX the driver kills the process group only when the
+shell outlives the grace, so a worker left by a cleanly exiting shell is not reaped — Windows always terminates the
+job. Drift unchanged (`OK=115 FAIL=0` ×3, Unity `OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY.
