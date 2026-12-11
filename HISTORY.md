@@ -1653,7 +1653,7 @@ burners on 20 cores (8/8 each) — raw contention does not trigger it. Alongside
 on 3.14** and 0 of 8 on 3.12; the new driver passed 16/16 under the same load (8 on each), and both preflights READY.
 The residual risk "orphan-kill check can flake under parallel load" is withdrawn.
 
-### 2026-12-11 — EGtoR's ledger reviewed; its open donor requests answered (template `e78e19a`, `8c0b489`, `62e64fc`, ×4).
+### 2026-12-11 — EGtoR's ledger reviewed; its open donor requests answered (template `e78e19a`, `8c0b489`, `62e64fc`, `cf0da3b`, ×4).
 
 A review of EGtoR's `UPSTREAM.md` (sync 17, anchor `1fd15e8` = polyglot HEAD) found the root CLAUDE.md two syncs
 behind (it said `5311fb9` / `impl_backend=claude`; EGtoR is `codex-native` since 2026-12-09 and writes TRX categories

@@ -155,7 +155,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (polyglot adds its merge-junit test). The tool self-tests run in parallel through `tools/run-selftests.py`, which
   reuses a recorded pass while every path they read is clean against HEAD with the same tree ids and Python (owner
   decision 2026-11-03); `-NoCache` — passed by the conductor at a feature's DoD and always by `batch-gate.py` —
-  reruns them, so every final verdict follows a full tamper gate (measured: 108 s before, 54 s full, 5 s reused).
+  reruns them, so every final verdict follows a full tamper gate (measured on `auto-polyglot-dev`: about 80 s full — the impl-agent driver's
+  ~46 s self-test runs alone after the parallel set — and 5 s reused).
 - **Reviewer independence is structural only when the reviewer's model differs from the
   implementer's** (template pins reviewer `opus`, implementer `inherit` — an `inherit` role runs on the
   conductor's model, which `/pipeline-settings` resolves before it compares; `codex-native` and `agy-native` share
@@ -374,7 +375,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-07): check-gate 34, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  self-tests green (2026-12-07): check-gate 35, check-scope 19, state-step 54, portfolio 24, dispatch 26,
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 16, select-tests 13, quick-review 8, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 17 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
@@ -474,9 +475,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `impl_backend=codex`, headless `orchestrate.ps1` (with the bypass flag), plan → done in 6 steps /
   19 min; the implement step's Codex turn ran through `run-impl-agent.ps1` → `codex app-server`
   (99.7 s, zero server requests), the checkpoint held only the contract's files + `_impl.md`, an
-  independent reviewer PASS, `overall_pass=true` (unit 27/27, re-checked), no denied tool call. **Installed host CLIs (2026-10-17):** codex-cli 0.163.0 (npm, updated), Claude Code
-  2.1.299 and `agy` 1.4.0 — their updates (2.1.301 / `agy update`) were deferred by the owner because
-  other sessions were running on the same binaries.
+  independent reviewer PASS, `overall_pass=true` (unit 27/27, re-checked), no denied tool call. **Installed host CLIs (2026-12-11):** codex-cli 0.175.0, Claude Code 2.1.337, `agy`
+  1.5.29.
 
 - **The 2026-12-04 rounds are E2E-verified (2026-12-04)** on `auto-python-dev` branch **`e2e-flow-efficiency`** (kept):
   config `fast` + `impl_backend=claude`, change-scoped selection, `full_regression: snapshot`, budget 15 min, decision
@@ -533,7 +533,8 @@ workspace-written sync guides.
 `5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
 batch gate, compressed doc stages for pre-existing bug features, the `select_cmd` / `rerun_cmd` WARNs). An adopter on
 `fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
-that sync (EGtoR and MyLifeDigitalTwin set `[validation]` explicitly, so they are unaffected).
+that sync (MyLifeDigitalTwin sets `[validation]` explicitly, so it is unaffected; lottery has no `task_require` and decides it
+there).
 
 **Pending for MyLifeDigitalTwin and lottery at their next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
 the budget's core tier counts only tests whose JUnit results carry the core tag as a category property (an untagged or
@@ -551,18 +552,19 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   it); `archive-features.md` / `process.md` name the auto round as the exception to "human-triggered / never from
   `/loop`" (㊲ / ㉟);
 - check-gate's trace / mapping coverage ignores an AC id that follows another known feature's id in the same cell or
-  `;`-clause (⑯a; no verdict changed on EGtoR's 587 features);
-- the driver fails closed when its kill job cannot be set up — EGtoR's variant merged with the donor's (㊳): EGtoR's
-  behaviour (injectable `_win_api`, owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1)
-  with the donor's design rationale and a cheaper self-test (EGtoR's cases, shorter waits where they prove nothing:
-  ~46 s, was ~19 s before and ~82 s as EGtoR ships it; serial in preflight, so an uncached preflight grows by about
-  half a minute). Live-checked with one real `codex app-server` turn (codex-cli 0.175.0). For EGtoR the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire).
+  `;`-clause (⑯a);
+- the driver fails closed when its kill job cannot be set up (㊳): EGtoR's behaviour (injectable `_win_api`,
+  owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1) with the donor's design rationale
+  and EGtoR's self-test cases at a lower cost. Its self-test is the longest one in preflight and runs alone. For EGtoR
+  the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire). Measurements and the live
+  `codex app-server` check: `HISTORY.md` 2026-12-11.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
-  scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; a `claude` feature keeps
-  `impl_agent.cmd="codex app-server"` for resource; no `config.models.codex.roles`, so its native implementer and
+  scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; its `impl_agent.cmd="codex app-server"`
+  applies only to a feature overridden to `impl_backend=claude` — under `codex-native` the native implementer does
+  all resource work; no `config.models.codex.roles`, so its native implementer and
   reviewer share one model — heightened scrutiny only; owner 2026-12-11: split them with
   `config.models.codex.roles` at its next sync, the models chosen there); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
   the upstream driver's behaviour (`62e64fc` + `cf0da3b`);
