@@ -5,6 +5,31 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-25 — Tests run only when needed: the release cadence (recommended)
+
+### What changed
+
+- **New setting `config.verify.cadence`** — `release` (recommended) or `task` (the default, today's behaviour). With
+  `release`:
+  - the full test set runs **once, just before a deploy**, when you call `/gate-batch` — not every few features, not
+    when idle, not at the end of a sensitive feature;
+  - each task's verify is the quick gate (validation by default), sensitive features included;
+  - an agent does not run again a test filter that already passed on the same source, and a filter that ran more than
+    200 tests or 5 minutes is refused the next time (narrow it);
+  - mutation probes run only on sensitive (strict / escalated) features.
+- `/pipeline-settings` recommends it first; the `solo-fast` and `team-fast` presets include it.
+
+### What it means for you
+
+- Turn it on: `/pipeline-settings test-cadence=release`. Undo: `test-cadence=task`.
+- A finished feature reads `gate-pending` until your `/gate-batch` passes — **do not deploy it before that**.
+- An integration defect shows up before the deploy instead of right after its feature, and several features may be
+  its cause; run `/gate-batch` earlier when a group grows large.
+- Reviews of sensitive tasks are unchanged. A sensitive feature whose file paths do not show it (rewards,
+  permissions) needs `- Profile: strict` or an `- Escalate: <reason>` line in its PLAN.md.
+- On Unity it needs `config.verify.full_sequence`. The derivatives have the tools with the setting off; adopters get
+  them at their next sync.
+
 ## 2026-12-11 — The external-agent driver stops instead of running unowned; another feature's AC no longer counts
 
 From EGtoR's sync ledger (its donor requests ㊳ and ⑯a), decided by the owner.

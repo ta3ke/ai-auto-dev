@@ -1686,3 +1686,16 @@ cleanup now logs its own errors and re-raises the setup error, and closes a Pope
 Not changed (pre-existing, needs a POSIX host to verify): on POSIX the driver kills the process group only when the
 shell outlives the grace, so a worker left by a cleanly exiting shell is not reaped — Windows always terminates the
 job. Drift unchanged (`OK=115 FAIL=0` ×3, Unity `OK=88 FAIL=0 EXC=16 WARN=11`); polyglot preflight READY.
+
+### 2026-12-25 — release cadence: tests run only when needed (template `edb741c`, ×4).
+
+Owner: regression once before a deploy, a reviewer only at a non-sensitive feature's end, sensitive work's reviews kept —
+"꼭 필요한 시점에만". EGtoR's `runs.jsonl` (read only; since 2026-12-21) showed the full gate was not the main cost: 916
+role runs, 20.9 h summed; 330 were pass → pass on an unchanged filter (5.3 h — the source was not recorded, so some
+followed an edit), 305 ran over 200 tests (10.7 h), 54 took over 5 min (7.9 h). The reviewer part was already in force
+(quick-review). Built: `config.verify.cadence: release`, `tools/focused-runs.py` (plan / record / reuse / refuse / audit)
+behind `focused-test.ps1`, `verify_plan.cadence` / `full_tamper_gate` / `mutation_probes`. The source key uses Git's blob
+ids: `verification-context.py`'s fingerprint took 40 s on EGtoR's tree, this one 4–10 s. Rejected: raising `batch_size`
+alone (a strict feature's DoD would still run everything), and a silent default change (owner: recommend it instead).
+Checked on a scratch clone of `auto-python-dev` with real `focused-test.ps1` runs (run, reuse, `-Again`, source change,
+over-limit record, no match); not yet run through a whole live `/auto-dev` feature. EGtoR not touched (owner).

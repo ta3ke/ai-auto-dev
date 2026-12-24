@@ -56,6 +56,9 @@
      치환하고 `{results}`는 치환하지 않으므로, 결과는 그 프로젝트의 `results_glob` 위치에 쓴다. 둘 중
      하나라도 없으면 preflight가 WARN을 낸다(2026-12-07).
    - `require`: 기본 `["validation","unit"]`.
+   - `verify.cadence`: **`"release"`를 권장**한다(`/pipeline-settings test-cadence=release`, 2026-12-25). 꼭 필요한
+     시점에만 테스트한다: 태스크마다 빠른 게이트, 전체 테스트는 배포 직전 `/gate-batch` 1회, 이미 통과한 집중
+     테스트는 재실행하지 않는다. `gate-pending` 기능은 `/gate-batch`가 통과하기 전에 배포하지 않는다.
    - `impl_agent.cmd`: 예를 들면 `codex app-server`. 비워 두면 implement 단계가 BLOCK된다. 외부
      에이전트 없이 Claude subagent가 직접 구현하게 하려면 `impl_backend=claude`로 둔다.
    - `forbidden_files`: **내 프로젝트의** 의존성 매니페스트, lockfile, CI 경로로 다시 정한다.

@@ -76,9 +76,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-12-07):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=115 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=88 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-12-25):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=117 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=90 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -182,6 +182,15 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   rejectable ASSUMPTIONS row; `tools/capabilities.py` + `requires` defer a project this machine cannot run (recorded
   `none`, regression owed, the batch gate due only on a capable host); every verify outcome lands in the feature's
   `verdicts.jsonl` (`tools/rework-report.py`); `/qa-batch page|import` runs manual QA from a private checklist page.
+- **Tests run only when they are needed — the release cadence** (owner 2026-12-25; template `edb741c`, ×4;
+  `config.verify.cadence: release`, knob `test-cadence`, in the `*-fast` presets). **Recommended for every project** by
+  `/pipeline-settings` and ADOPTION; the key's default is still `task` (nothing changes until an owner turns it on).
+  Under it every code feature, strict / escalated ones included, verifies on the quick set up to its `done` and waits
+  `gate-pending`; the full `require` runs **once, on the owner's `/gate-batch` just before a deploy** (never due by
+  itself), except the fix of a red regression, which runs it at its own DoD. Role runs go through
+  `tools/focused-runs.py`: a filter that passed on the same source is reused, one over 200 tests / 5 minutes is refused
+  the next time; mutation probes only on strict / escalated features. Reviewer coverage is unchanged (a
+  `strict_paths` task always, every feature's last task, quick-review's triggers). Spec: `process.md` "Release cadence".
 - **Test time must never multiply development time.** Unit / integration / regression testing is kept
   proportionate and simplified; a run that would stretch the schedule is cut down or moved off the loop, never
   waited on — but simplification never fakes a verdict (what did not run is recorded as not run). Codified in
@@ -375,9 +384,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-07; check-gate re-counted 2026-12-11): check-gate 35, check-scope 19, state-step 54, portfolio 24, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 16, select-tests 13, quick-review 8, verdict truth
-  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 17 (run by `/pipeline-settings`, deliberately not by
+  self-tests green (2026-12-07; check-gate, batch-gate, pipeline-settings and focused-runs re-counted 2026-12-25): check-gate 36, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 5, select-tests 13, quick-review 8, verdict truth
+  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 18 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -528,6 +537,9 @@ truth this list summarizes (read it before preparing anything). **Syncs run with
 inputs, never auto-applied — one whose source area changed or whose premise no longer holds is re-asked individually,
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
+
+**Pending for every adopter at its next sync: the release cadence** (template `edb741c`) — recommended there, the owner
+decides (`config.verify.cadence`); without the key nothing changes. No adopter was touched (owner 2026-12-25).
 
 **Pending for MyLifeDigitalTwin and lottery at their next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
 `5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
