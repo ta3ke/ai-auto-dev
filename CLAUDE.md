@@ -390,7 +390,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 55, portfolio 25, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 10, select-tests 13, quick-review 11, verdict truth
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 11, select-tests 13, quick-review 11, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -548,6 +548,9 @@ proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-
 `results_glob`. lottery's registered local fix `343eb6f` (its `tools/` part) is superseded by it: take the source's files. An
 adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
 sync defers instead of narrowing until each project's results were attributed once.
+
+**Pending for every adopter at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
+double-quoted `"{filter}"` in `select_cmd` with a space or `|` ran no test and was recorded as a fail.
 
 **Pending for every adopter at its next sync: `impl_backend: auto`** (polyglot `4079430`, template `aea0dec`). EGtoR already runs it as a local extension
 (`389f8573f`): take the source's files and retire that register entry — they add the config schema value, the `--host`

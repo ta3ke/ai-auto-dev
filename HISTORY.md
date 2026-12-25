@@ -1721,3 +1721,10 @@ config schema, the shared Codex / Antigravity skill passed `--host` only to some
 would have recorded Claude Code as the owner) and never to `codex-dispatch.py` (Antigravity would have been routed as
 Codex), and the implementer role did not know the value. The code fallback for a missing key stays `codex`, so an adopter
 without the key is unchanged. Not yet run through a live feature on any host.
+
+### 2026-12-26 — starters re-synced; `focused-test.ps1` quoting (template `41f72a4`, ×4; polyglot `c5e2fbd`).
+Both starters were 54 engine files behind and their preflight failed on drift. At the owner's explicit request the re-sync ran
+from this workspace session (an exception to "a sync runs in the adopter"); they took `verify.cadence: release`. Exercising
+their new `select_cmd`s showed that `Start-Process -ArgumentList` drops double quotes: a role's filter with a space or `|` ran
+no test and was recorded as a fail (never a false pass). Reproduced on `auto-python-dev`; the wrapper now uses
+`ProcessStartInfo.ArgumentList`. The live adopters were not checked.

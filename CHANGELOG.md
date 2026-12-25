@@ -5,6 +5,17 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-26 — Role test runs accept filters that name several tests
+
+### What changed
+
+- `tools/focused-test.ps1` lost the double quotes of the configured `select_cmd`, so a filter with a space or `|`
+  (`test_a or test_b`) ran no test and was recorded as failed. The filter now arrives whole.
+
+### What it means for you
+
+- Nothing to configure. A project that switched to single quotes to avoid this keeps working.
+
 ## 2026-12-26 — The default backend follows the host you run (`impl_backend: auto`)
 
 ### What changed
