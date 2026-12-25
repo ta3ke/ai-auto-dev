@@ -93,8 +93,8 @@ to the template and acts as the Node.js acceptance test.
 
 ### `auto-unity-dev/` — Unity realization
 An automated, iterative **Unity game-dev** boilerplate (Claude Code + Codex + Unity MCP/CLI). The
-Unity project lives under `unity/`. Implementer is Codex (`config.impl_agent.cmd`) — or, via `impl_backend`, the
-`implementer` subagent directly; suites are EditMode / PlayMode (NUnit XML); logs in `unity/Logs/`.
+Unity project lives under `unity/`. Runtime code is written by the conducting host (`impl_backend: auto`) or,
+with `impl_backend: codex`, by Codex (`config.impl_agent.cmd`), which always generates the assets; suites are EditMode / PlayMode (NUnit XML); logs in `unity/Logs/`.
 
 ### `auto-polyglot-dev/` — polyglot multi-project (Pattern 2)
 Several languages in **one repo / one loop**. The three runner commands are **composite**:

@@ -1713,3 +1713,11 @@ lottery's `runs.jsonl` all 1,055 role runs had null results, and 222 of the serv
 XML file, so overlapping runs stay uncounted (owner). Rejected: `{results}` in a project's `select_cmd` (every adopter's config
 would change, and multi-file runners do not fit). Found on the way: `test-pipeline-settings.py` had failed on Unity since
 `edb741c` (a hard-coded `unit` suite); preflight does not run that test. Not yet run through a live `/auto-dev` feature.
+
+### 2026-12-26 — default backend `auto` (template `aea0dec`, ×4; polyglot `4079430`; both starters).
+The owner chose `auto` as the default for running features, in the template, the four derivatives and the two starters.
+Source: EGtoR's local extension `389f8573f` (2026-12-12). Gaps closed on the way: EGtoR's version left `auto` out of the
+config schema, the shared Codex / Antigravity skill passed `--host` only to some `state-step.py` calls (a `transition`
+would have recorded Claude Code as the owner) and never to `codex-dispatch.py` (Antigravity would have been routed as
+Codex), and the implementer role did not know the value. The code fallback for a missing key stays `codex`, so an adopter
+without the key is unchanged. Not yet run through a live feature on any host.

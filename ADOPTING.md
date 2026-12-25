@@ -59,8 +59,8 @@
    - `verify.cadence`: **`"release"`를 권장**한다(`/pipeline-settings test-cadence=release`, 2026-12-25). 꼭 필요한
      시점에만 테스트한다: 태스크마다 빠른 게이트, 전체 테스트는 배포 직전 `/gate-batch` 1회, 이미 통과한 집중
      테스트는 재실행하지 않는다. `gate-pending` 기능은 `/gate-batch`가 통과하기 전에 배포하지 않는다.
-   - `impl_agent.cmd`: 예를 들면 `codex app-server`. 비워 두면 implement 단계가 BLOCK된다. 외부
-     에이전트 없이 Claude subagent가 직접 구현하게 하려면 `impl_backend=claude`로 둔다.
+   - `impl_agent.cmd`: 예를 들면 `codex app-server`. `impl_backend=codex`에서 비워 두면 implement 단계가 BLOCK된다.
+     기본 제공값 `impl_backend=auto`는 실행 중인 호스트가 직접 구현한다(Claude Code에서는 Claude subagent).
    - `forbidden_files`: **내 프로젝트의** 의존성 매니페스트, lockfile, CI 경로로 다시 정한다.
 4. **정체성 문서 다시 쓰기**: `PROJECT.md`, `ARCHITECTURE.md`를 내 제품 기준으로 쓰고, `CLAUDE.md`,
    `AGENTS.md`, `README.md`를 맞춘다. 한국어 응답 절과 자동 커밋 절은 소유자가 선택한다(원치 않으면 삭제).
@@ -177,7 +177,7 @@ Claude Code를 채택체 디렉터리에서 연다.
   고치거나, SDK가 갖춰질 때까지 `enabled:false`로 둔다.
 - **`.ps1` 수정 후 preflight 인코딩 검사 실패** → UTF-8 **BOM** + CRLF로 저장한다.
 - **implement 단계가 BLOCK** → `impl_agent.cmd`가 비어 있다. 에이전트를 연결하거나
-  `impl_backend=claude`로 둔다. 에이전트 인증은 저장소 설정이 아니라 에이전트 자체 설정
+  `impl_backend=auto`(또는 `claude`)로 둔다. 에이전트 인증은 저장소 설정이 아니라 에이전트 자체 설정
   (`~/.codex/` 등)에서 한다.
 - **번역한 스캐폴드(예: 한국어 `_TEMPLATE`)에서 모든 게이트가 실패** → `config.gate_tokens`를 설정한다
   (예: `section_approval`, `verdict_prefix`).

@@ -5,6 +5,27 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-26 — The default backend follows the host you run (`impl_backend: auto`)
+
+### What changed
+
+- A new project setting, `impl_backend: auto`, uses the backend of whichever host conducts the feature: Claude Code →
+  `claude`, Codex → `codex-native`, Antigravity → `agy-native`. The template's example, the four derivatives and the two
+  starters now ship it (they had `codex` or `codex-native`).
+
+### What it means for you
+
+- The same feature can be continued from any host; none refuses it. A feature with its own backend keeps it.
+- In Claude Code the code is now written by Claude's own implementer instead of the external Codex agent. It is then
+  reviewed on the same host, so give the reviewer a different model if you want stronger independence. Images, video and
+  audio still go to Codex where `resource.executors` says so.
+- A project without the setting still behaves as `codex`. Live adopters are unchanged until their next sync.
+
+### How to use or undo it
+
+- `/pipeline-settings impl=auto`, or `impl=codex` for the previous behaviour. Pin one feature with
+  `/new-feature … --backend <value>`.
+
 ## 2026-12-26 — Role-run limits work per project; the mechanical review no longer overstates its proof
 
 ### What changed

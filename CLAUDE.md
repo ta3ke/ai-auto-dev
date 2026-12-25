@@ -330,6 +330,11 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   apply only in a trusted workspace; the `deny` rules apply in every mode.
 
 **Codex and Antigravity (`agy`) hosts**
+- **The shipped default backend is `config.impl_backend: auto`** (owner 2026-12-26; template, derivatives, starters): the
+  conducting host's own backend — Claude Code → `claude`, Codex → `codex-native`, Antigravity → `agy-native`. Config only,
+  never written to state; an explicit `state.impl_backend` wins; a missing key still means `codex`. The tools know the host
+  only from `--host` (default `claude`), so a native conductor passes it on every `state-step.py` / `codex-dispatch.py`
+  call; the dispatcher takes the first enabled host. Spec: `process.md` "Implementation backend".
 - **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
   `$auto-dev`) spawns every role with `spawn_agent(agent_type=<role>, fork_turns="none")` and a
   self-contained message; `unknown agent_type` means the project is not trusted in the user's Codex
@@ -384,9 +389,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 55, portfolio 25, dispatch 27,
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 10, select-tests 13, quick-review 11, verdict truth
-  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 18 (run by `/pipeline-settings`, deliberately not by
+  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -544,6 +549,11 @@ proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-
 adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
 sync defers instead of narrowing until each project's results were attributed once.
 
+**Pending for every adopter at its next sync: `impl_backend: auto`** (polyglot `4079430`, template `aea0dec`). EGtoR already runs it as a local extension
+(`389f8573f`): take the source's files and retire that register entry — they add the config schema value, the `--host`
+arguments in the shared skills and the implementer role's rule. For MyLifeDigitalTwin and lottery (`claude`) the switch is
+the owner's choice.
+
 **Pending for EGtoR and MyLifeDigitalTwin at their next sync: the release cadence** (template `edb741c`) — recommended there, the owner
 decides (`config.verify.cadence`); without the key nothing changes. No adopter was touched (owner 2026-12-25).
 
@@ -580,9 +590,8 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
-  scaffold); TRX support in the verdict / merge layer; `impl_backend=codex-native` (owner 2026-12-09; its `impl_agent.cmd="codex app-server"`
-  applies only to a feature overridden to `impl_backend=claude` — under `codex-native` the native implementer does
-  all resource work; no `config.models.codex.roles`, so its native implementer and
+  scaffold); TRX support in the verdict / merge layer; `impl_backend=auto` (owner 2026-12-12, a local extension now upstream; its `impl_agent.cmd="codex app-server"`
+  applies when Claude Code conducts — under a native host the native implementer does all resource work; no `config.models.codex.roles`, so its native implementer and
   reviewer share one model — heightened scrutiny only; owner 2026-12-11: split them with
   `config.models.codex.roles` at its next sync, the models chosen there); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
   the upstream driver's behaviour (`62e64fc` + `cf0da3b`);
@@ -671,8 +680,8 @@ The template ships the **default** column; each derivative fills the slots:
 | `implement` stage (S5) | `implement` | `implement` | `implement` | `unity` | `implement` |
 | Backend toggles (S6) | — | — | — | `impl_backend`, `unity_backend` | — |
 
-`auto-unity-dev` adds `impl_backend` (`codex` default, or `claude` = the `implementer` subagent
-writes runtime code directly); asset generation is always Codex and verification is always the
+`auto-unity-dev` adds `impl_backend` (`auto` shipped; `codex` = the external agent, `claude` = the `implementer`
+subagent writes runtime code directly); asset generation is always Codex and verification is always the
 `reviewer`, regardless of backend.
 
 `auto-polyglot-dev` fills S1 with **composite runners**: the three runner commands call
