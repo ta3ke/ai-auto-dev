@@ -1699,3 +1699,17 @@ ids: `verification-context.py`'s fingerprint took 40 s on EGtoR's tree, this one
 alone (a strict feature's DoD would still run everything), and a silent default change (owner: recommend it instead).
 Checked on a scratch clone of `auto-python-dev` with real `focused-test.ps1` runs (run, reuse, `-Again`, source change,
 over-limit record, no match); not yet run through a whole live `/auto-dev` feature. EGtoR not touched (owner).
+
+### 2026-12-26 — engine defects found by lottery, extended before adoption (template `ba7003a`, ×4; polyglot `128cafa`).
+
+lottery's local fix `343eb6f` (seven items) reproduced on `edb741c` / `292a701`; its tests failed on the old tools. Adopted as
+merged there with the release cadence, plus gaps its version left: a selection-narrowed suite still "proved" the gate AC and a
+repository without a batch gate was told the batch gate would run it; a criterion on the note's next line; a generator's staged
+file stayed in the index; a core-tier run (no tagged test in it) made its project unmeasured again, `merge` dropped known
+projects, and result paths on argv overflowed at 700 files behind a silent `catch`; doc-drift stopped only at its six own keys.
+Not reproduced: misread non-ASCII paths (`core.quotePath=false` was already set) — `status -z` was kept for renames.
+Item B was only read, not reproduced, by the adopter: a filter that ran 0 tests was recorded `pass` and then reused. In
+lottery's `runs.jsonl` all 1,055 role runs had null results, and 222 of the server's 539 overlapped the previous run on one
+XML file, so overlapping runs stay uncounted (owner). Rejected: `{results}` in a project's `select_cmd` (every adopter's config
+would change, and multi-file runners do not fit). Found on the way: `test-pipeline-settings.py` had failed on Unity since
+`edb741c` (a hard-coded `unit` suite); preflight does not run that test. Not yet run through a live `/auto-dev` feature.

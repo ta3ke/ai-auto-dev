@@ -384,8 +384,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-07; check-gate, batch-gate, pipeline-settings and focused-runs re-counted 2026-12-25): check-gate 36, check-scope 19, state-step 54, portfolio 24, dispatch 26,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 5, select-tests 13, quick-review 8, verdict truth
+  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 54, portfolio 24, dispatch 26,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 10, select-tests 13, quick-review 11, verdict truth
   table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 18 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -538,27 +538,32 @@ inputs, never auto-applied — one whose source area changed or whose premise no
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
 
-**Pending for every adopter at its next sync: the release cadence** (template `edb741c`) — recommended there, the owner
+**Pending for every adopter at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
+proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-test.ps1 -Project` runs counted from
+`results_glob`. lottery's registered local fix `343eb6f` (its `tools/` part) is superseded by it: take the source's files. An
+adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
+sync defers instead of narrowing until each project's results were attributed once.
+
+**Pending for EGtoR and MyLifeDigitalTwin at their next sync: the release cadence** (template `edb741c`) — recommended there, the owner
 decides (`config.verify.cadence`); without the key nothing changes. No adopter was touched (owner 2026-12-25).
 
-**Pending for MyLifeDigitalTwin and lottery at their next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
+**Pending for MyLifeDigitalTwin at its next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
 `5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
 batch gate, compressed doc stages for pre-existing bug features, the `select_cmd` / `rerun_cmd` WARNs). An adopter on
 `fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
-that sync (MyLifeDigitalTwin sets `[validation]` explicitly, so it is unaffected; lottery has no `task_require` and decides it
-there).
+that sync (MyLifeDigitalTwin sets `[validation]` explicitly, so it is unaffected).
 
-**Pending for MyLifeDigitalTwin and lottery at their next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
+**Pending for MyLifeDigitalTwin at its next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
 the budget's core tier counts only tests whose JUnit results carry the core tag as a category property (an untagged or
 unmeasured suite is deferred whole, never "narrowed"); `test-inventory.py` lists tagging candidates and
 `--core-check`s the budget; `pipeline-settings.py doc-drift` and preflight flag prose stating a setting value the config
 no longer has. Before an adopter turns `verify.budget` on, its runner results must carry categories.
 
-**Pending for MyLifeDigitalTwin and lottery at their next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`,
+**Pending for MyLifeDigitalTwin at its next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`,
 template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed
 only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
 
-**Pending for every adopter at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
+**Pending for EGtoR and MyLifeDigitalTwin at their next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
 `28d4ba0` + `b48a786` + `f941323` + `d9d62f5` + `7bd5312`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b` +
 `1053eac`):
 - the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
@@ -603,13 +608,12 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium. Note: implementer `inherit` + conductor
   `opus` = the reviewer's model, so its reviewer independence is heightened scrutiny only (the owner's call there).
   doc-drift (2026-12-07): its CLAUDE.md:148 states `max_parallel` 3 while its config says 4.
-- **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `1ec5419` (2026-12-06; registered here 2026-12-07,
-  owner). A FastAPI + React PWA + Rust (PyO3) product: `projects[]` = server (uv / pytest) · web (pnpm / Vitest) · engine
+- **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `292a701` (its merge `152ea28`; registered here
+  2026-12-07, owner). A FastAPI + React PWA + Rust (PyO3) product: `projects[]` = server (uv / pytest) · web (pnpm / Vitest) · engine
   (cargo test as a validate check, no JUnit). Register highlights: feature branches with owner-approved `main` merges;
-  `fast`, `batch_size` 3, no `task_require` (so the 2026-12-07 default changes its per-task gate — its decision at the
-  sync); `impl_backend=claude`; `resource.executors` routes `api-types` to `implement` (the OpenAPI document and TS
-  types are regenerated inside implement tasks — set `config.resource.regenerate.api-types` at the sync); no
-  `select_cmd` / `rerun_cmd` per project yet. Its `docs/ai-dev/project/PIPELINE-IMPROVEMENTS.md` (2026-12-07) is the
+  `fast`, `cadence: release`, `batch_size` 3, no `task_require` (validation per task); `impl_backend=claude`;
+  `resource.executors` routes `api-types` to `implement` with `config.resource.regenerate.api-types` set; five
+  `review_paths`; `select_cmd` / `rerun_cmd` wired for server and web. Its `docs/ai-dev/project/PIPELINE-IMPROVEMENTS.md` (2026-12-07) is the
   measured session the 2026-12-07 round came from; its local items (shared test fixture, power-plan note,
   small-change criteria in its CLAUDE.md) are its own.
 

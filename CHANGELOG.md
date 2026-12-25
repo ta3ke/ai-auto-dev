@@ -5,6 +5,28 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-26 — Role-run limits work per project; the mechanical review no longer overstates its proof
+
+### What changed
+
+- **Polyglot role test runs are counted.** `focused-test.ps1 -Project` now reads the JUnit files the run wrote under the
+  project's `results_glob`, so the 200-test limit works there. A run that executed no test (`no_tests`) or wrote no result
+  (`no_results`) is no longer recorded as a pass and reused. When two runs of the same project and suite overlap, or the
+  results are not JUnit, the count stays unknown and only the time limit applies.
+- **The mechanical review says what was proven.** The scaffold's `overall_pass=true` criterion counts as proven only when
+  the full test set ran whole; otherwise the review names the suites still owed to the batch gate (or to the feature's last
+  verify). A criterion written after the scaffold's note is treated as a real one. Generator reproduction handles renames,
+  staged files, failed undos and later commits.
+- **The time budget's core tier is measured per project**, so one project's test tags no longer make another look measured.
+- `/pipeline-settings` and the gate read an invalid `batch_size` the same way, and the document check no longer takes
+  another setting's number for it.
+
+### What it means for you
+
+- Nothing to turn on. A broad per-project filter that used to pass unnoticed may now be refused the second time: narrow it.
+- With a time budget on a polyglot repository, the first verify after the update defers instead of narrowing until each
+  project has run once.
+
 ## 2026-12-25 — Tests run only when needed: the release cadence (recommended)
 
 ### What changed
