@@ -5,6 +5,24 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-26 — Fixes from a review of the week's changes
+
+### What changed
+
+- **Failures that could read as passes are closed.** Rerunning only the failed tests no longer clears a Node test file that
+  crashed; Node projects use a reporter that also shows a test failing beside green subtests; a partial test run can no
+  longer mark waiting features as fully tested.
+- **One host per feature under `impl_backend: auto`.** While one tool's session works on a feature, another waits
+  (`host-busy`) instead of working on it too. If that session is really gone, say so and the takeover command is run.
+- **`/gate-batch run` refuses a run that could only fail** (an unfinished fix, a missing tool on this machine) and says why.
+- The mechanical review no longer touches other features' uncommitted documents.
+- Test filters and result paths with spaces, quotes or `$` reach the test command unchanged.
+
+### What it means for you
+
+- Nothing to configure. A Node project of your own needs `junit-reporter.mjs` copied from `auto-nodejs-dev/app/tools/` and
+  named in its three unit commands; without it a parent test's own failure stays invisible.
+
 ## 2026-12-26 — Role test runs accept filters that name several tests
 
 ### What changed

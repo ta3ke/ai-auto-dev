@@ -112,8 +112,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
 **Verdict and verification**
 - **The verdict is `overall_pass`** from the final full `summarize-loop.py` call — never an exit
-  code, never a single runner's per-stage summary. (The one sanctioned narrowing: a `fast` feature's
-  verify covers `check-gate`'s `verify_plan.this_verify` via `--require`, and the full set then runs in
+  code, never a single runner's per-stage summary. (The one sanctioned narrowing: under `fast` or the
+  release cadence a verify covers `check-gate`'s `verify_plan.this_verify` via `--require`, and the full set then runs in
   the batch gate — `process.md` "Batch gate".) `clean-logs` runs FIRST (the no-stale-pass guarantee
   rests on it); a missing artifact / `ran=false` is not a pass. Parsers are **shape-strict** (a string
   `"false"` success, a non-object report, a non-boolean check → unreadable, never a pass, never a crash).
@@ -154,8 +154,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   check-gate / check-scope / state-step / portfolio / decisions / batch-gate / quick-review self-tests — all hard
   (polyglot adds its merge-junit test). The tool self-tests run in parallel through `tools/run-selftests.py`, which
   reuses a recorded pass while every path they read is clean against HEAD with the same tree ids and Python (owner
-  decision 2026-11-03); `-NoCache` — passed by the conductor at a feature's DoD and always by `batch-gate.py` —
-  reruns them, so every final verdict follows a full tamper gate (measured on `auto-polyglot-dev`: about 80 s full — the impl-agent driver's
+  decision 2026-11-03); `-NoCache` — passed by the conductor when `verify_plan.full_tamper_gate` says so
+  (the DoD; under the release cadence only a full run) and always by `batch-gate.py` — reruns them, so every full-gate verdict
+  follows a full tamper gate (measured on `auto-polyglot-dev`: about 80 s full — the impl-agent driver's
   ~46 s self-test runs alone after the parallel set — and 5 s reused).
 - **Reviewer independence is structural only when the reviewer's model differs from the
   implementer's** (template pins reviewer `opus`, implementer `inherit` — an `inherit` role runs on the
@@ -389,9 +390,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 55, portfolio 25, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 17, focused-runs 11, select-tests 13, quick-review 11, verdict truth
-  table 23 cases + 6 guards (the same on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
+  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 56, portfolio 26, dispatch 27,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 19, focused-runs 18, select-tests 13, quick-review 12, verdict truth
+  table 24 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -548,6 +549,11 @@ proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-
 `results_glob`. lottery's registered local fix `343eb6f` (its `tools/` part) is superseded by it: take the source's files. An
 adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
 sync defers instead of narrowing until each project's results were attributed once.
+
+**Pending for every adopter at its next sync: the 2026-12-26 review fixes** (polyglot `511b9b5`, template `32bccc1`): narrowed runs
+credit nothing, a red regression's fix runs the full set whole, role-run reuse and audit, value-safe command templates, a
+forced batch run refused when it could only fail, quick-review's undo confined to its own paths, one conducting host per
+`auto` feature (`host-busy`). An adopter with a `node --test` project also takes `junit-reporter.mjs` (nodejs `5ef14b6`).
 
 **Pending for every adopter at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
 double-quoted `"{filter}"` in `select_cmd` with a space or `|` ran no test and was recorded as a fail.

@@ -1728,3 +1728,17 @@ from this workspace session (an exception to "a sync runs in the adopter"); they
 their new `select_cmd`s showed that `Start-Process -ArgumentList` drops double quotes: a role's filter with a space or `|` ran
 no test and was recorded as a fail (never a false pass). Reproduced on `auto-python-dev`; the wrapper now uses
 `ProcessStartInfo.ArgumentList`. The live adopters were not checked.
+
+### 2026-12-26 — the week's commits reviewed; 15 findings fixed (template `32bccc1`, ×4; polyglot `511b9b5`; nodejs `5ef14b6`; both starters).
+A review of the week's commits found that some of the release-cadence and per-project work could pass what had not passed. The
+owner approved all 15 fixes plus one that the review had cut. The serious ones: (1) Node reports a test file that fails as a
+process under the file's own name, and a rerun whose filter matches nothing in that file reports the same name as passed — the
+failed-only rerun turned a red suite green; (2) a parent test failing by itself beside green subtests is absent from Node's
+JUnit altogether (reproduced on Node 24.23.0) — both Node projects now use a checked-in reporter; (3) `batch-gate credit`
+accepted a narrowed run; (4) quick-review's undo could delete another feature's uncommitted documents; (5) under
+`impl_backend: auto` two hosts could conduct one feature, because the backend resolves for whoever asks. Every new regression
+test was run against the previous code and fails there. Exercised on scratch copies of both Node projects: a file-level
+failure (rerun answers 3), a parent's own failure (red), a flaky test (recovered, green). Not exercised: two live hosts on one
+`auto` feature, a live `/gate-batch` under the cadence, the live adopters. Left open from the same review: a broken UTF-8 byte
+in `runs.jsonl` stops focused runs, the budget adds the core tests of suites it deferred, an indented gate AC is not
+recognised, and the pre-existing and minor findings.
