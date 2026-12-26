@@ -5,6 +5,25 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-27 — Fixes from a second review of the week's changes
+
+### What changed
+
+- **`/gate-batch run` before a deploy needs committed source** (release cadence, unless `full_regression` is `snapshot`, which
+  tests the commit). It names the uncommitted files; commit or remove them and run it again.
+- **A focused test run that proved nothing is no longer quiet.** No matching test, no result file, or an overlap with another
+  run of the same project ends with exit code 6 and stays on the reviewer's list until a test passes.
+- **A failed-only rerun that could not rerun a failing test** asks for a whole run instead of leaving the answer open.
+- **A strict feature whose test selection left suites out** waits as `gate-pending` instead of being marked `ready`.
+- Under `impl_backend: auto`, a resumed feature is reserved for its host again, and a long step no longer loses the reservation.
+- A moved file (`git mv`) is committed whole; `/pipeline-settings` no longer lets a preset overwrite an answer you gave.
+
+### What it means for you
+
+- Gradle projects: put `--rerun` after the test task in `select_cmd` (Gradle 7.6+); preflight warns when it is missing.
+- Node projects of your own: copy `junit-reporter.mjs` again. A test file without any `test()` call no longer counts as a
+  passed test, so a suite made only of such files is red.
+
 ## 2026-12-26 — Fixes from a review of the week's changes
 
 ### What changed

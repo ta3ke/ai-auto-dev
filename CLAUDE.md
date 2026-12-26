@@ -32,7 +32,7 @@ one of the seven repos, not at this level.
   E2E-verified on it (see "Verification baseline").
 - **`auto-nodejs-dev/`** — a **worked-example derivative**: Node.js 24+ with the built-in
   `node:test` JUnit reporter. A small canary app under `app/` wires
-  `validate=node app/tools/validate.mjs` and `unit=node --test ... --test-reporter=junit`; the
+  `validate=node app/tools/validate.mjs` and `unit=node --test ...` with a checked-in JUnit reporter; the
   shared engine stays byte-identical to the template.
 - **`auto-unity-dev/`** — the **Unity derivative**: Claude Code + Codex + Unity MCP/CLI. Unity
   project under `unity/`.
@@ -390,9 +390,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-26): check-gate 36, check-scope 19, state-step 56, portfolio 26, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 19, focused-runs 18, select-tests 13, quick-review 12, verdict truth
-  table 24 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
+  self-tests green (2026-12-27): check-gate 36, check-scope 19, state-step 59, portfolio 26, dispatch 27,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 22, select-tests 13, quick-review 13, verdict truth
+  table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -550,10 +550,12 @@ proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-
 adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
 sync defers instead of narrowing until each project's results were attributed once.
 
-**Pending for every adopter at its next sync: the 2026-12-26 review fixes** (polyglot `511b9b5`, template `32bccc1`): narrowed runs
-credit nothing, a red regression's fix runs the full set whole, role-run reuse and audit, value-safe command templates, a
-forced batch run refused when it could only fail, quick-review's undo confined to its own paths, one conducting host per
-`auto` feature (`host-busy`). An adopter with a `node --test` project also takes `junit-reporter.mjs` (nodejs `5ef14b6`).
+**Pending for every adopter at its next sync: the review fixes of 2026-12-26 / 27** (polyglot `83426f2`, template `009f020`): narrowed
+runs credit nothing, a red regression's fix runs the full set whole, role runs that proved nothing exit 6 and stay in the
+audit, a rerun that missed a failing test asks for a whole run, the release regression and its credit need committed source,
+quick-review's undo confined to its own paths, one conducting host per `auto` feature (`host-busy`), `git mv` committed whole.
+An adopter with a `node --test` project also takes `junit-reporter.mjs` (nodejs `a82acff`); one with Gradle adds `--rerun` after the
+test task in its `select_cmd`.
 
 **Pending for every adopter at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
 double-quoted `"{filter}"` in `select_cmd` with a space or `|` ran no test and was recorded as a fail.

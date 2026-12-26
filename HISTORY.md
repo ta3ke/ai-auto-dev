@@ -1742,3 +1742,18 @@ failure (rerun answers 3), a parent's own failure (red), a flaky test (recovered
 `auto` feature, a live `/gate-batch` under the cadence, the live adopters. Left open from the same review: a broken UTF-8 byte
 in `runs.jsonl` stops focused runs, the budget adds the core tests of suites it deferred, an indented gate AC is not
 recognised, and the pre-existing and minor findings.
+
+### 2026-12-27 — second review of the same week; 15 findings + 4 older defects fixed (template `009f020`, ×4; polyglot `83426f2`; nodejs `a82acff`; both starters).
+The owner ran the review again and asked for everything it listed to be fixed. Several findings were holes the first round's
+fixes had left: the Node reporter kept its nesting per file (a subtest from a helper module hid its parent's failure), the
+`auto` conductor record was not written when a paused feature resumed or without a portfolio, and expired under a live
+conductor; the audit missed filters that ran nothing and kept a red that a reused pass had answered; quick-review skipped
+generated paths under the record folders. Others: a rerun that never reran a failing test counted as an answer; two
+overlapping role runs could be reused as a pass; a release regression could vouch for uncommitted source; a forced snapshot
+run returned an older run's result. Older defects: `git mv` left the old path uncommitted, a Node file without any test
+counted as a passed test, the example config named the lossy reporter, and a strict feature with a narrowed selection was
+marked `ready`. The new engine tests fail on the previous code. Exercised on scratch copies: both Node projects (a parent failing
+beside a helper's subtest is red; a flaky parent asks for a whole run, which is green) and `orchestrate.ps1` of python and
+Unity from an open shell with a stand-in agent (record present during the step, gone after). Not exercised: two live hosts, a
+live `/gate-batch`, a real Gradle run, the Unity engine, the live adopters. 19 minor findings of this review were not listed
+to the owner and stay open.
