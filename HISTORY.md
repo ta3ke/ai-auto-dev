@@ -1757,3 +1757,14 @@ beside a helper's subtest is red; a flaky parent asks for a whole run, which is 
 Unity from an open shell with a stand-in agent (record present during the step, gone after). Not exercised: two live hosts, a
 live `/gate-batch`, a real Gradle run, the Unity engine, the live adopters. 19 minor findings of this review were not listed
 to the owner and stay open.
+
+### 2026-12-27 — third review of the week; 6 findings fixed (template `67800a2`, ×4; polyglot `ea24d84`; both starters).
+Four of the six came from the second round's own fixes: with live pids no longer ageing out, `orchestrate.ps1` interrupted by
+Ctrl+C from an open shell left a dispatch record nobody could clear; the uncommitted-source check ran before the tree lock
+and told the owner to commit or remove another feature's work in progress; a refused `credit` still left the fix feature
+`ready`; the Linux start time was the mtime of a procfs inode. The two older ones: a broken byte in `runs.jsonl` stopped every
+role run, and a pass was reused after a rebuild of something Git ignores (settled by rule — `-Again` — not by hashing ignored
+files). The new tests fail on the previous code; the interruption was reproduced on scratch copies (python before / after, Unity
+after) with a stopped pipeline standing in for Ctrl+C. Not exercised: a Linux host (only the parser is tested), a real Ctrl+C in
+a console, a live `/gate-batch`. Seen once under three parallel preflights: the impl-agent driver's self-test failed with
+`Permission denied` on its own `hang_pids.json`; alone it passes. Left as it is.

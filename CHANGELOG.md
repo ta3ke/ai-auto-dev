@@ -5,6 +5,20 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-27 — Fixes from a third review
+
+### What changed
+
+- Interrupting `tools/orchestrate.ps1` with Ctrl+C no longer blocks the feature until that shell is closed.
+- `/gate-batch run` while another feature is being worked on says `WAIT` again, instead of asking to commit its files.
+- The fix of a red regression that passed with uncommitted source is listed `gate-pending`, not `ready`.
+- A damaged line in the focused-run log no longer stops every role test.
+
+### What it means for you
+
+- After rebuilding or reinstalling something Git ignores (a compiled extension, a generated client, packages), focused tests
+  are rerun with `-Again`; the pipeline cannot see such a change by itself.
+
 ## 2026-12-27 — Fixes from a second review of the week's changes
 
 ### What changed
