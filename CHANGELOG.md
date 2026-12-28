@@ -7,8 +7,8 @@ unless a `config` key is named. An adopter gets a change at its next sync.
 
 ## 2026-12-28
 
-- **Models and efforts per subagent.** The shipped settings name them (table: `process.md` "Reviewer independence"); planner and
-  implementer follow the conductor. With Claude conducting on `opus`, one model writes and reviews.
+- **Models and efforts per subagent.** The shipped settings name them (table: `process.md` "Reviewer independence"); the planner
+  follows the conductor, and on every host the reviewer is another model than the implementer.
   Change: `model.<role>`, `effort.<role>`, `conductor.<host>.model`, `role.codex.<role>.model`,
   `"role.agy.<role>.model=Gemini Carbon (High)"` (Antigravity 1.6.2+). `default` removes a setting (Claude roles: `inherit`).
 - **Who conducts and who implements are separate.** `host=auto|claude|codex|agy`, `implementer=self|external` (external = Codex writes,

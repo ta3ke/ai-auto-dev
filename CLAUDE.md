@@ -159,10 +159,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   follows a full tamper gate (measured on `auto-polyglot-dev`: about 80 s full — the impl-agent driver's
   ~46 s self-test runs alone after the parallel set — and 5 s reused).
 - **Reviewer independence is structural only when the reviewer's model differs from the
-  implementer's** (shipped defaults, owner 2026-12-28, table in `process.md`: the planner and the implementer follow the conductor on every
-  host; architect and reviewer Claude `opus`/high, Codex `gpt-6.3-astra`/high, Antigravity Gemini Carbon/high — so a Claude conductor on `opus`, the shipped
-  headless one, shares the reviewer's model and heightened scrutiny is the guard there; `/pipeline-settings` resolves
-  `inherit` through the conductor before it compares). `config.gates.spec_review` (off by default)
+  implementer's** (shipped defaults, owner 2026-12-28, table in `process.md`: the planner follows the conductor; implementer Claude
+  `sonnet`/high, Codex `gpt-6.2-sol`/high, Antigravity Gemini Helium/high; architect and reviewer Claude `opus`/high, Codex
+  `gpt-6.3-astra`/high, Antigravity Gemini Carbon/high — so it holds on every host; `/pipeline-settings` resolves `inherit`
+  through the conductor before it compares). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
 **Speed and resources (owner, 2026-12-04 — binding; every repo's `conventions.md` §10)**
@@ -464,7 +464,7 @@ workspace-written sync guides.
 template a6b8512): the owner decides on `host_order`; without the key nothing changes, and no `state.json` is touched. The
 `impl_auto` of the source's earlier 2026-12-28 commits is gone and must not be taken.
 
-**Pending for every adopter at its next sync: the models per subagent** (polyglot b111fb6, template a6b8512) — the table in `process.md`
+**Pending for every adopter at its next sync: the models per subagent** (polyglot 7912ff7, template afb31c6) — the table in `process.md`
 "Reviewer independence" shown beside the adopter's own values and asked once per host; values it chose are kept. The Antigravity
 model names need agy 1.6.2+.
 

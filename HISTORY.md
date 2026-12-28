@@ -105,6 +105,7 @@ unless another repo is named; "×4" = vendored to the four derivatives.
   registration and could give a Claude Code session a feature it could not run; and its status-line usage recorder, since
   `claude -p "/usage"` answers without a model call. `impl_backend` stays the stored form: about 540 adopter `state.json` hold it.
 - **12-28 — parallel baseline** 2 / 2 / 1 in the shipped configs, not in the tools' defaults (a sync would have enabled Antigravity).
-- **12-28 — models per subagent:** planner and implementer follow the conductor. Antigravity takes model names for subagents since
+- **12-28 — models per subagent** (`afb31c6`)**:** first with the implementer on the conductor's model, then (owner, same day) with its own, so
+  that writer and reviewer differ on every host; the planner follows the conductor. Antigravity takes model names for subagents since
   1.6.2; "tiers only" was a 1.4.0 fact — recheck version-bound facts on the installed CLI. One subagent ran on a model name.
 - **12-28 — history condensed** (owner): this file, `CHANGELOG.md`, the devlogs, and the dated runs in `CLAUDE.md`.

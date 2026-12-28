@@ -64,8 +64,8 @@
    - `host`(지휘)와 `implementer`(구현): **`host=auto implementer=self`를 권장**한다(2026-12-28). 직접 연 세션이 기능을 맡으면
      그 AI가 처리하고, 디스패처로 돌리면 시작할 때 AI를 고른다. `implementer=external`은 Claude가 지휘할 때만 구현을
      Codex에 맡긴다. 한 기능만 고정하려면 `/new-feature … --host codex`를 쓴다. 저장된 `state.json`은 바꾸지 않는다.
-   - 모델과 강도: **원본의 표를 권장**한다(2026-12-28, `process.md` "Reviewer independence"). 기획과 구현은 지휘를 따르고, 설계와
-     검수는 따로 정한다. 재동기화는 현재 값과 나란히 보여 주고 AI별로 한 번 묻는다. 이미 정한 값은 덮어쓰지 않는다. 그 PC의
+   - 모델과 강도: **원본의 표를 권장**한다(2026-12-28, `process.md` "Reviewer independence"). 기획은 지휘를 따르고, 설계, 구현,
+     검수는 따로 정한다(구현과 검수는 다른 모델). 재동기화는 현재 값과 나란히 보여 주고 AI별로 한 번 묻는다. 이미 정한 값은 덮어쓰지 않는다. 그 PC의
      계정에 없는 모델은 실행이 실패하므로 `agy models`, `codex debug models`로 확인한 것만 쓴다.
    - `portfolio`(병렬): **5개(Claude 2 · Codex 2 · Antigravity 1)를 권장**한다(2026-12-28). 프리셋을 쓴다면 그 뒤에 적용한다.
      `/pipeline-settings parallel=5 host.claude.parallel=2 host.codex.parallel=2 host.agy.parallel=1 host.claude.enabled=true host.codex.enabled=true host.agy.enabled=true`
