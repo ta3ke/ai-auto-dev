@@ -110,5 +110,5 @@ unless another repo is named; "×4" = vendored to the four derivatives.
   1.6.2; "tiers only" was a 1.4.0 fact — recheck version-bound facts on the installed CLI. One subagent ran on a model name.
 - **12-28 — live run on three hosts** (python branch `e2e-models-hosts`, local). One feature each on Claude (chosen by the dispatcher),
   Codex and Antigravity: all `done`, batch gate PASS, unit 34/34, 23 minutes; every role ran on its configured model. Found: the
-  architect tags key tests `core`, but the Python derivative registers no such pytest marker, so each run warns.
+  architect tags key tests `core`, but the Python derivative registers no such pytest marker, so each run warned; registered in it and both starters (`4e9fac7`).
 - **12-28 — history condensed** (owner): this file, `CHANGELOG.md`, the devlogs, and the dated runs in `CLAUDE.md`.
