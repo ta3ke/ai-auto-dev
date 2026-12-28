@@ -410,17 +410,18 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-host 13, verdict truth
   table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 21 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify).
-- **End-to-end references** — kept branches of `auto-python-dev` (each run's story: `HISTORY.md`); its `main` holds the
+- **End-to-end references** — `e2e/*` tags of `auto-python-dev`, pushed (each run's story: `HISTORY.md`; a new reference
+  run works on a branch, then becomes a tag); its `main` holds the
   single-host runs `window_counter_bounds_001` (Claude) and `window_counter_rate_001` (Codex). They are archive candidates only once ten
   newer features exist:
 
-  | Branch | What it shows live |
+  | Tag | What it shows live |
   |---|---|
-  | `e2e-portfolio-phase1` | the dispatcher and the tree lock over three hosts at once, `strict`, a separate planner run on every host |
-  | `e2e-impl-codex` | `impl_backend=codex` through `codex app-server` |
-  | `e2e-fast-phase0` / `-phase1` / `-phase2` / `-tier2` | decision ledger; `fast` profile and QA batch; batch gate red and green; compressed docs and mechanical review |
-  | `e2e-flow-efficiency` | split instructions, selection and the snapshot regression |
-  | `e2e-models-hosts` | an unpinned feature given to a host at launch, three conductors at once, the 2026-12-28 models of every role but the planner |
+  | `e2e/portfolio-phase1` | the dispatcher and the tree lock over three hosts at once, `strict`, a separate planner run on every host |
+  | `e2e/impl-codex` | `impl_backend=codex` through `codex app-server` |
+  | `e2e/fast-phase0` / `-phase1` / `-phase2` / `-tier2` | decision ledger; `fast` profile and QA batch; batch gate red and green; compressed docs and mechanical review |
+  | `e2e/flow-efficiency` | split instructions, selection and the snapshot regression |
+  | `e2e/models-hosts` | an unpinned feature given to a host at launch, three conductors at once, the 2026-12-28 models of every role but the planner |
 
 - **Not run live yet:** the host choice between several unpinned features, five conductors at once, a separate planner run on the
   2026-12-28 models (`fast` gives its step to the architect), `/gate-batch` under

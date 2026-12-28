@@ -41,8 +41,8 @@ unless another repo is named; "×4" = vendored to the four derivatives.
 
 ## 2026-10-17 — transport, role records, fast mode
 
-- **Portfolio E2E on three hosts** (python branch `e2e-portfolio-phase1`); follow-ups `f0fb8cc`.
-- **The driver speaks `codex app-server`** (`324cae4`): codex-cli 0.162 dropped `mcp-server`. Pipeline reference: `e2e-impl-codex`.
+- **Portfolio E2E on three hosts** (python tag `e2e/portfolio-phase1`); follow-ups `f0fb8cc`.
+- **The driver speaks `codex app-server`** (`324cae4`): codex-cli 0.162 dropped `mcp-server`. Pipeline reference: `e2e/impl-codex`.
 - **Host refresh** (`fe7f750`): command arguments are 0-based in Claude Code; `bypassPermissions` works only as a flag since 2.1.257.
 - **Role dispatch record** (`3511a0f`, `7c8df14`): EGtoR's "conductor does not wait" was not reproduced in its logs, but was possible on every host.
 - **Fast mode**, from measuring EGtoR: roles' own work was 9 % of lead time, the rest waiting. Phase 0, the loop never asks (`4896645`,
@@ -78,7 +78,7 @@ unless another repo is named; "×4" = vendored to the four derivatives.
   suite never measured is never narrowed, since summed test seconds overstate a parallel suite about six times.
 - **History hygiene** (H1–H6, `c00d335`): tool-owned backlog, automatic archive, evidence budget (`warn`, as EGtoR's medians exceed it).
 - **Flow efficiency** (F1–F5, `bc2dd0c`): split instructions, `GATE: soft` decisions answered automatically only when the role marked
-  them, host capabilities, rework trace, QA page. E2E `e2e-flow-efficiency`; follow-up `abc1ad7`.
+  them, host capabilities, rework trace, QA page. E2E `e2e/flow-efficiency`; follow-up `abc1ad7`.
 - **Integration belongs in `require` when a project has it** (documentation only; EGtoR's regressions had been masked).
 - **One sync rulebook:** the rules live in ADOPTION.md, the owner's short prompt starts them; donor meta is never copied.
 - **Push on the owner's request** is an ask rule (`e3de420`); the instruction budget became a loose 80 KB ceiling, never a reason to drop a rule.
@@ -108,9 +108,10 @@ unless another repo is named; "×4" = vendored to the four derivatives.
 - **12-28 — models per subagent** (`afb31c6`)**:** first with the implementer on the conductor's model, then (owner, same day) with its own, so
   that writer and reviewer differ on every host; the planner follows the conductor. Antigravity takes model names for subagents since
   1.6.2; "tiers only" was a 1.4.0 fact — recheck version-bound facts on the installed CLI. One subagent ran on a model name.
-- **12-28 — live run on three hosts** (python branch `e2e-models-hosts`, local). One feature each on Claude (chosen by the dispatcher),
+- **12-28 — live run on three hosts** (python tag `e2e/models-hosts`). One feature each on Claude (chosen by the dispatcher),
   Codex and Antigravity: all `done`, batch gate PASS, unit 34/34, 23 minutes; every role ran on its configured model. Found: the
   architect tags key tests `core`, but the Python derivative registers no such pytest marker, so each run warned; registered in it and both starters (`4e9fac7`).
 - **12-28 — python branch `feasibility-parallel` deleted** (owner; local only, tip `3df8b9b`): the first three-host run (2026-10-16),
-  covered by `e2e-portfolio-phase1`. The other eight reference branches each show something no other does and stay.
+  covered by `e2e/portfolio-phase1`. The other eight each show something no other does and stay,
+  as pushed `e2e/*` tags instead of local branches (a finished run never changes).
 - **12-28 — history condensed** (owner): this file, `CHANGELOG.md`, the devlogs, and the dated runs in `CLAUDE.md`.
