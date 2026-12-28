@@ -61,13 +61,20 @@
      테스트는 재실행하지 않는다. `gate-pending` 기능은 `/gate-batch`가 통과하기 전에 배포하지 않는다.
    - `impl_agent.cmd`: 예를 들면 `codex app-server`. `impl_backend=codex`에서 비워 두면 implement 단계가 BLOCK된다.
      기본 제공값 `impl_backend=auto`는 실행 중인 호스트가 직접 구현한다(Claude Code에서는 Claude subagent).
-   - `impl_auto`: **켜기를 권장**한다(`/pipeline-settings impl-auto=true`, 2026-12-28). Claude Code의 `/new-feature`가
-     지금 쓸 수 있는 백엔드 중 미완료 기능이 가장 적은 것을 골라 그 기능에 고정한다. 켤 때 **`order`를 소유자가
-     정한다**: 미완료 수가 같으면 앞에 있는 백엔드가 선택되고, 목록에서 뺀 백엔드는 선택되지 않는다. 기본값은
-     `["codex", "claude", "agy-native"]`이며 `config/pipeline.config.json`에서 직접 고치고 `UPSTREAM.md`에 적는다.
-     재동기화는 기록된 순서를 유지한다. 남은 사용량이 `min_remaining_percent`(기본 10%) 미만인 백엔드는 건너뛴다
-     (`impl-auto-min-left`, 0이면 확인하지 않음). Claude 사용량을 확인하려면 `.claude/settings.json`의 `statusLine`도
-     원본 것을 쓴다.
+   - `host`(지휘)와 `implementer`(구현): **`host=auto implementer=self`를 권장**한다(2026-12-28). 직접 연 세션이 기능을 맡으면
+     그 AI가 처리하고, 디스패처로 돌리면 시작할 때 AI를 고른다. `implementer=external`은 Claude가 지휘할 때만 구현을
+     Codex에 맡긴다. 한 기능만 고정하려면 `/new-feature … --host codex`를 쓴다. 저장된 `state.json`은 바꾸지 않는다.
+   - 모델과 강도: **원본의 표를 권장**한다(2026-12-28, `process.md` "Reviewer independence"). 기획과 구현은 지휘를 따르고, 설계와
+     검수는 따로 정한다. 재동기화는 현재 값과 나란히 보여 주고 AI별로 한 번 묻는다. 이미 정한 값은 덮어쓰지 않는다. 그 PC의
+     계정에 없는 모델은 실행이 실패하므로 `agy models`, `codex debug models`로 확인한 것만 쓴다.
+   - `portfolio`(병렬): **5개(Claude 2 · Codex 2 · Antigravity 1)를 권장**한다(2026-12-28). 프리셋을 쓴다면 그 뒤에 적용한다.
+     `/pipeline-settings parallel=5 host.claude.parallel=2 host.codex.parallel=2 host.agy.parallel=1 host.claude.enabled=true host.codex.enabled=true host.agy.enabled=true`
+     소유자가 정하며, 재동기화는 현재 값과 나란히 보여 주고 한 번 묻는다. 설치·로그인되지 않은 호스트는
+     `host.<호스트>.enabled=false`로 끄고 `parallel`도 그만큼 줄인다. Antigravity는 `--dangerously-skip-permissions`로
+     실행되므로, 켜는 것이 그에 대한 동의다. 문서 단계만 동시에 돌고 구현·검증은 한 기능씩 진행한다.
+     **`host_order`는 소유자에게 묻는다**(`/pipeline-settings host-order=claude,codex,agy`). 디스패처는 준비되지 않았거나
+     사용량이 10% 미만(`host-min-left`)인 AI를 빼고, 직전에 맡은 AI, 빈자리가 많은 AI, 이 순서 순으로 고른다. 이 키가
+     없으면 고정하지 않은 기능은 모두 첫 번째 호스트로 간다. 결정은 `UPSTREAM.md`에 적는다.
    - `forbidden_files`: **내 프로젝트의** 의존성 매니페스트, lockfile, CI 경로로 다시 정한다.
 4. **정체성 문서 다시 쓰기**: `PROJECT.md`, `ARCHITECTURE.md`를 내 제품 기준으로 쓰고, `CLAUDE.md`,
    `AGENTS.md`, `README.md`를 맞춘다. 한국어 응답 절과 자동 커밋 절은 소유자가 선택한다(원치 않으면 삭제).
@@ -157,10 +164,10 @@ Claude Code를 채택체 디렉터리에서 연다.
 
 | 하고 싶은 일 | 명령 |
 |---|---|
-| 기능 등록 | `/new-feature <id> "<한 줄 목표>" [--profile fast\|strict] [--backend <impl_backend>\|pick]` |
+| 기능 등록 | `/new-feature <id> "<한 줄 목표>" [--profile fast\|strict] [--host claude\|codex\|agy] [--implementer self\|external]` |
 | 방향 승인(strict) | `PLAN.md`를 검토한 뒤 `/decisions <id> approved`. 손으로 Direction approval 줄을 `decision: approved`로 고쳐도 된다. fast는 요청 자체가 승인이다 |
 | 루프 실행 | `/loop /auto-dev <id>` (헤드리스: `tools/orchestrate.ps1`) |
-| 여러 기능 병렬 | `config.portfolio`를 켜고 `tools/portfolio.ps1 run` |
+| 여러 기능 병렬 | `config.portfolio`를 켜고(권장 기준은 2절) `tools/portfolio.ps1 run` |
 | 루프가 기다리는 결정 보기·답하기 | `/decisions`, `/decisions <id> <선택>` |
 | fast 가정 거부 → 재작업 기능 | `/decisions <id> reject A-n` |
 | 기능 종료·재개 | `/decisions <id> close dropped\|cancelled\|superseded`, `/decisions <id> reopen <stage>` |

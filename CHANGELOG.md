@@ -5,33 +5,67 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
-## 2026-12-28 — Backend picker for new features
+## 2026-12-28 — Default models and efforts per subagent
 
 ### What changed
 
-- **`/new-feature` in Claude Code chooses who implements the feature** when `config.impl_auto` is on: of the backends usable
-  now (Codex, Claude, Antigravity), the one with the fewest unfinished features. The choice is stored in the feature.
-- On in the four derivatives and both starters. A project without the key keeps its behaviour.
-- **A backend that is nearly out of usage is passed over**: under 10 % left in its 5-hour or weekly window. When every usable
-  backend is that low, the normal rule applies, so registration is never refused for it.
-- **An adoption or re-sync asks you for the order** (`config.impl_auto.order`): which backends may be picked and which wins a tie.
+- The shipped settings name a model and effort for each AI and subagent (the table is in `process.md` "Reviewer independence").
+  Until now most followed your own CLI settings. **Planner and implementer always follow the conductor.**
 
 ### What it means for you
 
-- With the shipped order and Codex ready, the first new feature goes to Codex; under `impl_backend: auto` alone Claude Code
-  implemented it itself.
-- A picked feature keeps its backend: a later change of `config.impl_backend` does not move it.
-- When no backend is usable, nothing is registered; the reasons are shown.
-- The picker compares feature counts, not feature size. It looks at usage once, at registration; a limit that runs out later
-  still pauses the feature.
-- Claude's usage is known only after a Claude Code session has run in that repository (its status line records it); until
-  then Claude is not passed over.
+- With Claude conducting on `opus`, the same model writes and reviews. Codex and Antigravity review with
+  another model than they write with.
+- An adoption or re-sync shows the table beside your values and asks; it overwrites nothing you chose.
 
 ### How to use or undo it
 
-- One feature: `/new-feature <id> "<goal>" --backend claude`. Off: `/pipeline-settings impl-auto=false`. Leave a backend
-  out of `order` in `config/pipeline.config.json` to never pick it. Usage floor: `/pipeline-settings impl-auto-min-left=<0-100>`
-  (0 = never checked).
+- `/pipeline-settings model.<role>=…`, `effort.<role>=…`, `conductor.<host>.model=…`, `role.codex.<role>.model=…`,
+  `"role.agy.<role>.model=Gemini Carbon (High)"` (Antigravity 1.6.2 or newer). The value `default` removes a setting (`model.<role>=inherit` for Claude).
+
+## 2026-12-28 — Parallel baseline: five conductors
+
+### What changed
+
+- The shipped configs run up to **five features at once: Claude 2, Codex 2, Antigravity 1**. Until now they carried no parallel
+  setting (one feature at a time).
+- An adoption or re-sync recommends the same and asks you; your project's current value is shown beside it.
+
+### What it means for you
+
+- Antigravity is started with `--dangerously-skip-permissions`; enabling it is your consent to that.
+- Only planning, spec and task documents are written side by side. Implementation and verification still go one feature at a time.
+- Turn off a host whose CLI is not installed or logged in, and lower the total when memory is short.
+
+### How to use or undo it
+
+- `/pipeline-settings parallel=5 host.claude.parallel=2 host.codex.parallel=2 host.agy.parallel=1 host.claude.enabled=true
+  host.codex.enabled=true host.agy.enabled=true`, then `tools/portfolio.ps1 run`. Back to one: `parallel=1`, or `parallel=off`.
+- A preset sets `parallel` too: apply it first.
+
+## 2026-12-28 — Who conducts, who implements, and when it is decided
+
+### What changed
+
+- **Two settings instead of one:** `host` says which AI conducts a feature (`auto`, `claude`, `codex`, `agy`), `implementer` who
+  writes its code (`self` = the conducting AI, `external` = Codex, only where Claude conducts).
+- **The AI is chosen when the feature starts, not when it is registered.** A session you open runs the feature itself. The
+  dispatcher shares unpinned features out over the free seats; until now it gave all of them to Claude.
+- The dispatcher passes over an AI with less than 10 % of its usage left, keeps a feature with the AI that worked on it last, then
+  takes the one with the most free seats, then your `host_order`.
+- The backend picker of earlier the same day (`impl_auto`) is gone: it could pin a feature registered in Claude Code to Codex,
+  which that session then could not run.
+
+### What it means for you
+
+- A project without `host_order` behaves as before. An adoption or re-sync asks you for the order.
+- No `state.json` changes. `--backend` and `impl=` still work.
+- When Codex or Antigravity conducts, one model writes and reviews unless you give the reviewer another one.
+
+### How to use or undo it
+
+- `/pipeline-settings host=auto implementer=self host-order=claude,codex,agy`; one feature: `/new-feature <id> "<goal>" --host claude`.
+- Usage floor: `host-min-left=<0-100>`. Off: `host-order=none`. What each AI answers now: `python tools/pick-host.py`.
 
 ## 2026-12-27 — Fixes from a third review
 

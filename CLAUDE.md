@@ -77,8 +77,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-12-28):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=120 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=93 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=119 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=92 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -159,9 +159,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   follows a full tamper gate (measured on `auto-polyglot-dev`: about 80 s full — the impl-agent driver's
   ~46 s self-test runs alone after the parallel set — and 5 s reused).
 - **Reviewer independence is structural only when the reviewer's model differs from the
-  implementer's** (template pins reviewer `opus`, implementer `inherit` — an `inherit` role runs on the
-  conductor's model, which `/pipeline-settings` resolves before it compares; `codex-native` and `agy-native` share
-  one model unless `role.codex|agy.<role>.*` sets the two apart, so heightened scrutiny is the default guard there). `config.gates.spec_review` (off by default)
+  implementer's** (shipped defaults, owner 2026-12-28, table in `process.md`: the planner and the implementer follow the conductor on every
+  host; architect and reviewer Claude `opus`/high, Codex `gpt-6.3-astra`/high, Antigravity Gemini Carbon/high — so a Claude conductor on `opus`, the shipped
+  headless one, shares the reviewer's model and heightened scrutiny is the guard there; `/pipeline-settings` resolves
+  `inherit` through the conductor before it compares). `config.gates.spec_review` (off by default)
   adds a fresh reviewer's second opinion before the spec gate. Spec: `process.md` "Reviewer independence".
 
 **Speed and resources (owner, 2026-12-04 — binding; every repo's `conventions.md` §10)**
@@ -309,7 +310,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `config.models.<claude|codex|agy>.conductor` — headless launches only (`orchestrate.ps1` passes `--model` /
   `--effort`; the dispatcher's `{model_args}` slot gives codex `-m` / `-c model_reasoning_effort`, agy `--model` /
   `--effort`), a hand-started session runs on what its owner opened; Codex roles as `spawn_agent` `model` /
-  `reasoning_effort` and agy roles as `invoke_subagent` tiers from `config.models.<host>.roles` (codex-dispatch);
+  `reasoning_effort` and agy roles as `invoke_subagent` model display names (agy 1.6.2+) or tiers from `config.models.<host>.roles` (codex-dispatch);
   the external impl-agent in `impl_agent.model` / `effort` (app-server protocol only). `config.models` stays out
   of `config.codex` / `config.agy` (agy merges per key over codex; model ids do not cross hosts).
 - **`git push` / deploy are never automated; a push on the owner's request is done by the session** (owner
@@ -336,15 +337,20 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   never written to state; an explicit `state.impl_backend` wins; a missing key still means `codex`. The tools know the host
   only from `--host` (default `claude`), so a native conductor passes it on every `state-step.py` / `codex-dispatch.py`
   call; the dispatcher takes the first enabled host. Spec: `process.md` "Implementation backend".
-- **The backend picker is `config.impl_auto`** (`enabled`, `order`, `min_remaining_percent`; owner 2026-12-28; on in the derivatives and starters, no
-  key = off) — not `impl_backend: auto`. Claude Code's `/new-feature` runs `tools/pick-backend.py` once, at registration,
-  and pins the usable backend (codex / claude / agy-native) with the fewest unfinished features in that feature's
-  `state.json`; ties follow `order`. Precedence: `--backend` > `impl_auto` > `config.impl_backend`; nothing usable =
-  nothing registered. Codex / Antigravity registration never uses it. Knob `impl-auto=true|false`; an adoption or re-sync
-  asks the owner for `order` (ADOPTION.md), never carrying the source's over as a decision.
-  A backend with under `min_remaining_percent` (default 10; 0 = never checked; knob `impl-auto-min-left`) of its usage left is
-  passed over, unless every usable one is; usage that cannot be read passes nothing over. Codex and Antigravity are asked
-  live; Claude's limits reach the status line only, so `tools/statusline.py` (each repo's `statusLine`) records them.
+- **Who conducts and who implements are separate settings** (owner 2026-12-28): `host=auto|claude|codex|agy`,
+  `implementer=self|external` (`config.implementer`; `external` = the external agent, only where Claude Code conducts; flags
+  `/new-feature --host` / `--implementer`). `impl_backend` is only their stored form, kept because adopters hold hundreds of
+  `state.json` with it: `claude` = Claude + self, `codex` = Claude + external, `codex-native` / `agy-native` = that host + self.
+- **The host is chosen when a feature starts, never at registration.** A session a person opens runs an unpinned feature
+  itself; the dispatcher asks `tools/pick-host.py` at the launch (`config.portfolio.host_order`, shipped `claude, codex, agy`; no
+  key = always the first enabled host): ready, not under `min_remaining_percent` (default 10) of its usage unless all are,
+  a free seat, then the last host, most free seats, the order. The three CLIs are asked (`claude -p "/usage"`, `codex
+  app-server`, `agy usage --json`; no model call, about 5 s) and reused for 5 minutes. Knobs `host-order`, `host-min-left`;
+  an adoption or re-sync asks the owner for the order.
+- **The parallel baseline is five conductors — Claude 2, Codex 2, Antigravity 1, all enabled** (owner 2026-12-28; the shipped
+  configs' `config.portfolio`): ADOPTION.md and `/pipeline-settings` recommend it, the owner decides per project, a missing
+  host is left out. The tools' own defaults stay (no block = one feature at a time; no `hosts` = Antigravity off), so a sync
+  never enables Antigravity — launched with `--dangerously-skip-permissions` — by itself.
 - **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
   `$auto-dev`) spawns every role with `spawn_agent(agent_type=<role>, fork_turns="none")` and a
   self-contained message; `unknown agent_type` means the project is not trusted in the user's Codex
@@ -356,8 +362,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   and invokes the **static** role definitions `.agents/agents/<role>/agent.md` (copy-verbatim thin
   stubs over the local `.claude/agents/<role>.md` body; per-role `tools` allowlists from the documented
   names, `subagent: true`, `model: inherit`) with `invoke_subagent` `{TypeName, Role, Prompt,
-  Workspace="inherit"}` — `Model` only when `config.models.agy.roles.<role>.model` names a tier (its enum is
-  `inherit|flash_lite|flash|pro`, not model ids — verified on 1.4.0, which rejects anything else). `define_subagent` (required `description`,
+  Workspace="inherit"}` — `Model` only when `config.models.agy.roles.<role>.model` names one (a model's display name
+  with its effort, `Gemini Carbon (High)`, since agy 1.6.2 under a Gemini conductor on a personal Google account, or a tier
+  `inherit|flash_lite|flash|pro`; never a model id — checked on 1.6.4). `define_subagent` (required `description`,
   `enable_subagent_tools=false`) is the fallback only when the host does not discover them (a
   dynamically defined subagent is reported rejected in the same session). `config.agy` merges per key
   over `config.codex`. Mutual host guards in `state-step.py stop-check --host claude|codex|agy` prevent
@@ -380,7 +387,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **The dispatcher is `tools/portfolio.ps1` over `tools/portfolio.py`** (`run`/`status`/`stop`/
   `quiesce`; `plan`/`resume`/`reset`/`lock-sweep`). It stops only registry PIDs whose recorded start
   time matches, never by port or name; `quiesce` is the precondition for `/archive-features` and any
-  template-first edit while conductors run. Antigravity ships `enabled: false` in the host defaults
+  template-first edit while conductors run. Antigravity is `enabled: false` in the tools' host defaults
   (its per-run `--dangerously-skip-permissions`; user settings untouched) until the owner flips it.
 
 **Housekeeping doctrines**
@@ -399,8 +406,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-28): check-gate 36, check-scope 19, state-step 60, portfolio 26, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-backend 20, verdict truth
+  self-tests green (2026-12-28): check-gate 36, check-scope 19, state-step 61, portfolio 32, dispatch 27,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-host 13, verdict truth
   table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 21 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
@@ -553,9 +560,16 @@ inputs, never auto-applied — one whose source area changed or whose premise no
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
 
-**Pending for every adopter at its next sync: the backend picker** (`config.impl_auto`; polyglot `5f93651` + `3918781` + `3deed13`, template
-`c15d045` + `9e1b277` + `fdb4823`): recommended there; the owner decides whether to turn it on and, with it, `order`. Without the key nothing changes.
-To have Claude's usage checked, its `.claude/settings.json` takes the source's `statusLine`.
+**Pending for every adopter at its next sync: host and implementer as separate settings, the host chosen at the start** (polyglot b111fb6,
+template a6b8512): the owner decides on `host_order`; without the key nothing changes, and no `state.json` is touched. The
+`impl_auto` of the source's earlier 2026-12-28 commits is gone and must not be taken.
+
+**Pending for every adopter at its next sync: the models per subagent** (polyglot b111fb6, template a6b8512) — the table in `process.md`
+"Reviewer independence" shown beside the adopter's own values and asked once per host; values it chose are kept. The Antigravity
+model names need agy 1.6.2+.
+
+**Pending for every adopter at its next sync: the parallel baseline** (polyglot b111fb6, template a6b8512) — `config.portfolio` 5 = Claude 2,
+Codex 2, Antigravity 1: shown beside the adopter's current value (EGtoR 3, MyLifeDigitalTwin 4, lottery 1; none sets `hosts`) and asked once.
 
 **Pending for MyLifeDigitalTwin at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
 proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-test.ps1 -Project` runs counted from

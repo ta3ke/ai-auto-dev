@@ -1790,3 +1790,27 @@ planted 96 %-used Claude reading was passed over, then removed); `agy usage --js
 picker does not ask it). Drift green, five verdict cycles `overall_pass=true`, six preflights READY — `auto-python-dev`'s on a
 second run alone: the impl-agent driver's self-test failed with two preflights running at once and passed by itself, as
 on 2026-12-27. Not exercised: a real Claude Code session writing the record, a live `/new-feature`.
+
+### 2026-12-28 — Claude's usage asked live; parallel baseline of five; the host chosen at the start (template a6b8512, ×4; polyglot b111fb6; both starters).
+The owner doubted that Claude's usage could not be queried, and was right: `claude -p "/usage"` answers locally (0 turns, no cost,
+about 4 s with `--safe-mode`) with the session and weekly percentages. The documentation does not list it for `-p`, and the first
+answer had rested on the documentation alone. The status-line recorder of `fdb4823` was removed and the seven `statusLine`
+commands restored. The answer is text, so another wording reads as "unknown" and passes nothing over; a model's reply
+(`num_turns` not 0) is never parsed. Run from Git Bash by hand, `/usage` needs `MSYS_NO_PATHCONV=1`, or it goes to the model as a path.
+The owner set the parallel baseline — Claude 2, Codex 2, Antigravity 1. It went into the shipped configs and the adoption guidance, not
+into the tools' defaults: all three adopters have a `portfolio` block without `hosts`, so a changed default would have
+enabled Antigravity there by a sync. Live pick over three real accounts: 5.7 s. Not exercised: five conductors at once.
+The picker itself did not survive the owner's questions. `codex` in its order meant "Claude conducts, Codex writes", so it spent
+Claude's seat and usage; `codex-native` put in its place pinned features that the registering Claude Code session could not run
+("can Claude Code then not implement it?"). Reading the dispatcher showed the other half: an unpinned `auto` feature always went to
+the first enabled host, so four of the five baseline seats would mostly have stayed empty. The choice moved to the launch
+(`tools/pick-host.py`, asked by `portfolio.py`), and, on the owner's word that conducting and implementing need not be
+one backend, the settings were split into `host` and `implementer`. `impl_backend` stayed as the stored form: a read-only count found
+about 540 adopter `state.json` files with it. `impl_auto` was removed outright, no adopter having synced it. A standing
+conductor record of another host is still a wait, as before. Not exercised: a live dispatcher run over three hosts.
+The owner then set default models and efforts per host and subagent: planner and implementer follow the conductor, architect
+and reviewer have their own. The repository said Antigravity takes only tiers for a subagent (checked on 1.4.0); asked to check properly,
+the installed 1.6.4 turned out to accept the picker's Gemini models by display name since 1.6.2 (its changelog, the tool's schema and a
+validation error; the public subagent page still lists tiers only). `codex debug models` shows both Codex models on
+multi-agent v2, so role overrides reach them. One Antigravity subagent ran on `Gemini Carbon (High)`; no pipeline role
+has run on the new values yet.
