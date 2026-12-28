@@ -77,8 +77,8 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 ```
 
 **Current drift baseline (2026-12-28):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=119 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=92 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+= **fully green** (`OK=120 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=93 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -336,12 +336,15 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   never written to state; an explicit `state.impl_backend` wins; a missing key still means `codex`. The tools know the host
   only from `--host` (default `claude`), so a native conductor passes it on every `state-step.py` / `codex-dispatch.py`
   call; the dispatcher takes the first enabled host. Spec: `process.md` "Implementation backend".
-- **The backend picker is `config.impl_auto`** (`enabled`, `order`; owner 2026-12-28; on in the derivatives and starters, no
+- **The backend picker is `config.impl_auto`** (`enabled`, `order`, `min_remaining_percent`; owner 2026-12-28; on in the derivatives and starters, no
   key = off) — not `impl_backend: auto`. Claude Code's `/new-feature` runs `tools/pick-backend.py` once, at registration,
   and pins the usable backend (codex / claude / agy-native) with the fewest unfinished features in that feature's
   `state.json`; ties follow `order`. Precedence: `--backend` > `impl_auto` > `config.impl_backend`; nothing usable =
   nothing registered. Codex / Antigravity registration never uses it. Knob `impl-auto=true|false`; an adoption or re-sync
-  asks the owner for `order` (ADOPTION.md), never carrying the source's over as a decision. It does not look at remaining usage.
+  asks the owner for `order` (ADOPTION.md), never carrying the source's over as a decision.
+  A backend with under `min_remaining_percent` (default 10; 0 = never checked; knob `impl-auto-min-left`) of its usage left is
+  passed over, unless every usable one is; usage that cannot be read passes nothing over. Codex and Antigravity are asked
+  live; Claude's limits reach the status line only, so `tools/statusline.py` (each repo's `statusLine`) records them.
 - **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
   `$auto-dev`) spawns every role with `spawn_agent(agent_type=<role>, fork_turns="none")` and a
   self-contained message; `unknown agent_type` means the project is not trusted in the user's Codex
@@ -397,8 +400,8 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
   self-tests green (2026-12-28): check-gate 36, check-scope 19, state-step 60, portfolio 26, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-backend 11, verdict truth
-  table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 20 (run by `/pipeline-settings`, deliberately not by
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-backend 20, verdict truth
+  table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 21 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -550,8 +553,9 @@ inputs, never auto-applied — one whose source area changed or whose premise no
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
 
-**Pending for every adopter at its next sync: the backend picker** (`config.impl_auto`; polyglot `5f93651` + `3918781`, template
-`c15d045` + `9e1b277`): recommended there; the owner decides whether to turn it on and, with it, `order`. Without the key nothing changes.
+**Pending for every adopter at its next sync: the backend picker** (`config.impl_auto`; polyglot `5f93651` + `3918781` + `3deed13`, template
+`c15d045` + `9e1b277` + `fdb4823`): recommended there; the owner decides whether to turn it on and, with it, `order`. Without the key nothing changes.
+To have Claude's usage checked, its `.claude/settings.json` takes the source's `statusLine`.
 
 **Pending for MyLifeDigitalTwin at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
 proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-test.ps1 -Project` runs counted from

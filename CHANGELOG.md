@@ -12,6 +12,8 @@ engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the curr
 - **`/new-feature` in Claude Code chooses who implements the feature** when `config.impl_auto` is on: of the backends usable
   now (Codex, Claude, Antigravity), the one with the fewest unfinished features. The choice is stored in the feature.
 - On in the four derivatives and both starters. A project without the key keeps its behaviour.
+- **A backend that is nearly out of usage is passed over**: under 10 % left in its 5-hour or weekly window. When every usable
+  backend is that low, the normal rule applies, so registration is never refused for it.
 - **An adoption or re-sync asks you for the order** (`config.impl_auto.order`): which backends may be picked and which wins a tie.
 
 ### What it means for you
@@ -20,12 +22,16 @@ engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the curr
   implemented it itself.
 - A picked feature keeps its backend: a later change of `config.impl_backend` does not move it.
 - When no backend is usable, nothing is registered; the reasons are shown.
-- The picker compares feature counts only, not feature size or remaining usage.
+- The picker compares feature counts, not feature size. It looks at usage once, at registration; a limit that runs out later
+  still pauses the feature.
+- Claude's usage is known only after a Claude Code session has run in that repository (its status line records it); until
+  then Claude is not passed over.
 
 ### How to use or undo it
 
 - One feature: `/new-feature <id> "<goal>" --backend claude`. Off: `/pipeline-settings impl-auto=false`. Leave a backend
-  out of `order` in `config/pipeline.config.json` to never pick it.
+  out of `order` in `config/pipeline.config.json` to never pick it. Usage floor: `/pipeline-settings impl-auto-min-left=<0-100>`
+  (0 = never checked).
 
 ## 2026-12-27 — Fixes from a third review
 

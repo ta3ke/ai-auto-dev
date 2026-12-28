@@ -1775,7 +1775,18 @@ the usable backend with the fewest unfinished features. The owner then asked tha
 ADOPTION.md now asks for it, and the source's order is not carried over as a decision (the starters run the source's default). Both
 starters: engine files identical to their source, `overall_pass=true` (python unit 10; polyglot unit 38, integration 21),
 preflight READY; the picker chose `codex` in both (Antigravity off). Not exercised: a live `/new-feature` with the picker.
-The owner also considered picking by remaining usage; not built. What this machine showed: `codex app-server` answers
+The owner also considered picking by remaining usage (built next, below). What this machine showed: `codex app-server` answers
 `account/rateLimits/read` (percent used, reset time; 2.3 s) and `agy usage --json` exists (weekly and 5-hour remaining, per
 model group); Claude Code documents its limits only as `rate_limits` in the statusline input, with no command to query them.
 The adopter list in CLAUDE.md was behind: EGtoR (sync 18) and lottery were already at polyglot `ea24d84` (2026-12-27).
+
+### 2026-12-28 — the picker passes over a backend that is nearly out of usage (template `fdb4823`, ×4; polyglot `3deed13`; both starters).
+Owner approved. A floor, not a ranking: the plans' limits differ in size, so their percentages do not compare. The tightest window
+counts; Antigravity's best model group, since the model is the session's choice. Claude Code's documented source is the status
+line, so the seven repositories' `statusLine` now runs `tools/statusline.py` (the same Korean time) and keeps the last
+reading; usage only grows inside a window, so a reading holds until its reset and an idle session's older value never lowers
+it. Checked: the status line in Git Bash, PowerShell 7 and 5.1 from outside the repository; a live pick (Codex 91 % left; a
+planted 96 %-used Claude reading was passed over, then removed); `agy usage --json` read by hand only (its host is off, so the
+picker does not ask it). Drift green, five verdict cycles `overall_pass=true`, six preflights READY — `auto-python-dev`'s on a
+second run alone: the impl-agent driver's self-test failed with two preflights running at once and passed by itself, as
+on 2026-12-27. Not exercised: a real Claude Code session writing the record, a live `/new-feature`.

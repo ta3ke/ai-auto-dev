@@ -65,7 +65,9 @@
      지금 쓸 수 있는 백엔드 중 미완료 기능이 가장 적은 것을 골라 그 기능에 고정한다. 켤 때 **`order`를 소유자가
      정한다**: 미완료 수가 같으면 앞에 있는 백엔드가 선택되고, 목록에서 뺀 백엔드는 선택되지 않는다. 기본값은
      `["codex", "claude", "agy-native"]`이며 `config/pipeline.config.json`에서 직접 고치고 `UPSTREAM.md`에 적는다.
-     재동기화는 기록된 순서를 유지한다.
+     재동기화는 기록된 순서를 유지한다. 남은 사용량이 `min_remaining_percent`(기본 10%) 미만인 백엔드는 건너뛴다
+     (`impl-auto-min-left`, 0이면 확인하지 않음). Claude 사용량을 확인하려면 `.claude/settings.json`의 `statusLine`도
+     원본 것을 쓴다.
    - `forbidden_files`: **내 프로젝트의** 의존성 매니페스트, lockfile, CI 경로로 다시 정한다.
 4. **정체성 문서 다시 쓰기**: `PROJECT.md`, `ARCHITECTURE.md`를 내 제품 기준으로 쓰고, `CLAUDE.md`,
    `AGENTS.md`, `README.md`를 맞춘다. 한국어 응답 절과 자동 커밋 절은 소유자가 선택한다(원치 않으면 삭제).
