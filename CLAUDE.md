@@ -421,8 +421,10 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   | `e2e-impl-codex` | `impl_backend=codex` through `codex app-server` |
   | `e2e-fast-phase0` / `-phase1` / `-phase2` / `-tier2` | decision ledger; `fast` profile and QA batch; batch gate red and green; compressed docs and mechanical review |
   | `e2e-flow-efficiency` | split instructions, selection and the snapshot regression |
+  | `e2e-models-hosts` | an unpinned feature given to a host at launch, three conductors at once, the 2026-12-28 models of every role but the planner |
 
-- **Not run live yet:** the host chosen at launch and five conductors at once, a pipeline role on the 2026-12-28 models, `/gate-batch` under
+- **Not run live yet:** the host choice between several unpinned features, five conductors at once, a separate planner run on the
+  2026-12-28 models (`fast` gives its step to the architect), `/gate-batch` under
   the release cadence, two hosts on one `auto` feature, a planner `DEVIATION` pause, a batch gate that ends `stuck`, quick-review's
   triggers, the Unity runners.
 - **The external agent** (`run-impl-agent.ps1` → `mcp_impl_driver.py`) speaks `codex app-server`; MCP stays for other agents. Every
