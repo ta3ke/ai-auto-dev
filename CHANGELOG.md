@@ -5,6 +5,28 @@ first. Each entry says what changed, what it means for a pipeline owner, and how
 engineering narrative behind an entry is in [`HISTORY.md`](HISTORY.md); the current rules are in each repo's
 `docs/ai-dev/process.md`.
 
+## 2026-12-28 — Backend picker for new features
+
+### What changed
+
+- **`/new-feature` in Claude Code chooses who implements the feature** when `config.impl_auto` is on: of the backends usable
+  now (Codex, Claude, Antigravity), the one with the fewest unfinished features. The choice is stored in the feature.
+- On in the four derivatives and both starters. A project without the key keeps its behaviour.
+- **An adoption or re-sync asks you for the order** (`config.impl_auto.order`): which backends may be picked and which wins a tie.
+
+### What it means for you
+
+- With the shipped order and Codex ready, the first new feature goes to Codex; under `impl_backend: auto` alone Claude Code
+  implemented it itself.
+- A picked feature keeps its backend: a later change of `config.impl_backend` does not move it.
+- When no backend is usable, nothing is registered; the reasons are shown.
+- The picker compares feature counts only, not feature size or remaining usage.
+
+### How to use or undo it
+
+- One feature: `/new-feature <id> "<goal>" --backend claude`. Off: `/pipeline-settings impl-auto=false`. Leave a backend
+  out of `order` in `config/pipeline.config.json` to never pick it.
+
 ## 2026-12-27 — Fixes from a third review
 
 ### What changed

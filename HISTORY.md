@@ -1768,3 +1768,14 @@ files). The new tests fail on the previous code; the interruption was reproduced
 after) with a stopped pipeline standing in for Ctrl+C. Not exercised: a Linux host (only the parser is tested), a real Ctrl+C in
 a console, a live `/gate-batch`. Seen once under three parallel preflights: the impl-agent driver's self-test failed with
 `Permission denied` on its own `hang_pids.json`; alone it passes. Left as it is.
+
+### 2026-12-28 — backend picker for `/new-feature` (template `c15d045` + `9e1b277`, ×4; polyglot `5f93651` + `3918781`; both starters).
+From an adopter's local extension: `config.impl_auto` runs `tools/pick-backend.py` when Claude Code registers a feature and pins
+the usable backend with the fewest unfinished features. The owner then asked that `order` be decided per project at a sync:
+ADOPTION.md now asks for it, and the source's order is not carried over as a decision (the starters run the source's default). Both
+starters: engine files identical to their source, `overall_pass=true` (python unit 10; polyglot unit 38, integration 21),
+preflight READY; the picker chose `codex` in both (Antigravity off). Not exercised: a live `/new-feature` with the picker.
+The owner also considered picking by remaining usage; not built. What this machine showed: `codex app-server` answers
+`account/rateLimits/read` (percent used, reset time; 2.3 s) and `agy usage --json` exists (weekly and 5-hour remaining, per
+model group); Claude Code documents its limits only as `rate_limits` in the statusline input, with no command to query them.
+The adopter list in CLAUDE.md was behind: EGtoR (sync 18) and lottery were already at polyglot `ea24d84` (2026-12-27).

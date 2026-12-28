@@ -76,9 +76,9 @@ not drift. Full spec + rationale: `auto-dev-template/docs/ai-dev/structure.md`.
 .\tools\check-structure.ps1   -Derivative ..\auto-unity-dev            # exit 1 on any drift FAIL
 ```
 
-**Current drift baseline (2026-12-25):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
-= **fully green** (`OK=117 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
-(`OK=90 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
+**Current drift baseline (2026-12-28):** `auto-python-dev` / `auto-nodejs-dev` / `auto-polyglot-dev`
+= **fully green** (`OK=119 FAIL=0`). `auto-unity-dev` = **green modulo exceptions**
+(`OK=92 FAIL=0 EXC=16 WARN=11`): 5 permanent exception categories — F9, SCHEMA-SLOTS,
 ENGINE-SERIALIZATION, TEMPLATE-SCAFFOLD-ENGINE, F10 — with the rationale in `structure.md` §3.1;
 the WARNs are prose header drift (review-only, not blocking).
 
@@ -336,6 +336,12 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   never written to state; an explicit `state.impl_backend` wins; a missing key still means `codex`. The tools know the host
   only from `--host` (default `claude`), so a native conductor passes it on every `state-step.py` / `codex-dispatch.py`
   call; the dispatcher takes the first enabled host. Spec: `process.md` "Implementation backend".
+- **The backend picker is `config.impl_auto`** (`enabled`, `order`; owner 2026-12-28; on in the derivatives and starters, no
+  key = off) — not `impl_backend: auto`. Claude Code's `/new-feature` runs `tools/pick-backend.py` once, at registration,
+  and pins the usable backend (codex / claude / agy-native) with the fewest unfinished features in that feature's
+  `state.json`; ties follow `order`. Precedence: `--backend` > `impl_auto` > `config.impl_backend`; nothing usable =
+  nothing registered. Codex / Antigravity registration never uses it. Knob `impl-auto=true|false`; an adoption or re-sync
+  asks the owner for `order` (ADOPTION.md), never carrying the source's over as a decision. It does not look at remaining usage.
 - **Codex (`impl_backend=codex-native`, `owner=codex`):** A Codex conductor session (`$new-feature` /
   `$auto-dev`) spawns every role with `spawn_agent(agent_type=<role>, fork_turns="none")` and a
   self-contained message; `unknown agent_type` means the project is not trusted in the user's Codex
@@ -390,9 +396,9 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
   (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
   derivatives (the template reports NOT READY only for its intentionally missing config). Template
-  self-tests green (2026-12-27): check-gate 36, check-scope 19, state-step 60, portfolio 26, dispatch 27,
-  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, verdict truth
-  table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 19 (run by `/pipeline-settings`, deliberately not by
+  self-tests green (2026-12-28): check-gate 36, check-scope 19, state-step 60, portfolio 26, dispatch 27,
+  verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-backend 11, verdict truth
+  table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 20 (run by `/pipeline-settings`, deliberately not by
   preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
   are history (`HISTORY.md`, 2026-10-16 entries).
 - **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
@@ -544,29 +550,29 @@ inputs, never auto-applied — one whose source area changed or whose premise no
 the rest are confirmed as one "keep" batch; choices wait for the owner) — owner 2026-12-04: no separate
 workspace-written sync guides.
 
-**Pending for every adopter at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
+**Pending for every adopter at its next sync: the backend picker** (`config.impl_auto`; polyglot `5f93651` + `3918781`, template
+`c15d045` + `9e1b277`): recommended there; the owner decides whether to turn it on and, with it, `order`. Without the key nothing changes.
+
+**Pending for MyLifeDigitalTwin at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
 proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-test.ps1 -Project` runs counted from
-`results_glob`. lottery's registered local fix `343eb6f` (its `tools/` part) is superseded by it: take the source's files. An
-adopter whose results are not JUnit (EGtoR's TRX) keeps only the time cap on role runs; its first budgeted verify after the
+`results_glob`. Its first budgeted verify after the
 sync defers instead of narrowing until each project's results were attributed once.
 
-**Pending for every adopter at its next sync: the review fixes of 2026-12-26 / 27** (polyglot `ea24d84`, template `67800a2`): narrowed
+**Pending for MyLifeDigitalTwin at its next sync: the review fixes of 2026-12-26 / 27** (polyglot `ea24d84`, template `67800a2`): narrowed
 runs credit nothing, a red regression's fix runs the full set whole, role runs that proved nothing exit 6 and stay in the
 audit, a rerun that missed a failing test asks for a whole run, the release regression and its credit need committed source,
 quick-review's undo confined to its own paths, one conducting host per `auto` feature (`host-busy`), `git mv` committed whole.
 An adopter with a `node --test` project also takes `junit-reporter.mjs` (nodejs `a82acff`); one with Gradle adds `--rerun` after the
 test task in its `select_cmd`.
 
-**Pending for every adopter at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
+**Pending for MyLifeDigitalTwin at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
 double-quoted `"{filter}"` in `select_cmd` with a space or `|` ran no test and was recorded as a fail.
 
-**Pending for every adopter at its next sync: `impl_backend: auto`** (polyglot `4079430`, template `aea0dec`). EGtoR already runs it as a local extension
-(`389f8573f`): take the source's files and retire that register entry — they add the config schema value, the `--host`
-arguments in the shared skills and the implementer role's rule. For MyLifeDigitalTwin and lottery (`claude`) the switch is
+**Pending for MyLifeDigitalTwin at its next sync: `impl_backend: auto`** (polyglot `4079430`, template `aea0dec`). It runs `claude`; the switch is
 the owner's choice.
 
-**Pending for EGtoR and MyLifeDigitalTwin at their next sync: the release cadence** (template `edb741c`) — recommended there, the owner
-decides (`config.verify.cadence`); without the key nothing changes. No adopter was touched (owner 2026-12-25).
+**Pending for MyLifeDigitalTwin at its next sync: the release cadence** (template `edb741c`) — recommended there, the owner
+decides (`config.verify.cadence`); without the key nothing changes.
 
 **Pending for MyLifeDigitalTwin at its next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
 `5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
@@ -584,7 +590,7 @@ no longer has. Before an adopter turns `verify.budget` on, its runner results mu
 template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed
 only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
 
-**Pending for EGtoR and MyLifeDigitalTwin at their next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
+**Pending for MyLifeDigitalTwin at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
 `28d4ba0` + `b48a786` + `f941323` + `d9d62f5` + `7bd5312`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b` +
 `1053eac`):
 - the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
@@ -594,20 +600,19 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   `` `cm_x` (AC-3) ``, and the ACs listed on from it) — only adjacency counts (⑯a);
 - the driver fails closed when its kill job cannot be set up (㊳): EGtoR's behaviour (injectable `_win_api`,
   owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1) with the donor's design rationale
-  and EGtoR's self-test cases at a lower cost. Its self-test is the longest one in preflight and runs alone. For EGtoR
-  the driver becomes copy-verbatim again (its register's adaptation and skip ⑨ retire). Measurements and the live
+  and EGtoR's self-test cases at a lower cost. Its self-test is the longest one in preflight and runs alone. Measurements and the live
   `codex app-server` check: `HISTORY.md` 2026-12-11.
 
-- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `1fd15e8` (2026-12-11, its 17th sync, `c27f89094`; its
+- **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `ea24d84` (2026-12-27, its 18th sync, `c32400852`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
   portfolio `tree-lock`, `max_parallel` 3, `priority` `cm_app_*` / `cm_admin_*`; translated gate tokens (Korean
-  scaffold); TRX support in the verdict / merge layer; `impl_backend=auto` (owner 2026-12-12, a local extension now upstream; its `impl_agent.cmd="codex app-server"`
+  scaffold); TRX support in the verdict / merge layer; `impl_backend=auto` (owner 2026-12-12, the upstream files since sync 18; its `impl_agent.cmd="codex app-server"`
   applies when Claude Code conducts — under a native host the native implementer does all resource work; no `config.models.codex.roles`, so its native implementer and
   reviewer share one model — heightened scrutiny only; owner 2026-12-11: split them with
-  `config.models.codex.roles` at its next sync, the models chosen there); its stricter `mcp_impl_driver.py` (kept at sync 17) is now
-  the upstream driver's behaviour (`62e64fc` + `cf0da3b`);
-  `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `task_require=[validation]`,
-  `batch_size` 5, `strict_task_quick`, `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
+  `config.models.codex.roles` at its next sync, the models chosen there); `mcp_impl_driver.py` is the source's file;
+  its `focused-runs.py` also counts TRX results (a candidate for upstream);
+  `resource.executors` `{"*":"claude", media/image/video/audio:"impl-agent"}`; `verify` — `cadence: release` with `focused_cap_minutes` 15 and
+  `focused_max_tests` 1000, `task_require=[validation]`, `batch_size` 5 and `strict_task_quick` (neither applies under the release cadence), `full_regression: snapshot`, no `known_env_failures` left, `selection` / `budget`
   unset until the snapshot regression's measurements match its predictions; backend `select_cmd` / `rerun_cmd` /
   `rerun_filter` and frontend / android `select_cmd` wired. Owner decisions on record (2026-12-04): `selection.strict:
   "scopes"` when selection is turned on (its strict paths all sit in the one backend project). Its own work (not upstream):
@@ -615,7 +620,7 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   zero `Extended` tags while 47 slow integration tests hold ~228 of 359 summed minutes. VSTest TRX carries no xUnit
   traits, so since sync 16 its backend suites declare `tags` (a `dotnet test --list-tests --filter Category=<tag>` query
   per tag) and `merge-junit.py --tags-from` writes `<property name="Category">`; tagging the slow tests is its next step.
-  Its donor requests ㉟ ㊲ ⑯a ㊳ are answered upstream (pending its sync); ㊱ (`decisions.py` `HARD_GATE` has no Korean
+  Its donor requests ⑯ ㉟ ㊲ ㊳ are closed (sync 18); ㊱ (`decisions.py` `HARD_GATE` has no Korean
   §3 vocabulary — the role's `GATE: soft` mark stays the guard) is **held** by owner decision 2026-12-11.
   Owner decision 2026-12-07: a two-tier regression (batch gate on the core tier, the `Extended` tier on its own
   cadence, a `core-ready` release state) is **deferred until measured** — decided only after EGtoR's results carry
@@ -628,10 +633,10 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium. Note: implementer `inherit` + conductor
   `opus` = the reviewer's model, so its reviewer independence is heightened scrutiny only (the owner's call there).
   doc-drift (2026-12-07): its CLAUDE.md:148 states `max_parallel` 3 while its config says 4.
-- **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `292a701` (its merge `152ea28`; registered here
+- **lottery** — `C:\bck\AI\playground\lottery`, at polyglot `ea24d84` (2026-12-27, `392eaeb`; registered here
   2026-12-07, owner). A FastAPI + React PWA + Rust (PyO3) product: `projects[]` = server (uv / pytest) · web (pnpm / Vitest) · engine
   (cargo test as a validate check, no JUnit). Register highlights: feature branches with owner-approved `main` merges;
-  `fast`, `cadence: release`, `batch_size` 3, no `task_require` (validation per task); `impl_backend=claude`;
+  `fast`, `cadence: release`, `batch_size` 3, no `task_require` (validation per task); `impl_backend=auto` (owner 2026-12-27);
   `resource.executors` routes `api-types` to `implement` with `config.resource.regenerate.api-types` set; five
   `review_paths`; `select_cmd` / `rerun_cmd` wired for server and web. Its `docs/ai-dev/project/PIPELINE-IMPROVEMENTS.md` (2026-12-07) is the
   measured session the 2026-12-07 round came from; its local items (shared test fixture, power-plan note,

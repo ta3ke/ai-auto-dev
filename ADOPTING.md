@@ -61,6 +61,11 @@
      테스트는 재실행하지 않는다. `gate-pending` 기능은 `/gate-batch`가 통과하기 전에 배포하지 않는다.
    - `impl_agent.cmd`: 예를 들면 `codex app-server`. `impl_backend=codex`에서 비워 두면 implement 단계가 BLOCK된다.
      기본 제공값 `impl_backend=auto`는 실행 중인 호스트가 직접 구현한다(Claude Code에서는 Claude subagent).
+   - `impl_auto`: **켜기를 권장**한다(`/pipeline-settings impl-auto=true`, 2026-12-28). Claude Code의 `/new-feature`가
+     지금 쓸 수 있는 백엔드 중 미완료 기능이 가장 적은 것을 골라 그 기능에 고정한다. 켤 때 **`order`를 소유자가
+     정한다**: 미완료 수가 같으면 앞에 있는 백엔드가 선택되고, 목록에서 뺀 백엔드는 선택되지 않는다. 기본값은
+     `["codex", "claude", "agy-native"]`이며 `config/pipeline.config.json`에서 직접 고치고 `UPSTREAM.md`에 적는다.
+     재동기화는 기록된 순서를 유지한다.
    - `forbidden_files`: **내 프로젝트의** 의존성 매니페스트, lockfile, CI 경로로 다시 정한다.
 4. **정체성 문서 다시 쓰기**: `PROJECT.md`, `ARCHITECTURE.md`를 내 제품 기준으로 쓰고, `CLAUDE.md`,
    `AGENTS.md`, `README.md`를 맞춘다. 한국어 응답 절과 자동 커밋 절은 소유자가 선택한다(원치 않으면 삭제).
@@ -150,7 +155,7 @@ Claude Code를 채택체 디렉터리에서 연다.
 
 | 하고 싶은 일 | 명령 |
 |---|---|
-| 기능 등록 | `/new-feature <id> "<한 줄 목표>" [--profile fast\|strict] [--backend <impl_backend>]` |
+| 기능 등록 | `/new-feature <id> "<한 줄 목표>" [--profile fast\|strict] [--backend <impl_backend>\|pick]` |
 | 방향 승인(strict) | `PLAN.md`를 검토한 뒤 `/decisions <id> approved`. 손으로 Direction approval 줄을 `decision: approved`로 고쳐도 된다. fast는 요청 자체가 승인이다 |
 | 루프 실행 | `/loop /auto-dev <id>` (헤드리스: `tools/orchestrate.ps1`) |
 | 여러 기능 병렬 | `config.portfolio`를 켜고 `tools/portfolio.ps1 run` |
