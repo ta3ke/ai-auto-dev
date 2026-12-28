@@ -111,4 +111,6 @@ unless another repo is named; "×4" = vendored to the four derivatives.
 - **12-28 — live run on three hosts** (python branch `e2e-models-hosts`, local). One feature each on Claude (chosen by the dispatcher),
   Codex and Antigravity: all `done`, batch gate PASS, unit 34/34, 23 minutes; every role ran on its configured model. Found: the
   architect tags key tests `core`, but the Python derivative registers no such pytest marker, so each run warned; registered in it and both starters (`4e9fac7`).
+- **12-28 — python branch `feasibility-parallel` deleted** (owner; local only, tip `3df8b9b`): the first three-host run (2026-10-16),
+  covered by `e2e-portfolio-phase1`. The other eight reference branches each show something no other does and stay.
 - **12-28 — history condensed** (owner): this file, `CHANGELOG.md`, the devlogs, and the dated runs in `CLAUDE.md`.

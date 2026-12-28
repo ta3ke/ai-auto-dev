@@ -416,8 +416,7 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 
   | Branch | What it shows live |
   |---|---|
-  | `feasibility-parallel` | three hosts on one tree; the first `agy-native` run (static role definitions discovered) |
-  | `e2e-portfolio-phase1` | the dispatcher and the tree lock over three hosts at once |
+  | `e2e-portfolio-phase1` | the dispatcher and the tree lock over three hosts at once, `strict`, a separate planner run on every host |
   | `e2e-impl-codex` | `impl_backend=codex` through `codex app-server` |
   | `e2e-fast-phase0` / `-phase1` / `-phase2` / `-tier2` | decision ledger; `fast` profile and QA batch; batch gate red and green; compressed docs and mechanical review |
   | `e2e-flow-efficiency` | split instructions, selection and the snapshot regression |
