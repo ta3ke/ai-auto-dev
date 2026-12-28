@@ -401,126 +401,33 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
 - **Korean chat replies, English repository documents** (`.claude/loop.md` is intentionally Korean and
   marked so). `*.ps1` files are UTF-8 with BOM + CRLF (enforced by the encoding guard).
 
-## Verification baseline (as of 2026-10-17)
+## Verification baseline (as of 2026-12-28)
 
-- Drift as above; pipelines `overall_pass=true` in python (unit 21/21), nodejs and polyglot
-  (`_selftest`); `preflight.ps1` (including `-ImplBackendOverride agy-native`) READY in all four
-  derivatives (the template reports NOT READY only for its intentionally missing config). Template
+- Drift as above; pipelines `overall_pass=true` in python, nodejs, polyglot (`_selftest`) and both starters; `preflight.ps1` READY in
+  the four derivatives and both starters (Unity: `mcp` backend only; the template reports NOT READY only for its intentionally
+  missing config). Template
   self-tests green (2026-12-28): check-gate 36, check-scope 19, state-step 61, portfolio 32, dispatch 27,
   verification-context 6, run-selftests 4, archive 37, decisions 21, batch-gate 21, focused-runs 23, select-tests 13, quick-review 13, pick-host 13, verdict truth
   table 25 cases + 6 guards (23 on the NUnit engine; failed-only rerun and timing included); pipeline-settings 21 (run by `/pipeline-settings`, deliberately not by
-  preflight — each preflight test costs every verify). The stage tools' field measurements on EGtoR's real data
-  are history (`HISTORY.md`, 2026-10-16 entries).
-- **All three conductor hosts are E2E-verified on `auto-python-dev`:** `window_counter_bounds_001` (Claude
-  host — headless `tools/orchestrate.ps1` → `claude -p "/auto-dev <id>"`, `impl_backend=claude`, 7
-  steps) and `window_counter_rate_001` (Codex host — `codex exec … '$auto-dev <id> --loop'`, typed role
-  spawns, independent reviewer PASS) on `main`; and, on branch **`feasibility-parallel`** (kept, 24
-  checkpoints), the three-host **parallel-portfolio feasibility run**: `feas_clear_001` (Claude,
-  `impl_backend=claude`), `feas_span_001` (Codex, `codex-native`) and `feas_is_empty_001` (Antigravity
-  `agy -p … --loop`, `agy-native` — the first live run; the static `.agents/agents/<role>` definitions
-  were discovered and invoked, no `define_subagent` fallback) ran their doc stages concurrently in one
-  tree and their tree stages serially, all `done` with `overall_pass=true`, integrated tree unit 37/37.
-  These features **stay as the E2E references** (archive candidates only once ten newer features
-  exist). The design that run supports (the parallel-portfolio proposal, folded into `process.md`
-  after the E2E below) was **decided 2026-10-16**: `tree-lock` is the default mode (doc stages concurrent, tree stages
-  serial, zero extra disk), the `worktree` lane mode is deferred, the Phase 1 E2E reference is three
-  hosts concurrently. **Phase 1 is implemented and vendored ×4** (template `5f977f8` + `1e2bf6f`: the
-  lock verbs, `tree-busy`, other-feature / holder-scope path exclusion, `index.lock` retry, the
-  dispatcher). **Its three-host E2E reference ran on 2026-10-17** on `auto-python-dev` branch
-  **`e2e-portfolio-phase1`** (kept; config `portfolio` = `tree-lock`, `max_parallel: 3`, agy enabled
-  there only): one `tools/portfolio.ps1 run` launched `pf_times_001` (Claude, `impl_backend=claude`),
-  `pf_idle_001` (Codex, `codex-native`) and `pf_clear_001` (Antigravity, `agy-native`) in the same
-  second; doc stages ran concurrently, the tree lock passed codex → agy → claude, each later feature
-  waited (`tree-busy`: agy reported the holder and exited 0 with no state write, the Claude
-  orchestrator exited 5; neither counted as a stall) and was re-dispatched on release; 18 checkpoints,
-  each touching only its own feature's paths — including `pf_times_001`'s doc checkpoint `fee69e5`
-  committed while the holder's `app/src/window_counter.py` edit sat uncommitted in the tree (the
-  overlap the feasibility run never showed) — `devlog.md`/`PROJECT.md` written only at `done` under
-  the lock, no leftover noise, no `index.lock` failure. All three `done`, `overall_pass=true`; the
-  integrated tree green (unit 48/48, preflight READY, drift `OK=75 FAIL=0`), 32 min end to end. The
-  `pf_*` features are the Phase 1 references alongside the `feas_*` ones. Its follow-ups landed as
-  template `f0fb8cc` (vendored ×4): a lock holder that itself waits on a human (`plan.lock_stuck`) ends
-  `run` with exit 2 instead of polling, one conductor log pair per launch, no CLIXML on stderr.
-- **Fast mode Phase 0 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase0`**
-  (kept; config `portfolio` = `tree-lock`, `max_parallel: 1`, `impl_backend=claude`): both features
-  registered by `/new-feature` (each wrote its `plan` ledger entry) and approved through `/decisions`;
-  one `portfolio.ps1 run` activated `fz_reset_001` alone (`fz_is_empty_001` waited `activation-cap`),
-  whose planner escalated an owner-reserved choice at `spec` → ledger entry D2 in its own checkpoint, the
-  step ended without a question, the pause freed the slot and the dispatcher took `fz_is_empty_001` to
-  `done` (release row in the done checkpoint) and ended (exit 2, "decisions pending"); `/decisions
-  fz_reset_001 1` committed only the ledger + index and marked the resume; the next `run` re-dispatched
-  it, the planner recorded the answer in SPEC (OD-1 ← D2), `done` (exit 0). Integrated tree
-  `overall_pass=true`, unit 37/37, preflight READY, drift `OK=79 FAIL=0`; 21 commits. The owner's
-  answers were simulated by the operator session. (It predates `a5b02ab` — a running plan step now holds
-  its cap slot — which changes nothing at `max_parallel: 1`.)
-- **Fast mode Phase 1 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase1`**
-  (kept; `config.portfolio` `max_parallel: 1`, `impl_backend=claude`, `config.profile` unset):
-  `/new-feature fq_describe_001 … --profile fast` (approved by request, `profile_source=PLAN.md`, no
-  ledger entry); the plan step dispatched the planner → `DEVIATION: none` + assumption A-1 in its
-  checkpoint; SPEC tagged `AC-8 [manual]`; the review deferred it and checked A-1 against the goal;
-  `done` with the `QA-PENDING.md` row in the done checkpoint; `/qa-batch fq_describe_001 AC-8 pass`
-  committed only its three paths; `/decisions fq_describe_001 reject A-1` registered
-  `fq_describe_001_rework_a1` (fast, `depends=[]`), which the dispatcher took to `done` with the owner's
-  wording. Integrated tree `overall_pass=true`, unit 27/27, preflight READY, drift `OK=82 FAIL=0`; 19
-  commits. It surfaced two defects, fixed template-first (`315c0c6` escaped-pipe cell split in `reject`
-  — the damaged row repaired in `258685b`; `faba067` the QA self-test read the live `QA-PENDING.md`).
-  The rework feature's own `AC-9 [manual]` and assumptions A-1/A-2 are left pending for the owner.
-  Review then found the DEVIATION-pause path (never reached by this E2E) broken — the by-request
-  approval line was read as the owner's answer — fixed in `fba670e` (unit-tested only).
-  Owner answers simulated by the operator session.
-- **Fast mode Phase 2 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-phase2`**
-  (kept; 44 commits): the settings were applied through `/pipeline-settings` itself (preset
-  `solo-fast`, then `task-gate=validation batch=2 impl=claude` — the repository's `require` is
-  `validation,unit`, so without a smaller quick set nothing would batch; that is the derivatives'
-  default state). `fb_is_empty_001` and `fb_clear_001` reached `done` on `--require validation` with
-  `gate-pending` RELEASES rows; the dispatcher launched the batch gate at 2 (tree lock `_batch_gate`,
-  `fb_redact_001`'s doc stages running alongside) → PASS `f58be91`, rows `ready`. `fb_redact_001`
-  (`app/src/security/redact.py`) escalated to strict and took its own full gate. An operator-injected
-  `rate()` defect (`ac01f9d`, labelled) let `fb_span_001` pass its quick gate (its reviewer also spotted
-  the defect and proved it pre-existing, but demoted the feature for a real spec defect first); the
-  idle batch went red twice → FAIL `53f123e` → `batch_fix_20261017_1` (fast + `- Escalate:` → strict,
-  full gate unit 52/52) fixed it and credited the batch (`64118e6`). Re-checked: `overall_pass=true` on
-  the full gate, unit 52/52, preflight READY, drift `OK=90 FAIL=0`. The previous session ended mid-run;
-  the dispatcher re-launched the dead lock holder first as designed. Unit-tested only: `stuck`, F5
-  (a)/(b)/(c) live, the Codex/agy skills, the interactive `/loop` batch run, Unity's mirror.
-- **Fast mode Tier 2 E2E reference (2026-10-17)** on `auto-python-dev` branch **`e2e-fast-tier2`** (kept;
-  settings through `/pipeline-settings`: preset `solo-fast`, `impl=claude`): `ft_pair_001` (fast, two
-  tasks, no shared resource) — one architect run wrote SPEC / DESIGN / TASKS / both contracts / the
-  RESOURCES clean-skip record, and the conductor chained plan → spec → tasks in one step (`d1abf90`,
-  ~10 min); the resource step ran no role (`032e85b`); t01 passed on `tools/quick-review.py`'s mechanical
-  review (`187124f`, ~2 min, no reviewer — the conductor log says so); t02, the last task, got the
-  reviewer over both checkpoints (`28a935d`, "the first model review of t01's checkpoint"). Plan → done in
-  ~29 min / 6 steps; re-checked `overall_pass=true`, unit 28/28, preflight READY, drift `OK=92 FAIL=0`.
-  Unit-tested only: a compressed chain that stops at a failing gate, quick-review's triggers live, the
-  Codex/agy routing fields live.
-- **The external impl-agent transport (`impl_backend=codex`, `run-impl-agent.ps1` →
-  `mcp_impl_driver.py`) speaks `codex app-server`** (template `324cae4`, vendored ×4): codex-cli
-  0.162+ ships no `codex mcp-server`, so after the decided spike the driver gained the app-server
-  thread/turn protocol (`--protocol auto` picks it when `impl_agent.cmd` names `app-server`; MCP
-  stays for other agents / older CLIs). Verified by self-test, one live `run-impl-agent.ps1` turn on
-  a scratch clone of `auto-python-dev` (0.162.1: exit 0, only the contract's files + `_impl.md`) and
-  one live driver turn after the CLI update (0.163.0 — the thread/turn/initialize shapes the driver
-  uses are unchanged). All four derivatives' configs now say `impl_agent.cmd = "codex app-server"`
-  (2026-10-17), and both live adopters' too. **Pipeline-level reference:**
-  `ic_extend_001` on `auto-python-dev` branch `e2e-impl-codex` (kept) — config default
-  `impl_backend=codex`, headless `orchestrate.ps1` (with the bypass flag), plan → done in 6 steps /
-  19 min; the implement step's Codex turn ran through `run-impl-agent.ps1` → `codex app-server`
-  (99.7 s, zero server requests), the checkpoint held only the contract's files + `_impl.md`, an
-  independent reviewer PASS, `overall_pass=true` (unit 27/27, re-checked), no denied tool call. **Installed host CLIs (2026-12-11):** codex-cli 0.175.0, Claude Code 2.1.337, `agy`
-  1.5.29.
+  preflight — each preflight test costs every verify).
+- **End-to-end references** — kept branches of `auto-python-dev` (each run's story: `HISTORY.md`); its `main` holds the
+  single-host runs `window_counter_bounds_001` (Claude) and `window_counter_rate_001` (Codex). They are archive candidates only once ten
+  newer features exist:
 
-- **The 2026-12-04 rounds are E2E-verified (2026-12-04)** on `auto-python-dev` branch **`e2e-flow-efficiency`** (kept):
-  config `fast` + `impl_backend=claude`, change-scoped selection, `full_regression: snapshot`, budget 15 min, decision
-  auto-policy on; `e2e_flow_001` (`WindowCounter.is_empty`) spawned by `decisions.py spawn` into `BACKLOG.md`, one
-  headless `orchestrate.ps1` from the split instructions: compressed doc stages (`9236323`), resource clean-skip,
-  implement (`0c1b6dd`), verify → `done` (`08643cb`, reviewer PASS, `verdicts.jsonl`, GATE-PENDING, RELEASES
-  `gate-pending`), then `batch-gate.py run` → the snapshot worktree ran the full set (60 s) → PASS `9c4ca0a`, RELEASES
-  `ready`, test history merged. 14 min spawn → done. The verify's tamper gate first paused the feature
-  (`43cbccd`) because the operator committed template `914979f` mid-run — the drift-check caught it, the ledger entry
-  stayed `hard` (not auto-answered); vendored (`b1958fa`), answered `rerun`, resumed. Follow-up from it (template `abc1ad7`, ×4):
-  a `fast` verify now also runs the suites the selection narrowed to a filter (`verify_plan.selected_in_fast`,
-  `selection.in_fast`); the reviewer ran as a background `Agent` in the headless step and the conductor waited for its
-  notification — the documented fallback, not a defect.
+  | Branch | What it shows live |
+  |---|---|
+  | `feasibility-parallel` | three hosts on one tree; the first `agy-native` run (static role definitions discovered) |
+  | `e2e-portfolio-phase1` | the dispatcher and the tree lock over three hosts at once |
+  | `e2e-impl-codex` | `impl_backend=codex` through `codex app-server` |
+  | `e2e-fast-phase0` / `-phase1` / `-phase2` / `-tier2` | decision ledger; `fast` profile and QA batch; batch gate red and green; compressed docs and mechanical review |
+  | `e2e-flow-efficiency` | split instructions, selection and the snapshot regression |
+
+- **Not run live yet:** the host chosen at launch and five conductors at once, a pipeline role on the 2026-12-28 models, `/gate-batch` under
+  the release cadence, two hosts on one `auto` feature, a planner `DEVIATION` pause, a batch gate that ends `stuck`, quick-review's
+  triggers, the Unity runners.
+- **The external agent** (`run-impl-agent.ps1` → `mcp_impl_driver.py`) speaks `codex app-server`; MCP stays for other agents. Every
+  derivative, EGtoR and MyLifeDigitalTwin set `impl_agent.cmd = "codex app-server"`.
+- **Checked against the installed CLIs:** codex-cli 0.175.0 and Claude Code 2.1.337 (2026-12-11), `agy` 1.6.4 (2026-12-28).
 
 ## Accepted gaps (documented, not open work)
 
@@ -528,20 +435,13 @@ provenance of each (date, incident, alternatives rejected) is in `HISTORY.md`.
   `UNITY_PATH` smoke test is optional and env-gated; the `TestResultsSaver` hook ships code-reviewed
   but **unexercised** and is the only mcp test-results route (restorable fallback in history if a real
   run disproves it). The verdict engine itself is exercisable without Unity.
-- **Not yet exercised live:** `/archive-features` phase 1 on real content and `config.gates.spec_review`
-  (self-test-pinned). The `_impl.md` front-matter requirement and the `agy-native` loop were exercised
-  live on 2026-10-16 (the feasibility run above). Antigravity host facts confirmed by that run: static
-  `.agents/agents/*` discovery and invocation; headless `agy -p` on 1.4.0 (still the latest on
-  2026-10-17) — no `--cwd` (workspace = cwd), `--mode auto` not available on Windows yet, refused
-  tool calls soft-denied with exit 0 (the dispatcher passes `--dangerously-skip-permissions` and
-  `--output-format json`; user settings untouched). Documented since (`agy.md` "Verified and open host
-  facts"): `AGENTS.md` as an always-on rule, the hooks schema (no hook shipped), `/goal` (never with
-  `--loop`); open: `define_subagent`→`invoke_subagent` in one session (not needed). The Claude host's
-  "PowerShell held for approval" (feasibility run) is explained and fixed: headless steps ran in
-  manual mode because a settings-file `bypassPermissions` stopped taking effect in Claude Code
-  2.1.257 — `orchestrate.ps1` now passes the flag (template `fe7f750`). The "Ignoring 35
-  permissions.allow entries … not trusted" line is expected in an untrusted workspace and harmless
-  under bypass.
+- **Not yet exercised live:** `/archive-features` phase 1 on real content and `config.gates.spec_review` (self-test-pinned);
+  more in "Verification baseline".
+- **Antigravity host facts** (`agy.md` "Verified and open host facts"): headless `agy -p` has no `--cwd` (workspace = cwd) and
+  soft-denies refused tool calls with exit 0, so the dispatcher passes `--dangerously-skip-permissions` and `--output-format json`; user
+  settings stay untouched. `/goal` is never combined with `--loop`. Open: `define_subagent` → `invoke_subagent` in one session (not needed).
+- **"Ignoring … permissions.allow entries … not trusted"** in a headless Claude run is expected in an untrusted workspace and harmless
+  under the bypass flag.
 - **Permanent manifest exceptions** F9 / SCHEMA-SLOTS (Unity ships engine-specific runner files;
   schemas embed slot values) — owner-declined, not drift.
 - **Residual risks accepted:** `Invoke-Expression` on CC-owned config commands; the out-of-band
@@ -571,55 +471,14 @@ model names need agy 1.6.2+.
 **Pending for every adopter at its next sync: the parallel baseline** (polyglot b111fb6, template a6b8512) — `config.portfolio` 5 = Claude 2,
 Codex 2, Antigravity 1: shown beside the adopter's current value (EGtoR 3, MyLifeDigitalTwin 4, lottery 1; none sets `hosts`) and asked once.
 
-**Pending for MyLifeDigitalTwin at its next sync: the 2026-12-26 engine fixes** (polyglot `128cafa`, template `ba7003a`) — gate-AC
-proof, per-project core tier, one `batch_size` reading, doc-drift, and `focused-test.ps1 -Project` runs counted from
-`results_glob`. Its first budgeted verify after the
-sync defers instead of narrowing until each project's results were attributed once.
-
-**Pending for MyLifeDigitalTwin at its next sync: the review fixes of 2026-12-26 / 27** (polyglot `ea24d84`, template `67800a2`): narrowed
-runs credit nothing, a red regression's fix runs the full set whole, role runs that proved nothing exit 6 and stay in the
-audit, a rerun that missed a failing test asks for a whole run, the release regression and its credit need committed source,
-quick-review's undo confined to its own paths, one conducting host per `auto` feature (`host-busy`), `git mv` committed whole.
-An adopter with a `node --test` project also takes `junit-reporter.mjs` (nodejs `a82acff`); one with Gradle adds `--rerun` after the
-test task in its `select_cmd`.
-
-**Pending for MyLifeDigitalTwin at its next sync: the `focused-test.ps1` quoting fix** (polyglot `c5e2fbd`, template `41f72a4`): a
-double-quoted `"{filter}"` in `select_cmd` with a space or `|` ran no test and was recorded as a fail.
-
-**Pending for MyLifeDigitalTwin at its next sync: `impl_backend: auto`** (polyglot `4079430`, template `aea0dec`). It runs `claude`; the switch is
-the owner's choice.
-
-**Pending for MyLifeDigitalTwin at its next sync: the release cadence** (template `edb741c`) — recommended there, the owner
-decides (`config.verify.cadence`); without the key nothing changes.
-
-**Pending for MyLifeDigitalTwin at its next sync: the 2026-12-07 fast-mode friction fixes** (polyglot `caa55d9` +
-`5311fb9`, template `a1eb93a` + `420227b` / `757ebc9` — gate AC, `review_paths`, `config.resource.regenerate`, the `validation` quick-set default under a
-batch gate, compressed doc stages for pre-existing bug features, the `select_cmd` / `rerun_cmd` WARNs). An adopter on
-`fast` with a batch gate and no `task_require` stops running unit on every task after it — decide `task_require` at
-that sync (MyLifeDigitalTwin sets `[validation]` explicitly, so it is unaffected).
-
-**Pending for MyLifeDigitalTwin at its next sync: the core-tier / doc-drift fix** (polyglot `6a5cc59`, template `d131c47`):
-the budget's core tier counts only tests whose JUnit results carry the core tag as a category property (an untagged or
-unmeasured suite is deferred whole, never "narrowed"); `test-inventory.py` lists tagging candidates and
-`--core-check`s the budget; `pipeline-settings.py doc-drift` and preflight flag prose stating a setting value the config
-no longer has. Before an adopter turns `verify.budget` on, its runner results must carry categories.
-
-**Pending for MyLifeDigitalTwin at its next sync: the impl-agent driver orphan fix** (polyglot `1fd15e8`,
-template `f62a314`, copy-verbatim `tools/mcp_impl_driver.py`): on Windows the shell is spawned suspended and resumed
-only after its Job Object assignment, so a timed-out agent turn can no longer leave the agent running outside the job.
-
-**Pending for MyLifeDigitalTwin at its next sync: EGtoR's 2026-12-11 donor requests, answered upstream** (polyglot
-`28d4ba0` + `b48a786` + `f941323` + `d9d62f5` + `7bd5312`; template `e78e19a` + `8c0b489` + `62e64fc` + `cf0da3b` +
-`1053eac`):
-- the config schema accepts `runners.<s>.core.tag` (the docs and `select-tests.py` / `test-inventory.py` already read
-  it); `archive-features.md` / `process.md` name the auto round as the exception to "human-triggered / never from
-  `/loop`" (㊲ / ㉟);
-- check-gate's trace / mapping coverage ignores an AC id cited right after another known feature's id (`cm_x AC-3`,
-  `` `cm_x` (AC-3) ``, and the ACs listed on from it) — only adjacency counts (⑯a);
-- the driver fails closed when its kill job cannot be set up (㊳): EGtoR's behaviour (injectable `_win_api`,
-  owner-checked `ResumeThread`, no `taskkill` fallback, a failed cleanup returns 1) with the donor's design rationale
-  and EGtoR's self-test cases at a lower cost. Its self-test is the longest one in preflight and runs alone. Measurements and the live
-  `codex app-server` check: `HISTORY.md` 2026-12-11.
+**Pending for MyLifeDigitalTwin at its next sync: everything after polyglot `ebbb27c`** (2026-11-04). The sync re-compares the whole source, so
+the changes are not listed here (`CHANGELOG.md` has them); only what needs care is:
+- **The owner decides:** `impl_backend: auto` (it runs `claude`), the release cadence (`verify.cadence`, recommended).
+- **`verify.budget`:** its runner results must carry test categories first, and the first budgeted verify defers instead of narrowing
+  until each project's results were attributed once.
+- **Its projects:** Gradle needs `--rerun` after the test task in `select_cmd`; one with `node --test` also takes nodejs's
+  `junit-reporter.mjs`. Its backlog moves with `archive-features.py split-backlog`.
+- **`task_require`** is `[validation]` there, so the changed `fast` default does not affect it.
 
 - **EGtoR** — `C:\bck\works\EGtoR\sources`, at polyglot `ea24d84` (2026-12-27, its 18th sync, `c32400852`; its
   ledger is state-shaped). Register highlights: `fast`; `strict_paths` = the defaults + its PascalCase domain paths;
@@ -643,9 +502,7 @@ only after its Job Object assignment, so a timed-out agent turn can no longer le
   Owner decision 2026-12-07: a two-tier regression (batch gate on the core tier, the `Extended` tier on its own
   cadence, a `core-ready` release state) is **deferred until measured** — decided only after EGtoR's results carry
   categories, its slow tests are tagged and the history shows the real core / extended split.
-- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at polyglot `ebbb27c` (2026-11-04, `0aa2b16`). **Also
-  pending:** verification cost rounds 1–3 (polyglot `6bf78d1`), history hygiene and flow efficiency (polyglot
-  `7ef6362`). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English
+- **MyLifeDigitalTwin** — `C:\bck\works\MyLifeDigitalTwin`, at polyglot `ebbb27c` (2026-11-04, `0aa2b16`). Register: `impl_backend: "claude"`, `projects[]` = workspace · api (off) · shared · android, English
   template headings (default gate tokens), Korean feature docs and `project/*`; `fast`, portfolio `tree-lock` ×3 with
   `priority: [email_login]`, `task_require=[validation]`, `batch` 5; models — headless Claude conductor `opus`/high,
   architect and reviewer `effort: high`, impl-agent `gpt-6-astra`/medium. Note: implementer `inherit` + conductor
